@@ -1,0 +1,135 @@
+{
+  "heroSlides": [
+    {
+      "id": 1,
+      "title": "2025 Mini Game 挑战赛 火热进行中",
+      "subtitle": "2025第三届创新迷你游戏挑战赛",
+      "description": "以\"中华文化\"为全新主题，在游戏的可玩性、创意性和故事性等方面冲击最大创新。",
+      "image": "/images/2025-poster.svg",
+      "cta": "立即报名参赛",
+      "secondaryCta": "查看赛事详情",
+      "stats": {
+        "prize": "￥30000+"
+      },
+      "theme": "from-academy-blue-600 via-academy-blue-700 to-academy-blue-900",
+      "features": [
+        "游戏+传统文化",
+        "中外高校同台竞技",
+        "游戏玩法创新",
+        "行业大咖带队赋能"
+      ],
+      "highlights": [
+        "最高万元奖金",
+        "直通实习岗位",
+        "赛前培训",
+        "官网曝光"
+      ],
+      "sponsors": [
+        "广州华商学院",
+        "腾讯游戏",
+        "网易游戏"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "2024 Mini Game 挑战赛回顾",
+      "subtitle": "精彩瞬间永恒记忆",
+      "description": "大赛旨在引导大学生动手实践能力，激发大学生的创新思维，开展原创游戏DEMO作品，促进产学研结合，为社会培养在数字文化产业有创意有潜力的优秀青年人才，推动我国游戏产业的发展。",
+      "image": "/images/2024-poster.svg",
+      "cta": "作品回顾",
+      "stats": {
+        "participants": "100+",
+        "projects": "10+",
+        "plays": "400+",
+        "viewers": "1W+"
+      },
+      "theme": "from-soft-gray-700 via-soft-gray-800 to-soft-gray-900",
+      "features": [],
+      "highlights": [],
+      "sponsors": []
+    }
+  ],
+  "eventInfo": {
+    "date": "2025年6月10日-9月30日",
+    "location": "中国·广东·广州",
+    "description": "2025第三届创新迷你游戏挑战赛在传承往届大赛精髓的基础上全面升级，以\"中华文化\"为全新主题，在游戏的可玩性、创意性和故事性等方面冲击最大创新。",
+    "countdownTarget": "",
+    "timeline": [
+      {
+        "phase": "组建战队",
+        "date": "6月10日 - 7月9日",
+        "status": "current"
+      },
+      {
+        "phase": "广州华商学院内队伍赛前培训",
+        "date": "7月9日 - 7月11日",
+        "status": "upcoming"
+      },
+      {
+        "phase": "提交项目立项书",
+        "date": "7月13日",
+        "status": "upcoming"
+      },
+      {
+        "phase": "广州华商学院内队伍暑期创意集中营",
+        "date": "7月14日 - 8月30日",
+        "status": "upcoming"
+      },
+      {
+        "phase": "作品提交（广州华商学院内队伍）",
+        "date": "9月1日",
+        "status": "upcoming"
+      },
+      {
+        "phase": "作品提交（广州华商学院外队伍）",
+        "date": "9月10日",
+        "status": "upcoming"
+      },
+      {
+        "phase": "开放试玩与评选",
+        "date": "9月5日 - 9月23日",
+        "status": "upcoming"
+      },
+      {
+        "phase": "颁奖典礼",
+        "date": "10月",
+        "status": "upcoming"
+      }
+    ]
+  },
+  "judges": [
+    {
+      "id": 1,
+      "name": "神秘大咖 A",
+      "title": "知名游戏制作人",
+      "avatar": "/images/mystery-judge-1.svg",
+      "company": "待揭晓",
+      "rating": "?"
+    },
+    {
+      "id": 2,
+      "name": "神秘大咖 B",
+      "title": "国家级非遗传承专家",
+      "avatar": "/images/mystery-judge-2.svg",
+      "company": "待揭晓",
+      "rating": "?"
+    },
+    {
+      "id": 3,
+      "name": "神秘大咖 C",
+      "title": "资深游戏开发总监",
+      "avatar": "/images/mystery-judge-3.svg",
+      "company": "待揭晓",
+      "rating": "?"
+    },
+    {
+      "id": 4,
+      "name": "神秘大咖 D",
+      "title": "资深游戏策划",
+      "avatar": "/images/mystery-judge-4.svg",
+      "company": "待揭晓",
+      "rating": "?"
+    }
+  ],
+  "lastUpdated": "2025-07-21T08:49:00.110Z"
+}

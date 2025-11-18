@@ -1,0 +1,30 @@
+# See https://docs.docker.com/engine/reference/builder/#dockerignore-file
+
+# Dependencies
+node_modules
+.pnpm-store
+
+# Next.js build output
+.next
+next-env.d.ts
+
+# Development files
+README.md
+.gitignore
+.git
+ecosystem.config.js
+nginx.conf
+
+# VS Code
+.vscode
+
+# Log files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local env files
+.env*.local
+.env 

@@ -1,0 +1,167 @@
+import { NextRequest, NextResponse } from "next/server";
+import { writeFile } from "fs/promises";
+import path from "path";
+import { v4 as uuidv4 } from "uuid";
+import { mkdir } from "fs/promises";
+import { getFileUploadConfig, isFeatureEnabled } from "@/lib/system-config";
+import { getUserFromRequest } from "@/lib/auth-server";
+
+export async function POST(request: NextRequest) {
+  try {
+    // 检查作品提交功能是否启用
+    const workSubmissionEnabled = await isFeatureEnabled('workSubmission');
+    if (!workSubmissionEnabled) {
+      return NextResponse.json(
+        { error: "作品提交功能已暂停" },
+        { status: 403 }
+      );
+    }
+
+    // 获取用户信息
+    const userData = await getUserFromRequest(request);
+    
+    if (!userData || !userData.id) {
+      return NextResponse.json(
+        { error: "未授权访问" },
+        { status: 401 }
+      );
+    }
+
+    // 解析multipart/form-data请求
+    const formData = await request.formData();
+    const file = formData.get("file") as File;
+    const fileType = formData.get("fileType") as string || "image"; // 默认为图片类型
+
+    if (!file) {
+      return NextResponse.json(
+        { error: "未提供文件" },
+        { status: 400 }
+      );
+    }
+
+    // 根据文件类型获取配置并验证
+    let uploadConfig;
+    try {
+      uploadConfig = await getFileUploadConfig(fileType as 'image' | 'video' | 'game');
+    } catch (error) {
+      return NextResponse.json(
+        { error: "不支持的文件类型" },
+        { status: 400 }
+      );
+    }
+
+    // 验证文件大小
+    if (file.size > uploadConfig.maxSize) {
+      return NextResponse.json(
+        { error: `文件大小超过限制（最大${uploadConfig.maxSizeMB}MB）` },
+        { status: 400 }
+      );
+    }
+
+    // 验证文件类型
+    if (fileType === "video") {
+      if (!uploadConfig.allowedTypes.includes(file.type)) {
+        return NextResponse.json(
+          { error: "不支持的视频文件类型，请上传MP4、WebM或OGG视频" },
+          { status: 400 }
+        );
+      }
+    } else if (fileType === "game") {
+      const fileExt = file.name.split(".").pop()?.toLowerCase();
+      if (!fileExt || !uploadConfig.allowedTypes.includes(fileExt)) {
+        return NextResponse.json(
+          { error: "不支持的游戏文件类型，请上传ZIP、RAR、7Z、EXE、DMG或APK文件" },
+          { status: 400 }
+        );
+      }
+    } else {
+      if (!uploadConfig.allowedTypes.includes(file.type)) {
+        return NextResponse.json(
+          { error: "不支持的图片文件类型，请上传JPG、PNG、WEBP或GIF图片" },
+          { status: 400 }
+        );
+      }
+    }
+
+    // 获取文件后缀
+    const fileExt = file.name.split(".").pop();
+    
+    // 生成唯一文件名
+    const fileName = `${uuidv4()}.${fileExt}`;
+    
+    // 确定保存路径
+    const publicDir = path.join(process.cwd(), "public");
+    let uploadDir;
+    let fileUrl;
+    
+    if (fileType === "video") {
+      uploadDir = path.join(publicDir, "videos", "works", "uploads");
+      fileUrl = `/videos/works/uploads/${fileName}`;
+    } else if (fileType === "game") {
+      uploadDir = path.join(publicDir, "games", "uploads");
+      fileUrl = `/games/uploads/${fileName}`;
+    } else {
+      uploadDir = path.join(publicDir, "images", "works", "uploads");
+      fileUrl = `/images/works/uploads/${fileName}`;
+    }
+    
+    // 确保目录存在
+    try {
+      await mkdir(uploadDir, { recursive: true });
+    } catch (error) {
+      console.error("创建目录失败:", error);
+      // 如果不是因为目录已存在而失败，则抛出错误
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
+        throw error;
+      }
+    }
+    
+    const filePath = path.join(uploadDir, fileName);
+    
+    // 将文件内容转换为Buffer
+    const buffer = Buffer.from(await file.arrayBuffer());
+    
+    // 写入文件
+    await writeFile(filePath, buffer);
+    
+    // 返回成功响应
+    return NextResponse.json({
+      success: true,
+      fileUrl,
+      fileType
+    });
+  } catch (error) {
+    console.error("文件上传失败:", error);
+    console.error("错误详情:", {
+      message: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+      code: (error as NodeJS.ErrnoException).code,
+      errno: (error as NodeJS.ErrnoException).errno,
+      path: (error as NodeJS.ErrnoException).path
+    });
+    
+    // 根据错误类型返回更具体的错误信息
+    let errorMessage = "文件上传失败，请稍后重试";
+    if (error instanceof Error) {
+      if (error.message.includes('EACCES') || error.message.includes('permission')) {
+        errorMessage = "服务器权限不足，无法保存文件";
+      } else if (error.message.includes('ENOSPC')) {
+        errorMessage = "服务器存储空间不足";
+      } else if (error.message.includes('EMFILE') || error.message.includes('ENFILE')) {
+        errorMessage = "服务器文件句柄不足";
+      }
+    }
+    
+    return NextResponse.json(
+      { error: errorMessage },
+      { status: 500 }
+    );
+  }
+}
+
+// 配置请求体大小限制
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};

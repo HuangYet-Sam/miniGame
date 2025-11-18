@@ -1,0 +1,178 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int          @id @default(autoincrement())
+  email       String       @unique
+  name        String?
+  password    String
+  avatar      String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  role        String       @default("user")
+  status      String       @default("active")
+  authors     Author[]
+  plays       PlayRecord[]
+  views       ViewRecord[]
+  votes       VoteRecord[]
+  works       Work[]
+  workReviews WorkReview[]
+}
+
+model Work {
+  id                  Int          @id @default(autoincrement())
+  title               String
+  year                String
+  category            String
+  image               String
+  views               Int          @default(0)
+  award               String?
+  tech                String?
+  description         String       @db.Text
+  votes               Int          @default(0)
+  status              String
+  isActive            Boolean
+  submitDate          String
+  demoUrl             String?
+  downloadUrl         String?
+  cloudUrl            String?
+  cloudType           String?
+  videoUrl            String?
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+  plays               Int          @default(0)
+  userId              Int?
+  aiResources         String?      @db.Text
+  thirdPartyResources String?      @db.Text
+  reviewFeedback      String?      @db.Text
+  authors             Author[]
+  playRecords         PlayRecord[]
+  viewRecords         ViewRecord[]
+  voteRecords         VoteRecord[]
+  user                User?        @relation(fields: [userId], references: [id])
+  workReviews         WorkReview[]
+
+  @@index([userId], map: "Work_userId_fkey")
+}
+
+model Author {
+  id        Int     @id @default(autoincrement())
+  name      String
+  role      String
+  workId    Int
+  email     String?
+  avatar    String?
+  userId    Int?
+  className String?
+  college   String?
+  teamType  String?
+  user      User?   @relation(fields: [userId], references: [id])
+  work      Work    @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@index([workId], map: "Author_workId_fkey")
+  @@index([userId], map: "Author_userId_fkey")
+}
+
+model VoteRecord {
+  id       Int      @id @default(autoincrement())
+  ip       String
+  workId   Int
+  userId   Int?
+  voteDate DateTime @default(now())
+  user     User?    @relation(fields: [userId], references: [id])
+  work     Work     @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@unique([ip, workId, voteDate])
+  @@index([workId], map: "VoteRecord_workId_fkey")
+  @@index([userId], map: "VoteRecord_userId_fkey")
+}
+
+model WorkReview {
+  id         Int      @id @default(autoincrement())
+  workId     Int
+  reviewerId Int
+  status     String
+  feedback   String?  @db.Text
+  reviewDate DateTime @default(now())
+  reviewer   User     @relation(fields: [reviewerId], references: [id])
+  work       Work     @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@index([workId], map: "WorkReview_workId_fkey")
+  @@index([reviewerId], map: "WorkReview_reviewerId_fkey")
+}
+
+model ViewRecord {
+  id       Int      @id @default(autoincrement())
+  ip       String
+  workId   Int
+  userId   Int?
+  viewDate DateTime @default(now())
+  user     User?    @relation(fields: [userId], references: [id])
+  work     Work     @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@index([workId], map: "ViewRecord_workId_fkey")
+  @@index([userId], map: "ViewRecord_userId_fkey")
+}
+
+model PlayRecord {
+  id       Int      @id @default(autoincrement())
+  ip       String
+  workId   Int
+  userId   Int?
+  playDate DateTime @default(now())
+  user     User?    @relation(fields: [userId], references: [id])
+  work     Work     @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@index([workId], map: "PlayRecord_workId_fkey")
+  @@index([userId], map: "PlayRecord_userId_fkey")
+}
+
+model SystemSettings {
+  id           Int      @id @default(autoincrement())
+  settingKey   String   @unique
+  settingValue String?  @db.Text
+  category     String?
+  description  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("SystemSettings")
+}
+
+model ContestConfig {
+  id          Int      @id @default(autoincrement())
+  configType  String
+  configData  String   @db.LongText
+  isActive    Boolean  @default(true)
+  version     String   @default("1.0")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdBy   String?
+  description String?
+
+  @@map("ContestConfig")
+}
+
+model TranslationCache {
+  id             Int      @id @default(autoincrement())
+  cacheKey       String   @unique
+  sourceText     String   @db.Text
+  translatedText String   @db.Text
+  sourceLocale   String
+  targetLocale   String
+  createdAt      DateTime @default(now())
+  expiresAt      DateTime
+  hitCount       Int      @default(0)
+  lastUsedAt     DateTime @default(now())
+
+  @@index([sourceLocale, targetLocale])
+  @@index([expiresAt])
+  @@index([lastUsedAt])
+  @@map("TranslationCache")
+}

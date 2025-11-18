@@ -1,0 +1,1 @@
+SELECT * FROM Work WHERE id = 71;

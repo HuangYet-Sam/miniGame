@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .work { border: 1px solid #ccc; margin: 10px 0; padding: 10px; }
+        .author { margin-left: 20px; padding: 5px; background: #f5f5f5; }
+        pre { background: #f0f0f0; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>作品API数据测试</h1>
+    <button onclick="testAPI()">测试API</button>
+    <div id="result"></div>
+
+    <script>
+        async function testAPI() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '正在获取数据...';
+            
+            try {
+                // 测试作品列表API
+                const response = await fetch('/api/admin/works?page=1&limit=3');
+                const data = await response.json();
+                
+                console.log('API响应:', data);
+                
+                if (data.works && data.works.length > 0) {
+                    let html = '<h2>作品列表数据:</h2>';
+                    
+                    data.works.forEach((work, index) => {
+                        html += `<div class="work">`;
+                        html += `<h3>作品 ${index + 1}: ${work.title}</h3>`;
+                        html += `<p><strong>ID:</strong> ${work.id}</p>`;
+                        html += `<p><strong>状态:</strong> ${work.status}</p>`;
+                        html += `<p><strong>作者字段:</strong> ${work.author}</p>`;
+                        
+                        if (work.authors) {
+                            html += `<p><strong>Authors数组长度:</strong> ${work.authors.length}</p>`;
+                            work.authors.forEach((author, authorIndex) => {
+                                html += `<div class="author">`;
+                                html += `<p><strong>作者 ${authorIndex + 1}:</strong></p>`;
+                                html += `<p>姓名: "${author.name}"</p>`;
+                                html += `<p>岗位: "${author.role}" (类型: ${typeof author.role})</p>`;
+                                html += `<p>团队类型: "${author.teamType}"</p>`;
+                                html += `<p>学院: "${author.college}"</p>`;
+                                html += `<p>班级: "${author.className}"</p>`;
+                                html += `</div>`;
+                            });
+                        } else {
+                            html += `<p><strong>Authors:</strong> null 或 undefined</p>`;
+                        }
+                        
+                        html += `</div>`;
+                    });
+                    
+                    html += '<h2>原始JSON数据:</h2>';
+                    html += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+                    
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.innerHTML = '<p>没有找到作品数据</p><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                }
+                
+            } catch (error) {
+                console.error('API测试失败:', error);
+                resultDiv.innerHTML = `<p>API测试失败: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

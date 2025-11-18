@@ -1,0 +1,2 @@
+-- 添加用户角色字段
+ALTER TABLE `User` ADD COLUMN `role` VARCHAR(191) NOT NULL DEFAULT 'user'; 

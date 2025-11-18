@@ -1,0 +1,316 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  /* 触控优化 */
+  .touch-target-larger {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  .touch-friendly {
+    padding: 12px 16px;
+    margin: 4px;
+  }
+  
+  /* 移动端滚动优化 */
+  .scroll-smooth-mobile {
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+  }
+  
+  /* 隐藏滚动条但保持功能 */
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  
+  /* 自定义滚动条样式 */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  .scrollbar-thumb-academy-blue-300::-webkit-scrollbar-thumb {
+    background-color: #93c5fd;
+    border-radius: 3px;
+  }
+  
+  .scrollbar-track-gray-100::-webkit-scrollbar-track {
+    background-color: #f3f4f6;
+    border-radius: 3px;
+  }
+  
+  .hover\:scrollbar-thumb-academy-blue-400:hover::-webkit-scrollbar-thumb {
+    background-color: #60a5fa;
+  }
+  
+  /* 响应式字体大小 */
+  .text-responsive-xs {
+    font-size: clamp(0.75rem, 2vw, 0.875rem);
+  }
+  
+  .text-responsive-sm {
+    font-size: clamp(0.875rem, 2.5vw, 1rem);
+  }
+  
+  .text-responsive-base {
+    font-size: clamp(1rem, 3vw, 1.125rem);
+  }
+  
+  .text-responsive-lg {
+    font-size: clamp(1.125rem, 4vw, 1.5rem);
+  }
+  
+  .text-responsive-xl {
+    font-size: clamp(1.5rem, 5vw, 2.25rem);
+  }
+  
+  .text-responsive-2xl {
+    font-size: clamp(2rem, 6vw, 3rem);
+  }
+  
+  /* 移动端间距优化 */
+  .mobile-padding {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  
+  .mobile-margin {
+    margin-left: max(16px, env(safe-area-inset-left));
+    margin-right: max(16px, env(safe-area-inset-right));
+  }
+  
+  /* 管理后台专用样式 */
+  .shadow-pixel {
+    box-shadow: 0 0 8px rgba(255, 255, 0, 0.5);
+  }
+  
+  .hover\:scale-102:hover {
+    transform: scale(1.02);
+  }
+  
+  /* 学院蓝色调色板 */
+  .academy-blue-700 {
+    background-color: #1e3a8a;
+  }
+  
+  .academy-blue-900 {
+    background-color: #1e293b;
+  }
+  
+  .academy-blue-500\/80 {
+    background-color: rgba(59, 130, 246, 0.8);
+  }
+  
+  .academy-blue-400\/60 {
+    background-color: rgba(96, 165, 250, 0.6);
+  }
+  
+  .academy-blue-500\/90 {
+    background-color: rgba(59, 130, 246, 0.9);
+  }
+  
+  .academy-blue-400\/90 {
+    background-color: rgba(96, 165, 250, 0.9);
+  }
+  
+  .academy-blue-500\/20 {
+    background-color: rgba(59, 130, 246, 0.2);
+  }
+  
+  .academy-blue-400\/30 {
+    background-color: rgba(96, 165, 250, 0.3);
+  }
+  
+  .academy-blue-500\/30 {
+    background-color: rgba(59, 130, 246, 0.3);
+  }
+  
+  .academy-blue-200 {
+    color: #dbeafe;
+  }
+  
+  .text-academy-blue-200 {
+    color: #dbeafe;
+  }
+  
+  .text-academy-blue-900 {
+    color: #1e293b;
+  }
+  
+  .border-academy-blue-500\/30 {
+    border-color: rgba(59, 130, 246, 0.3);
+  }
+  
+  .border-academy-blue-400\/30 {
+    border-color: rgba(96, 165, 250, 0.3);
+  }
+  
+  .ring-yellow-300\/30 {
+    --tw-ring-color: rgba(253, 224, 71, 0.3);
+  }
+  
+  .ring-yellow-300\/50 {
+    --tw-ring-color: rgba(253, 224, 71, 0.5);
+  }
+  
+  .text-yellow-300\/80 {
+    color: rgba(253, 224, 71, 0.8);
+  }
+  
+  .bg-yellow-300\/60 {
+    background-color: rgba(253, 224, 71, 0.6);
+  }
+  
+  .from-yellow-300\/20 {
+    --tw-gradient-from: rgba(253, 224, 71, 0.2) var(--tw-gradient-from-position);
+    --tw-gradient-to: rgba(253, 224, 71, 0) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+  }
+}
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 3.9%;
+    --primary: 0 0% 9%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 0 0% 96.1%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 0 0% 96.1%;
+    --muted-foreground: 0 0% 45.1%;
+    --accent: 0 0% 96.1%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 89.8%;
+    --input: 0 0% 89.8%;
+    --ring: 0 0% 3.9%;
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    --radius: 0.5rem;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+    --font-title-1: 2.25rem;
+    --font-title-2: 1.5rem;
+    --font-title-3: 1.25rem;
+    --font-body: 1rem;
+    --font-small: 0.875rem;
+  }
+  .dark {
+    --background: 0 0% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 0 0% 9%;
+    --secondary: 0 0% 14.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
+    --accent: 0 0% 14.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 14.9%;
+    --input: 0 0% 14.9%;
+    --ring: 0 0% 83.1%;
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+h1 { font-size: var(--font-title-1); }
+h2 { font-size: var(--font-title-2); }
+h3 { font-size: var(--font-title-3); }
+body, p, span, div { font-size: var(--font-body); }
+.small, .text-small { font-size: var(--font-small); }
+
+/* 媒体查询优化 */
+@media (max-width: 640px) {
+  /* 移动端特定样式 */
+  .container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  
+  /* 移动端按钮优化 */
+  button, .btn {
+    min-height: 44px;
+    padding: 12px 16px;
+  }
+  
+  /* 移动端输入框优化 */
+  input, textarea, select {
+    min-height: 44px;
+    font-size: 16px; /* 防止iOS缩放 */
+  }
+}
+
+@media (max-width: 768px) {
+  /* 平板端优化 */
+  .grid-responsive {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* 桌面端优化 */
+  .grid-responsive {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+  }
+}

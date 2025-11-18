@@ -1,0 +1,225 @@
+/* 海报图像样式 */
+.posterImage {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.3s ease-in-out;
+}
+
+.posterImage:hover {
+  transform: scale(1.03);
+}
+
+/* 浮动背景元素动画 */
+.bgFloat {
+  animation-name: float;
+  animation-duration: 6s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  opacity: 0.6;
+}
+
+/* 背景元素动画延迟 */
+.delay-0 {
+  animation-delay: 0s;
+}
+
+.delay-1 {
+  animation-delay: 0.5s;
+}
+
+.delay-2 {
+  animation-delay: 1s;
+}
+
+.delay-3 {
+  animation-delay: 1.5s;
+}
+
+.delay-4 {
+  animation-delay: 2s;
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+/* 滑入动画 */
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.5s ease-out forwards;
+}
+
+/* 淡入动画 */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 1s ease-out forwards;
+}
+
+/* 隐藏滚动条 */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 轻微弹跳动画 */
+@keyframes gentle-bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-gentle-bounce {
+  animation: gentle-bounce 2s ease-in-out infinite;
+}
+
+/* 单词滑动动画 */
+.slideUpWord {
+  animation: slide-up 0.8s ease-out both;
+}
+
+.word-0 {
+  animation-delay: 0s;
+}
+
+.word-1 {
+  animation-delay: 0.15s;
+}
+
+.word-2 {
+  animation-delay: 0.3s;
+}
+
+.word-3 {
+  animation-delay: 0.45s;
+}
+
+.word-4 {
+  animation-delay: 0.6s;
+}
+
+/* 特性项目动画延迟 */
+.featureItem:nth-child(1) {
+  animation-delay: 100ms;
+}
+
+.featureItem:nth-child(2) {
+  animation-delay: 200ms;
+}
+
+.featureItem:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+.featureItem:nth-child(4) {
+  animation-delay: 400ms;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .posterContainer {
+    max-width: 240px;
+    margin: 0 auto;
+  }
+  
+  .bgFloat {
+    opacity: 0.4;
+  }
+  
+  /* 减小移动端动画幅度 */
+  @keyframes gentle-bounce {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+  
+  @keyframes float {
+    0% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-5px);
+    }
+    100% {
+      transform: translateY(0px);
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .posterContainer {
+    max-width: 200px;
+  }
+  
+  /* 进一步减小小屏幕动画幅度 */
+  @keyframes gentle-bounce {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+  
+  /* 调整词语动画延迟 */
+  .word-0 {
+    animation-delay: 0s;
+  }
+  
+  .word-1 {
+    animation-delay: 0.1s;
+  }
+  
+  .word-2 {
+    animation-delay: 0.2s;
+  }
+  
+  .word-3 {
+    animation-delay: 0.3s;
+  }
+  
+  .word-4 {
+    animation-delay: 0.4s;
+  }
+}
+
+@media (min-width: 1280px) {
+  .posterContainer {
+    max-width: 400px;
+  }
+} 
