@@ -24,6 +24,7 @@ import { toast } from "sonner"
 import { useSystemConfig } from "@/hooks/useSystemConfig"
 import { useVotingSettings } from "@/hooks/useVotingSettings"
 import { useLanguage } from "@/lib/i18n/language-context"
+import { getFriendlyErrorMessage } from "@/lib/i18n/error-messages"
 import { useCategories } from "@/hooks/useCategories"
 import { useDebounce } from "@/hooks/useDebounce"
 
@@ -76,11 +77,14 @@ export default function VotingSection() {
   
     // const { realtimeData, isConnected, error, reconnect } = useRealtimeContext() // 已移除实时数据更新
   
-    const { fetchWithLocale, locale } = useLanguage()
+  const { fetchWithLocale, locale } = useLanguage()
+
+  const { loading: configLoading } = useSystemConfig(false) // 禁用自动刷新
+
+  const { settings: votingSettings, loading: votingSettingsLoading } = useVotingSettings()
   
-    const { loading: configLoading } = useSystemConfig(false) // 禁用自动刷新
-  
-    const { settings: votingSettings, loading: votingSettingsLoading } = useVotingSettings()
+  // 判断是否显示实时结果
+  const showRealTimeResults = votingSettings?.showRealTimeResults !== false
 
   // 完整排序算法：处理所有作品的排序
   const createCompleteRanking = useCallback((allWorks: Work[]): RankingItem[] => {
@@ -124,6 +128,7 @@ export default function VotingSection() {
       const searchParams = new URLSearchParams();
       if (selectedCategory !== 'all') searchParams.set('category', selectedCategory);
       if (debouncedSearchQuery) searchParams.set('search', debouncedSearchQuery);
+      searchParams.set('locale', locale); // 传递当前语言
       
       // 获取所有作品，不分页
       searchParams.set('limit', '1000'); // 设置一个足够大的数字
@@ -138,7 +143,8 @@ export default function VotingSection() {
       });
       
       if (!response.ok) {
-        throw new Error(`API request failed: ${response.status}`);
+        const friendlyError = getFriendlyErrorMessage(new Error(`API request failed: ${response.status}`));
+        throw new Error(friendlyError);
       }
       
       const data = await response.json() as {
@@ -192,6 +198,7 @@ export default function VotingSection() {
       const searchParams = new URLSearchParams()
       if (selectedCategory !== 'all') searchParams.set('category', selectedCategory)
       if (debouncedSearchQuery) searchParams.set('search', debouncedSearchQuery)
+      searchParams.set('locale', locale) // 传递当前语言
       
       // 优化：分页加载逻辑
       const currentLimit = isLoadMore ? 10 : displayCount;
@@ -211,7 +218,8 @@ export default function VotingSection() {
       });
       
       if (!response.ok) {
-        throw new Error(`API request failed: ${response.status}`);
+        const friendlyError = getFriendlyErrorMessage(new Error(`API request failed: ${response.status}`));
+        throw new Error(friendlyError);
       }
       
       const data = await response.json() as {
@@ -300,6 +308,7 @@ export default function VotingSection() {
       for (const category of allCategories) {
         const searchParams = new URLSearchParams();
         searchParams.set('category', category.value);
+        searchParams.set('locale', locale); // 传递当前语言
         searchParams.set('limit', '1');
         searchParams.set('offset', '0');
         searchParams.set('isActive', '1');
@@ -464,12 +473,22 @@ export default function VotingSection() {
   }, [votingSettingsLoading, votingSettings, t])
   
   // 优化：memoized统计数据
-  const statsData = useMemo(() => [
-    { icon: Users, title: t('voting.participateVoting'), value: `${totalParticipants ? totalParticipants.toLocaleString() : '0'}+`, color: "from-blue-500 to-blue-700" },
-    { icon: Vote, title: t('voting.totalVotes'), value: `${totalVotes ? totalVotes.toLocaleString() : '0'}+`, color: "from-purple-500 to-purple-700" },
-    { icon: Clock, title: t('voting.remainingTime'), value: calculateRemainingTime(), color: "from-green-500 to-green-700" },
-    { icon: Gamepad2, title: t('voting.entries'), value: totalWorks ? totalWorks.toString() : '0', color: "from-red-500 to-red-700" },
-  ], [totalParticipants, totalVotes, totalWorks, calculateRemainingTime, t])
+  const statsData = useMemo(() => {
+    const baseStats = [
+      { icon: Gamepad2, title: t('voting.entries'), value: totalWorks ? totalWorks.toString() : '0', color: "from-red-500 to-red-700" },
+      { icon: Clock, title: t('voting.remainingTime'), value: calculateRemainingTime(), color: "from-green-500 to-green-700" },
+    ];
+    
+    // 只有在showRealTimeResults为true时才显示投票相关统计
+    if (showRealTimeResults) {
+      baseStats.unshift(
+        { icon: Users, title: t('voting.participateVoting'), value: `${totalParticipants ? totalParticipants.toLocaleString() : '0'}+`, color: "from-blue-500 to-blue-700" },
+        { icon: Vote, title: t('voting.totalVotes'), value: `${totalVotes ? totalVotes.toLocaleString() : '0'}+`, color: "from-purple-500 to-purple-700" }
+      );
+    }
+    
+    return baseStats;
+  }, [totalParticipants, totalVotes, totalWorks, calculateRemainingTime, t, showRealTimeResults])
 
     if (configLoading || votingSettingsLoading) {
     return (
@@ -537,8 +556,9 @@ export default function VotingSection() {
 
       {/* Content - 移动端优化布局 */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8">
-        {/* Left Column - Rankings - 移动端优先显示 */}
-        <div className="lg:col-span-4 order-1 lg:order-1">
+        {/* Left Column - Rankings - 移动端优先显示 - 根据showRealTimeResults配置控制显示 */}
+        {showRealTimeResults && (
+          <div className="lg:col-span-4 order-1 lg:order-1">
           <div className="bg-white/10 backdrop-blur-sm border-white/20 shadow-xl rounded-xl overflow-hidden lg:sticky lg:top-4">
             <div className="bg-gradient-to-r from-academy-blue-600 to-academy-blue-800 py-3 px-4 sm:px-6">
               <div className="flex items-center justify-between">
@@ -627,9 +647,10 @@ export default function VotingSection() {
             </div>
       </div>
         </div>
+        )}
 
         {/* Right Column - Current Works */}
-        <div className="lg:col-span-8 order-2 lg:order-2">
+        <div className={showRealTimeResults ? "lg:col-span-8 order-2 lg:order-2" : "lg:col-span-12 order-1"}>
           <div className="lg:max-h-[calc(100vh-200px)] lg:flex lg:flex-col">
             {/* Header - 移动端优化 */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-white/5 backdrop-blur-sm rounded-t-xl p-4 lg:sticky lg:top-0 lg:z-10 gap-3 sm:gap-0">

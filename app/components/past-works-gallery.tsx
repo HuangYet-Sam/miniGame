@@ -21,6 +21,8 @@ export default function PastWorksGallery() {
   const [hasMore, setHasMore] = useState(true)
   const [selectedYear, setSelectedYear] = useState("all")
   const [total, setTotal] = useState(0)
+  const [availableYears, setAvailableYears] = useState<string[]>([])
+  const [yearsLoading, setYearsLoading] = useState(true)
   
     const { fetchWithLocale, t, locale } = useLanguage()
 
@@ -34,11 +36,22 @@ export default function PastWorksGallery() {
     ]
   }, [getCategoryOptions, locale, t])
   
-  const years = useMemo(() => [
-    { value: 'all', label: t('pastWorks.allYears') },
-    { value: '2024', label: t('pastWorks.year').replace('{{year}}', '2024') },
-    { value: '2025', label: t('pastWorks.year').replace('{{year}}', '2025') }
-  ], [t, locale])
+  // 动态生成年份选项
+  const years = useMemo(() => {
+    const yearOptions = [{ value: 'all', label: t('pastWorks.allYears') }]
+    
+    // 将年份按降序排列（最新的年份在前）
+    const sortedYears = [...availableYears].sort((a, b) => parseInt(b) - parseInt(a))
+    
+    sortedYears.forEach(year => {
+      yearOptions.push({
+        value: year,
+        label: t('pastWorks.year').replace('{{year}}', year)
+      })
+    })
+    
+    return yearOptions
+  }, [availableYears, t, locale])
 
     const statusMap = useMemo(() => ({
     all: t('pastWorks.all'),
@@ -47,6 +60,56 @@ export default function PastWorksGallery() {
     approved: t('voting.status.approved'),
     rejected: t('voting.status.rejected')
   }), [t, locale]);
+
+  // 获取所有可用的年份
+  const fetchAvailableYears = async () => {
+    try {
+      setYearsLoading(true)
+      const searchParams = new URLSearchParams()
+      searchParams.set('isActive', '0')
+      searchParams.set('status', 'approved')
+      searchParams.set('getYears', 'true') // 添加特殊标记用于获取年份
+      searchParams.set('_t', Date.now().toString())
+      
+      const response = await fetch(`/api/works?${searchParams.toString()}`, {
+        cache: 'no-cache',
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0'
+        }
+      })
+      
+      if (!response.ok) {
+        throw new Error(`获取年份失败: ${response.status}`)
+      }
+      
+      const data = await response.json()
+      
+      // 如果API返回了years字段
+      if (data.years && Array.isArray(data.years)) {
+        setAvailableYears(data.years)
+      } else {
+        // 降级方案：从作品列表中提取年份
+        const years = new Set<string>()
+        if (data.works && Array.isArray(data.works)) {
+          data.works.forEach((work: Work) => {
+            if (work.year) {
+              years.add(work.year.toString())
+            }
+          })
+        }
+        setAvailableYears(Array.from(years))
+      }
+    } catch (error) {
+      console.error('获取年份失败:', error)
+      // 失败时使用当前年份作为默认值
+      const currentYear = new Date().getFullYear().toString()
+      setAvailableYears([currentYear])
+    } finally {
+      setYearsLoading(false)
+    }
+  }
 
     const fetchWorks = async () => {
     if (refreshing) return;     
@@ -92,6 +155,11 @@ export default function PastWorksGallery() {
       setRefreshing(false)
     }
   }
+  
+  // 初始化时获取可用年份
+  useEffect(() => {
+    fetchAvailableYears()
+  }, [locale])
   
     useEffect(() => {
     setLoading(true);

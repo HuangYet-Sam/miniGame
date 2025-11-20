@@ -1,76 +1,52 @@
 import type { Locale } from './i18n';
-import { translationCache } from './translation-cache';
-
-// 腾讯云翻译SDK
-import * as tencentcloud from 'tencentcloud-sdk-nodejs';
-
-// 翻译API限流配置
-const API_RATE_LIMIT = {
-  maxRequestsPerSecond: 5, // 每秒最大请求数
-  maxRequestsPerMinute: 100, // 每分钟最大请求数
-  requestQueue: [] as Array<{ timestamp: number }>,
-};
-
-// 检查API限流
-function checkRateLimit(): boolean {
-  const now = Date.now();
-  const oneSecondAgo = now - 1000;
-  const oneMinuteAgo = now - 60000;
-  
-  // 清理过期的请求记录
-  API_RATE_LIMIT.requestQueue = API_RATE_LIMIT.requestQueue.filter(
-    req => req.timestamp > oneMinuteAgo
-  );
-  
-  const recentRequests = API_RATE_LIMIT.requestQueue.filter(
-    req => req.timestamp > oneSecondAgo
-  );
-  
-  // 检查是否超过限制
-  if (recentRequests.length >= API_RATE_LIMIT.maxRequestsPerSecond) {
-    return false;
-  }
-  
-  if (API_RATE_LIMIT.requestQueue.length >= API_RATE_LIMIT.maxRequestsPerMinute) {
-    return false;
-  }
-  
-  return true;
-}
-
-// 记录API请求
-function recordApiRequest(): void {
-  API_RATE_LIMIT.requestQueue.push({ timestamp: Date.now() });
-}
-
-// 等待直到可以发送请求
-async function waitForRateLimit(): Promise<void> {
-  while (!checkRateLimit()) {
-    await new Promise(resolve => setTimeout(resolve, 100));
-  }
-}
 
 /**
- * 初始化腾讯云翻译客户端
+ * 翻译服务 - 多引擎支持版本
+ * 
+ * 🎯 功能特性:
+ * - ✅ 支持多个翻译引擎（腾讯云、Google、Bing、有道、百度）
+ * - ✅ 自动故障转移
+ * - ✅ 负载均衡
+ * - ✅ 智能缓存
+ * - ✅ 性能统计
+ * 
+ * 📖 使用方法:
+ * 1. 基本翻译: translateText(text, 'zh', 'en')
+ * 2. 批量翻译: translateTexts(texts, 'zh', 'en')
+ * 3. 对象翻译: translateObjects(objects, ['title'], 'zh', 'en')
+ * 4. 长文本翻译: translateLongText(longText, 'zh', 'en')
+ * 
+ * 🔧 配置引擎:
+ * - 在 .env 中配置各引擎的 API 密钥
+ * - 设置 TRANSLATION_STRATEGY (failover/load-balance/preferred-only)
  */
-const initTencentClient = () => {
-  const TmtClient = tencentcloud.tmt.v20180321.Client;
-  
-  // 实例化客户端
-  const client = new TmtClient({
-    credential: {
-      secretId: process.env.TENCENT_SECRET_ID || '',
-      secretKey: process.env.TENCENT_SECRET_KEY || ''
-    },
-    region: 'ap-guangzhou',
-    profile: {
-      httpProfile: {
-        endpoint: 'tmt.tencentcloudapi.com'
-      }
-    }
-  });
-  
-  return client;
+
+// 导入增强版翻译服务
+import {
+  translateText as translateTextEnhanced,
+  translateTexts as translateTextsEnhanced,
+  translateObjects as translateObjectsEnhanced,
+  translateLongText as translateLongTextEnhanced,
+  getEngineStats,
+  resetEngineStats,
+  type TranslationOptions,
+} from './translation-service-enhanced';
+
+// 获取翻译策略配置
+const getTranslationStrategy = (): TranslationOptions['strategy'] => {
+  const strategy = process.env.TRANSLATION_STRATEGY;
+  if (strategy === 'load-balance' || strategy === 'preferred-only') {
+    return strategy;
+  }
+  return 'failover'; // 默认使用故障转移策略
+};
+
+// 默认翻译选项
+const DEFAULT_OPTIONS: TranslationOptions = {
+  strategy: getTranslationStrategy(),
+  useCache: true,
+  timeout: 10000,
+  maxRetries: 3,
 };
 
 /**
@@ -78,122 +54,46 @@ const initTencentClient = () => {
  * @param text 要翻译的文本
  * @param sourceLocale 源语言
  * @param targetLocale 目标语言
+ * @param options 翻译选项（可选）
  * @returns 翻译后的文本
  */
-export async function translateText(text: string, sourceLocale: Locale, targetLocale: Locale): Promise<string> {
-  // 如果文本为空，直接返回
-  if (!text || text.trim() === '') {
-    return text;
-  }
-  
-  // 如果源语言和目标语言相同，无需翻译
-  if (sourceLocale === targetLocale) {
-    return text;
-  }
-  
-  // 检查缓存
-  const cachedResult = await translationCache.get(text, sourceLocale, targetLocale);
-  if (cachedResult) {
-    return cachedResult;
-  }
-  
-  // 如果文本太长（超过5000字符），分块处理
-  const MAX_LENGTH = 5000;
-  if (text.length > MAX_LENGTH) {
-    return await translateLongText(text, sourceLocale, targetLocale, MAX_LENGTH);
-  }
-  
-  try {
-    // 等待API限流
-    await waitForRateLimit();
-    
-    // 初始化客户端
-    const client = initTencentClient();
-    
-    // 设置请求参数
-    const params = {
-      SourceText: text,
-      Source: sourceLocale === 'en' ? 'en' : 'zh', // 源语言
-      Target: targetLocale === 'en' ? 'en' : 'zh', // 目标语言
-      ProjectId: 0
-    };
-    
-    // 记录API请求
-    recordApiRequest();
-    
-    // 调用API
-    const response = await client.TextTranslate(params);
-    
-    // 更新缓存
-    const translatedText = response.TargetText || text;
-    await translationCache.set(text, translatedText, sourceLocale, targetLocale);
-    
-    return translatedText;
-  } catch (error) {
-    console.error('翻译失败:', error);
-    // 翻译失败时返回原文本
-    return text;
-  }
+export async function translateText(
+  text: string,
+  sourceLocale: Locale,
+  targetLocale: Locale,
+  options?: TranslationOptions
+): Promise<string> {
+  return translateTextEnhanced(
+    text,
+    sourceLocale,
+    targetLocale,
+    { ...DEFAULT_OPTIONS, ...options }
+  );
 }
 
 /**
- * 翻译长文本（分块处理）
+ * 翻译长文本（自动分块处理）
  * @param text 要翻译的长文本
  * @param sourceLocale 源语言
  * @param targetLocale 目标语言
- * @param maxLength 每块的最大长度
+ * @param maxLength 每块的最大长度（默认 5000）
+ * @param options 翻译选项（可选）
  * @returns 翻译后的文本
  */
-async function translateLongText(text: string, sourceLocale: Locale, targetLocale: Locale, maxLength: number): Promise<string> {
-  try {
-    // 按句子分割文本，尽量保持语义完整
-    const sentences = text.split(/([。！？.!?]\s*)/);
-    const chunks: string[] = [];
-    let currentChunk = '';
-    
-    for (const sentence of sentences) {
-      if ((currentChunk + sentence).length <= maxLength) {
-        currentChunk += sentence;
-      } else {
-        if (currentChunk) {
-          chunks.push(currentChunk);
-          currentChunk = sentence;
-        } else {
-          // 如果单个句子就超过长度限制，强制分割
-          const forcedChunks = sentence.match(new RegExp(`.{1,${maxLength}}`, 'g')) || [sentence];
-          chunks.push(...forcedChunks.slice(0, -1));
-          currentChunk = forcedChunks[forcedChunks.length - 1];
-        }
-      }
-    }
-    
-    if (currentChunk) {
-      chunks.push(currentChunk);
-    }
-    
-    // 翻译每个块
-    const translatedChunks: string[] = [];
-    for (const chunk of chunks) {
-      if (chunk.trim()) {
-        const translatedChunk = await translateText(chunk, sourceLocale, targetLocale);
-        translatedChunks.push(translatedChunk);
-      } else {
-        translatedChunks.push(chunk);
-      }
-      // 添加延迟避免API限流
-      await new Promise(resolve => setTimeout(resolve, 100));
-    }
-    
-    const result = translatedChunks.join('');
-    
-    // 缓存完整的翻译结果
-    await translationCache.set(text, result, sourceLocale, targetLocale);
-    
-    return result;
-  } catch (error) {
-    console.error('长文本翻译失败:', error);
-    return text;
-  }
+export async function translateLongText(
+  text: string,
+  sourceLocale: Locale,
+  targetLocale: Locale,
+  maxLength: number = 5000,
+  options?: TranslationOptions
+): Promise<string> {
+  return translateLongTextEnhanced(
+    text,
+    sourceLocale,
+    targetLocale,
+    maxLength,
+    { ...DEFAULT_OPTIONS, ...options }
+  );
 }
 
 /**
@@ -201,19 +101,21 @@ async function translateLongText(text: string, sourceLocale: Locale, targetLocal
  * @param texts 要翻译的文本数组
  * @param sourceLocale 源语言
  * @param targetLocale 目标语言
+ * @param options 翻译选项（可选）
  * @returns 翻译后的文本数组
  */
-export async function translateTexts(texts: string[], sourceLocale: Locale, targetLocale: Locale): Promise<string[]> {
-  const results: string[] = [];
-  
-  for (const text of texts) {
-    const translatedText = await translateText(text, sourceLocale, targetLocale);
-    results.push(translatedText);
-    // 添加延迟避免API限流
-    await new Promise(resolve => setTimeout(resolve, 50));
-  }
-  
-  return results;
+export async function translateTexts(
+  texts: string[],
+  sourceLocale: Locale,
+  targetLocale: Locale,
+  options?: TranslationOptions
+): Promise<string[]> {
+  return translateTextsEnhanced(
+    texts,
+    sourceLocale,
+    targetLocale,
+    { ...DEFAULT_OPTIONS, ...options }
+  );
 }
 
 /**
@@ -222,35 +124,41 @@ export async function translateTexts(texts: string[], sourceLocale: Locale, targ
  * @param fields 要翻译的字段名数组
  * @param sourceLocale 源语言
  * @param targetLocale 目标语言
+ * @param options 翻译选项（可选）
  * @returns 翻译后的对象数组
  */
 export async function translateObjects<T extends Record<string, any>>(
   objects: T[],
   fields: (keyof T)[],
   sourceLocale: Locale,
-  targetLocale: Locale
+  targetLocale: Locale,
+  options?: TranslationOptions
 ): Promise<T[]> {
-  const translatedObjects: T[] = [];
-  
-  for (const obj of objects) {
-    const translatedObj = { ...obj };
-    
-    for (const field of fields) {
-      const value = obj[field];
-      if (typeof value === 'string' && value.trim()) {
-        translatedObj[field] = await translateText(value, sourceLocale, targetLocale) as T[keyof T];
-      }
-    }
-    
-    translatedObjects.push(translatedObj);
-    // 添加延迟避免API限流
-    await new Promise(resolve => setTimeout(resolve, 100));
-  }
-  
-  return translatedObjects;
+  return translateObjectsEnhanced(
+    objects,
+    fields,
+    sourceLocale,
+    targetLocale,
+    { ...DEFAULT_OPTIONS, ...options }
+  );
 }
 
 /**
- * 导出Locale类型以供其他模块使用
+ * 获取翻译引擎性能统计
+ * @returns 引擎统计信息数组
  */
-export type { Locale };
+export function getTranslationStats() {
+  return getEngineStats();
+}
+
+/**
+ * 重置翻译引擎统计
+ */
+export function resetTranslationStats() {
+  return resetEngineStats();
+}
+
+/**
+ * 导出类型
+ */
+export type { Locale, TranslationOptions };

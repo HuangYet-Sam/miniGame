@@ -125,7 +125,7 @@ export default function HeroCarousel() {
   // Show loading state when loading
   if (loading) {
     return (
-      <div className="relative h-[calc(100vh-4rem)] overflow-hidden">
+      <div className="relative h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)] md:h-[calc(100vh-4.5rem)] overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-gray-600 via-gray-700 to-gray-900">
           <div className="absolute inset-0 bg-gradient-to-r from-black/30 via-transparent to-black/30"></div>
         </div>
@@ -142,7 +142,7 @@ export default function HeroCarousel() {
   // If no hero slides data, show default message
   if (!loading && heroSlides.length === 0) {
     return (
-      <div className="relative h-[calc(100vh-4rem)] overflow-hidden">
+      <div className="relative h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)] md:h-[calc(100vh-4.5rem)] overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-gray-600 via-gray-700 to-gray-900">
           <div className="absolute inset-0 bg-gradient-to-r from-black/30 via-transparent to-black/30"></div>
         </div>
@@ -157,7 +157,7 @@ export default function HeroCarousel() {
   }
 
   return (
-    <div className="relative h-[calc(100vh-4rem)] overflow-hidden">
+    <div className="relative h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)] md:h-[calc(100vh-4.5rem)] overflow-hidden">
       {/* Background with animated gradient - subtract navigation bar height */}
       <div className={`absolute inset-0 bg-gradient-to-br ${currentSlideData?.theme || 'from-gray-600 via-gray-700 to-gray-900'} transition-all duration-1000`}>
         <div className="absolute inset-0 bg-gradient-to-r from-black/30 via-transparent to-black/30"></div>

@@ -1,0 +1,124 @@
+---
+description: 生产环境部署流程和 Docker 配置指南
+alwaysApply: false
+enabled: true
+updatedAt: 2025-11-20T06:55:57.453Z
+provider: 
+---
+
+# 生产环境部署流程
+
+**生产域名**: https://minigame.gdhsc.edu.cn  
+**部署目录**: /home/hsxy/MiniGame
+
+完整指南：[production-deployment-guide.md](mdc:production-deployment-guide.md)
+
+## 快速部署
+
+```bash
+# 1. 进入项目目录
+cd /home/hsxy/MiniGame
+
+# 2. 拉取最新代码
+git pull
+
+# 3. 停止旧容器
+docker-compose down
+
+# 4. 重新构建和启动
+docker-compose up -d --build
+
+# 5. 查看日志确认启动成功
+docker-compose logs -f app
+```
+
+## 关键文件验证
+
+部署前必须确认以下文件存在：
+
+```bash
+# Edge Runtime 修复相关（关键！）
+ls -la auth-edge.ts
+ls -la middleware.ts
+ls -la auth.ts
+ls -la lib/prisma.ts
+
+# Docker 配置
+ls -la docker-compose.yml
+ls -la Dockerfile
+ls -la nginx.conf
+
+# 数据库
+ls -la prisma/schema.prisma
+```
+
+## Docker Compose 配置
+
+[docker-compose.yml](mdc:docker-compose.yml) 包含：
+- **app** 服务：Next.js 应用（端口 3000）
+- **db** 服务：MySQL 8.0（端口 3306）
+- 持久化卷：`mysql-data`
+
+## 环境变量
+
+必需变量（在 [docker-compose.yml](mdc:docker-compose.yml) 中设置）：
+
+```yaml
+DATABASE_URL: "mysql://minigame:HSxy@123@db:3306/minigame_db"
+NEXTAUTH_URL: "https://minigame.gdhsc.edu.cn"
+NEXTAUTH_SECRET: "<使用 openssl rand -base64 32 生成>"
+NEXT_PUBLIC_APP_URL: "https://minigame.gdhsc.edu.cn"
+```
+
+可选变量：
+```yaml
+TENCENT_SECRET_ID: "<腾讯云密钥>"
+TENCENT_SECRET_KEY: "<腾讯云密钥>"
+ENABLE_AUTO_TRANSLATION: "false"  # 禁用自动翻译
+```
+
+## 部署前检查清单
+
+- [ ] `debug: false` 在 [auth.config.ts](mdc:auth.config.ts)
+- [ ] 强随机 `NEXTAUTH_SECRET`
+- [ ] 数据库使用强密码
+- [ ] 应用数据库索引：`node scripts/apply-indexes.js`
+- [ ] [auth-edge.ts](mdc:auth-edge.ts) 文件存在
+- [ ] HTTPS 证书有效
+- [ ] Nginx 配置正确
+- [ ] 日志轮转已配置
+
+## 故障排除命令
+
+```bash
+# 查看容器状态
+docker-compose ps
+
+# 查看应用日志
+docker-compose logs app | tail -100
+
+# 查看数据库日志
+docker-compose logs db
+
+# 检查 Edge Runtime 错误
+docker-compose logs app | grep -i "prisma\|edge\|error"
+
+# 进入容器调试
+docker-compose exec app bash
+
+# 重启服务
+docker-compose restart app
+```
+
+## 数据库备份
+
+```bash
+docker exec minigames-db-1 sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" minigame_db' > backup.sql
+```
+
+## 维护命令
+
+- **查看实时日志**: `docker-compose logs -f`
+- **重启应用**: `docker-compose restart app`
+- **清理系统**: `docker system prune -f`
+- **查看资源使用**: `docker stats`

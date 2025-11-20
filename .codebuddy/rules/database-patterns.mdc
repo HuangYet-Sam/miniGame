@@ -1,0 +1,68 @@
+---
+description: 
+alwaysApply: true
+enabled: true
+updatedAt: 2025-11-20T06:55:19.599Z
+provider: 
+---
+
+# 数据库连接和配置模式
+
+## Prisma Client 单例模式
+
+[lib/prisma.ts](mdc:lib/prisma.ts) 使用全局单例防止开发时热重载导致的连接池耗尽：
+
+```typescript
+declare global {
+  var prisma: ExtendedPrismaClient | undefined
+}
+
+export const prisma = global.prisma ?? createPrismaClient()
+
+// 仅在开发环境保存到全局
+if (process.env.NODE_ENV !== 'production') {
+  global.prisma = prisma
+}
+```
+
+## 连接池配置
+
+- **连接数限制**: 20
+- **连接超时**: 60 秒
+- **查询超时**: 60 秒
+
+## 数据库模式
+
+主要模型位于 [prisma/schema.prisma](mdc:prisma/schema.prisma)：
+
+- `User` - 用户（带角色：user/admin）
+- `Work` - 游戏作品提交
+- `Author` - 作品作者（可关联用户或独立）
+- `VoteRecord` - 基于 IP 的投票记录
+- `WorkReview` - 管理员审核工作流
+- `TranslationCache` - 翻译缓存
+- `SystemSettings` - 键值对设置
+- `ContestConfig` - JSON 格式比赛配置
+
+## 数据库操作命令
+
+```bash
+# 推送 schema 变更到数据库
+pnpm prisma db push
+
+# 初始化数据
+pnpm seed
+
+# 创建管理员
+node scripts/create-admin.js
+
+# 应用性能索引
+node scripts/apply-indexes.js
+```
+
+## 初始化脚本
+
+- [scripts/create-admin.js](mdc:scripts/create-admin.js) - 创建管理员用户
+- [scripts/init-contest-config.js](mdc:scripts/init-contest-config.js) - 初始化比赛配置
+- [scripts/init-voting-config.js](mdc:scripts/init-voting-config.js) - 初始化投票设置
+- [scripts/apply-indexes.js](mdc:scripts/apply-indexes.js) - 应用数据库索引优化

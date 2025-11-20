@@ -1,0 +1,60 @@
+---
+description: 
+alwaysApply: true
+enabled: true
+updatedAt: 2025-11-20T06:54:58.950Z
+provider: 
+---
+
+# Edge Runtime vs Node.js Runtime 分离模式
+
+**关键架构模式：** 此项目必须严格区分 Edge Runtime 和 Node.js Runtime，因为 Prisma 无法在 Edge Runtime 中运行。
+
+## 核心文件
+
+- [auth-edge.ts](mdc:auth-edge.ts) - Edge Runtime 兼容的认证配置（无 Prisma 导入）
+- [auth.ts](mdc:auth.ts) - Node.js Runtime 认证（带 Prisma 适配器）
+- [middleware.ts](mdc:middleware.ts) - 必须使用 `auth-edge.ts`
+- [lib/prisma.ts](mdc:lib/prisma.ts) - 包含 Edge Runtime 检测，如果在 Edge 中运行则抛出错误
+
+## 严格规则
+
+### ✅ 正确做法
+
+```typescript
+// middleware.ts (Edge Runtime)
+import { auth } from '@/auth-edge'; // ✅ 正确
+
+// app/api/*/route.ts (Node.js Runtime)
+import { auth } from '@/auth'; // ✅ 正确
+import { prisma } from '@/lib/prisma'; // ✅ 正确
+```
+
+### ❌ 禁止做法
+
+```typescript
+// middleware.ts
+import { auth } from '@/auth'; // ❌ 错误！包含 Prisma
+import { prisma } from '@/lib/prisma'; // ❌ 错误！Edge Runtime 不支持
+
+// 任何 Edge Runtime 代码
+import { PrismaClient } from '@prisma/client'; // ❌ 错误！
+```
+
+## 运行时检测
+
+[lib/prisma.ts](mdc:lib/prisma.ts) 中的安全检查：
+```typescript
+if (process.env.NEXT_RUNTIME === 'edge') {
+  throw new Error('PrismaClient cannot be used in Edge Runtime');
+}
+```
+
+## 故障排除
+
+如果看到错误："PrismaClient is unable to run in this browser environment"
+
+1. 检查 [middleware.ts](mdc:middleware.ts) 是否导入 `auth-edge.ts`
+2. 确认没有在 middleware 中导入 Prisma
+3. 验证 [auth-edge.ts](mdc:auth-edge.ts) 文件存在
+4. 重新构建 Docker 镜像

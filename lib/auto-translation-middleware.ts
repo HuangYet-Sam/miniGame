@@ -1,6 +1,7 @@
 import { translateText, translateObjects } from './translation-service';
 import type { Locale } from './i18n';
 import { translationCache } from './translation-cache';
+import type { Prisma } from '@prisma/client';
 
 // 需要自动翻译的字段配置
 interface TranslationConfig {
@@ -238,12 +239,12 @@ export function getTranslationStats() {
 }
 
 // Prisma 中间件工厂函数
-export function createTranslationMiddleware() {
-  return async (params: any, next: any) => {
+export function createTranslationMiddleware(): Prisma.Middleware {
+  return async (params: Prisma.MiddlewareParams, next: (params: Prisma.MiddlewareParams) => Promise<any>) => {
     const result = await next(params);
     
     // 在数据创建或更新后触发自动翻译
-    if (['create', 'update', 'upsert'].includes(params.action)) {
+    if (['create', 'update', 'upsert'].includes(params.action) && params.model) {
       const modelName = params.model;
       
       if (params.action === 'create' || params.action === 'upsert') {
@@ -259,7 +260,7 @@ export function createTranslationMiddleware() {
     }
     
     // 批量操作
-    if (['createMany', 'updateMany'].includes(params.action)) {
+    if (['createMany', 'updateMany'].includes(params.action) && params.model) {
       const modelName = params.model;
       
       // 异步执行批量翻译

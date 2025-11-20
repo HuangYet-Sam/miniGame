@@ -1,0 +1,23 @@
+<svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景圆 -->
+  <circle cx="40" cy="40" r="38" fill="#3b82f6" />
+  <circle cx="40" cy="40" r="35" fill="#1e3a8a" />
+  
+  <!-- 奖杯和星星元素 -->
+  <!-- 奖杯 -->
+  <path d="M30 15h20v5H30z" fill="#fcd34d" />
+  <path d="M35 20h10v25H35z" fill="#fcd34d" />
+  <path d="M30 20c-5 0-10 5-10 10s5 10 10 10V20z" fill="#fcd34d" />
+  <path d="M50 20c5 0 10 5 10 10s-5 10-10 10V20z" fill="#fcd34d" />
+  <path d="M30 45h20v5H30z" fill="#fcd34d" />
+  <path d="M35 50h10v5H35z" fill="#fcd34d" />
+  
+  <!-- 星星 -->
+  <path d="M20 30l1.5 4.5L16 37l5.5 2.5L20 44l4-3 4 3-1.5-4.5L32 37l-5.5-2.5L20 30z" fill="#ffffff" />
+  <path d="M60 30l-1.5 4.5L64 37l-5.5 2.5L60 44l-4-3-4 3 1.5-4.5L48 37l5.5-2.5L60 30z" fill="#ffffff" />
+  
+  <!-- 问号装饰 -->
+  <circle cx="40" cy="60" r="3" fill="#ffffff" />
+  <path d="M36 52h8v4h-8z" fill="#ffffff" />
+  <path d="M40 52v-4c4 0 7-3 7-7s-3-7-7-7-7 3-7 7h-4c0-6 5-11 11-11s11 5 11 11-5 11-11 11z" fill="#ffffff" />
+</svg> 

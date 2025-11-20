@@ -63,12 +63,26 @@ export async function GET(
       authorId: work.userId || 0 // 添加 authorId 字段
     };
 
-    // 如果是英文环境，翻译作品标题和描述
+    // 如果是英文环境，翻译作品标题、描述和作者信息
     let workToReturn = mappedWork;
     if (locale === 'en') {
       try {
         // 翻译作品标题和描述
         workToReturn = (await translateObjects([mappedWork], ['title', 'description'], 'zh', locale as Locale))[0];
+        
+        // 翻译作者姓名
+        if (workToReturn.authors && workToReturn.authors.length > 0) {
+          const translatedAuthors = await translateObjects(
+            workToReturn.authors,
+            ['name'],
+            'zh',
+            locale as Locale
+          );
+          workToReturn = {
+            ...workToReturn,
+            authors: translatedAuthors,
+          };
+        }
       } catch (error) {
         console.error("翻译作品失败:", error);
         // 翻译失败时使用映射后的数据

@@ -37,6 +37,48 @@ export async function GET(request: NextRequest) {
     const year = searchParams.get("year");
     const search = searchParams.get("search");
     const offset = parseInt(searchParams.get("offset") || "0");
+    const getYears = searchParams.get("getYears") === "true"; // 新增：是否只获取年份列表
+    
+    // 如果只是获取年份列表
+    if (getYears) {
+      try {
+        // 构建基础查询条件
+        const where: any = {};
+        if (isActiveParam !== null) {
+          where.isActive = isActiveParam === '1' ? true : false;
+        }
+        if (status !== "all") {
+          where.status = status;
+        }
+        
+        // 查询所有符合条件的作品的年份
+        const works = await prisma.work.findMany({
+          where,
+          select: {
+            year: true
+          },
+          distinct: ['year'] as any,
+          orderBy: {
+            year: 'desc'
+          }
+        });
+        
+        // 提取唯一的年份并过滤掉空值
+        const years = works
+          .map(work => work.year)
+          .filter((year): year is string => year !== null && year !== undefined && year !== '');
+        
+        return NextResponse.json({
+          years: Array.from(new Set(years)).sort((a, b) => parseInt(b) - parseInt(a))
+        });
+      } catch (error) {
+        console.error("获取年份列表失败:", error);
+        return NextResponse.json(
+          { error: "获取年份列表失败", years: [] },
+          { status: 500 }
+        );
+      }
+    }
     
     // 计算分页参数
     const skip = offset || (page - 1) * limit;
@@ -193,12 +235,32 @@ export async function GET(request: NextRequest) {
     // 计算是否有更多数据
     const hasMore = skip + works.length < total;
     
-    // 如果是英文环境，翻译作品标题和描述
+    // 如果是英文环境，翻译作品标题、描述和作者信息
     let worksToReturn = formattedWorks;
     if (locale === 'en') {
       try {
         // 翻译作品标题和描述
         worksToReturn = await translateObjects(formattedWorks, ['title', 'description'], 'zh', locale as Locale);
+        
+        // 翻译每个作品的作者姓名
+        worksToReturn = await Promise.all(
+          worksToReturn.map(async (work) => {
+            if (work.authors && work.authors.length > 0) {
+              // 翻译作者数组中的姓名
+              const translatedAuthors = await translateObjects(
+                work.authors,
+                ['name'],
+                'zh',
+                locale as Locale
+              );
+              return {
+                ...work,
+                authors: translatedAuthors,
+              };
+            }
+            return work;
+          })
+        );
       } catch (error) {
         console.error("翻译作品失败:", error);
         // 翻译失败时使用原始数据

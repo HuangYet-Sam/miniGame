@@ -1,0 +1,166 @@
+---
+description: 常见开发任务和工作流程
+alwaysApply: false
+enabled: true
+updatedAt: 2025-11-20T06:56:27.631Z
+provider: 
+---
+
+# 常见开发任务
+
+## 添加新的可翻译模型
+
+1. 在 [lib/auto-translation-middleware.ts](mdc:lib/auto-translation-middleware.ts) 更新 `TRANSLATION_CONFIGS`：
+
+```typescript
+{
+  model: 'YourNewModel',
+  fields: ['title', 'description'], // 需要翻译的字段
+  sourceLocale: 'zh',
+  targetLocales: ['en']
+}
+```
+
+2. 字段会在创建/更新时自动翻译
+3. 查询时自动注入翻译，无需代码修改
+
+## 创建管理员用户
+
+```bash
+node scripts/create-admin.js
+# 按提示输入邮箱和密码
+```
+
+## 修改数据库模式
+
+```bash
+# 1. 编辑 prisma/schema.prisma
+
+# 2. 开发环境：直接推送
+pnpm prisma db push
+
+# 3. 生产环境：创建迁移
+pnpm prisma migrate dev --name your_migration_name
+pnpm prisma migrate deploy  # 在生产环境执行
+```
+
+## 添加新的 API 路由
+
+1. 在 `app/api/your-route/route.ts` 创建文件
+2. 使用标准模式：
+
+```typescript
+import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@/auth'; // ✅ API 路由使用 auth.ts
+import { prisma } from '@/lib/prisma';
+
+export async function GET(request: NextRequest) {
+  const session = await auth();
+  
+  if (!session) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  
+  const data = await prisma.yourModel.findMany();
+  return NextResponse.json(data);
+}
+```
+
+## 初始化系统配置
+
+```bash
+# 初始化比赛配置
+node scripts/init-contest-config.js
+
+# 初始化投票设置
+node scripts/init-voting-config.js
+
+# 更新首页轮播
+node scripts/update-hero-slides.js
+
+# 更新关于部分
+node scripts/update-about-section.js
+```
+
+## 性能优化
+
+```bash
+# 应用数据库索引
+node scripts/apply-indexes.js
+
+# 清理生产缓存
+node scripts/clear-production-cache.js
+
+# 性能测试
+node scripts/performance-test.js
+```
+
+## 翻译系统测试
+
+```bash
+# 测试翻译扩展
+node scripts/test-translation-extension.js
+
+# 测试翻译中间件
+node scripts/test-translation-middleware.js
+
+# 验证翻译设置
+node scripts/verify-translation-setup.js
+```
+
+## 本地开发工作流
+
+```bash
+# 1. 安装依赖
+pnpm install
+
+# 2. 配置环境变量
+cp .env.example .env.local
+# 编辑 .env.local
+
+# 3. 初始化数据库
+pnpm seed
+
+# 4. 创建管理员
+node scripts/create-admin.js
+
+# 5. 启动开发服务器
+pnpm dev
+
+# 6. 访问 http://localhost:3000
+```
+
+## 更新生产环境
+
+```bash
+# 在服务器上
+cd /home/hsxy/MiniGame
+git pull
+docker-compose down
+docker-compose up -d --build
+docker-compose logs -f app
+```
+
+## 调试技巧
+
+### 查看 Prisma 查询日志
+
+在 [lib/prisma.ts](mdc:lib/prisma.ts) 中修改：
+
+```typescript
+const baseClient = new PrismaClient({
+  log: ['query', 'info', 'warn', 'error'], // 添加 'query'
+})
+```
+
+### 检查翻译缓存统计
+
+```bash
+node scripts/test-system-config-cache.js
+```
+
+### 验证作品统计
+
+```bash
+node scripts/verify-works-stats.js
+```

@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { locales, Locale, TranslationKeys } from './index';
+import { parseApiError } from './error-messages';
 
 type LanguageContextType = {
   locale: Locale;
@@ -77,9 +78,13 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
         ...options?.headers,
       },
     });
+    
     if (!response.ok) {
-      throw new Error(`API request failed: ${response.status}`);
+      // 使用友好的错误消息
+      const friendlyError = await parseApiError(response);
+      throw new Error(friendlyError);
     }
+    
     return response.json() as Promise<T>;
   }, [getApiUrl]);
 

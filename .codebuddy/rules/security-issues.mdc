@@ -1,0 +1,65 @@
+---
+description: 
+alwaysApply: true
+enabled: true
+updatedAt: 2025-11-20T06:55:30.760Z
+provider: 
+---
+
+# 已知安全问题和修复建议
+
+参考：[PROJECT_AUDIT_REPORT.md](mdc:PROJECT_AUDIT_REPORT.md)
+
+## 🔴 高危问题
+
+### 1. 速率限制器在多实例部署下失效
+
+**位置**: [app/api/vote/route.ts](mdc:app/api/vote/route.ts)
+
+**问题**:
+```typescript
+const rateLimiter = {
+  requests: new Map<string, number[]>()  // ❌ 仅在单进程内存中
+}
+```
+
+**影响**: Docker 多副本部署时，每个容器有独立内存，攻击者可绕过限流访问不同容器。
+
+**解决方案**: 需要实现基于 Redis 或数据库的分布式速率限制。
+
+## 🟡 中危问题
+
+### 2. 生产环境 Debug 模式开启
+
+**位置**: [auth.config.ts](mdc:auth.config.ts)
+
+**问题**:
+```typescript
+debug: true,  // ❌ 生产环境泄露敏感信息
+```
+
+**修复**:
+```typescript
+debug: process.env.NODE_ENV === 'development',
+```
+
+### 3. 缺少数据库索引
+
+**影响**: 大流量下性能瓶颈
+
+**解决**: 运行 `node scripts/apply-indexes.js`
+
+建议索引：
+- `idx_vote_ip_date` on `VoteRecord(ip, voteDate)`
+- `idx_vote_work_date` on `VoteRecord(workId, voteDate)`
+- `idx_work_status_active` on `Work(status, isActive)`
+- `idx_work_category_year` on `Work(category, year)`
+- `idx_translation_cache_lookup` on `TranslationCache(sourceLocale, targetLocale, expiresAt)`
+
+## Cookie 安全性增强
+
+[auth.config.ts](mdc:auth.config.ts) 已配置：
+- `httpOnly: true`
+- `sameSite: 'lax'`
+- `secure: true` (生产环境)
+- 生产环境使用 `__Secure-` 前缀

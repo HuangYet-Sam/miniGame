@@ -1,0 +1,48 @@
+<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <g fill="currentColor">
+    <!-- 大星星 -->
+    <g opacity="0.2">
+      <rect x="48" y="20" width="4" height="4" />
+      <rect x="44" y="24" width="12" height="4" />
+      <rect x="40" y="28" width="20" height="4" />
+      <rect x="36" y="32" width="28" height="4" />
+      <rect x="48" y="36" width="4" height="12" />
+    </g>
+    
+    <!-- 小星星1 -->
+    <g opacity="0.15" transform="translate(20, 60) scale(0.5)">
+      <rect x="48" y="20" width="4" height="4" />
+      <rect x="44" y="24" width="12" height="4" />
+      <rect x="40" y="28" width="20" height="4" />
+      <rect x="36" y="32" width="28" height="4" />
+      <rect x="48" y="36" width="4" height="12" />
+    </g>
+    
+    <!-- 小星星2 -->
+    <g opacity="0.1" transform="translate(70, 40) scale(0.4)">
+      <rect x="48" y="20" width="4" height="4" />
+      <rect x="44" y="24" width="12" height="4" />
+      <rect x="40" y="28" width="20" height="4" />
+      <rect x="36" y="32" width="28" height="4" />
+      <rect x="48" y="36" width="4" height="12" />
+    </g>
+    
+    <!-- 小星星3 -->
+    <g opacity="0.08" transform="translate(15, 15) scale(0.3)">
+      <rect x="48" y="20" width="4" height="4" />
+      <rect x="44" y="24" width="12" height="4" />
+      <rect x="40" y="28" width="20" height="4" />
+      <rect x="36" y="32" width="28" height="4" />
+      <rect x="48" y="36" width="4" height="12" />
+    </g>
+    
+    <!-- 小星星4 -->
+    <g opacity="0.12" transform="translate(75, 75) scale(0.35)">
+      <rect x="48" y="20" width="4" height="4" />
+      <rect x="44" y="24" width="12" height="4" />
+      <rect x="40" y="28" width="20" height="4" />
+      <rect x="36" y="32" width="28" height="4" />
+      <rect x="48" y="36" width="4" height="12" />
+    </g>
+  </g>
+</svg> 

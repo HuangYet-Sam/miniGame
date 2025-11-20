@@ -30,8 +30,8 @@ const nextConfig = {
   
   // API路由配置
   experimental: {
-    // 增加API路由的body大小限制（600MB）
-    isrMemoryCacheSize: 0,
+    // isrMemoryCacheSize 已在 Next.js 15 中移除
+    // 如需控制缓存，请使用其他配置选项
   },
   
   // 服务器运行时配置

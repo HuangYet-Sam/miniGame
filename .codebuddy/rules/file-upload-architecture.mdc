@@ -1,0 +1,71 @@
+---
+description: 
+alwaysApply: true
+enabled: true
+updatedAt: 2025-11-20T06:55:39.846Z
+provider: 
+---
+
+# 文件存储和访问架构
+
+## 文件存储结构
+
+所有上传文件存储在 `public/` 目录：
+
+```
+public/
+├── images/
+│   ├── works/uploads/    # 作品缩略图
+│   └── site/             # 站点品牌图片
+├── videos/
+│   └── works/uploads/    # 演示视频
+└── games/
+    └── uploads/          # 可下载游戏文件（最大 500MB）
+```
+
+## 通用文件访问 API
+
+**API 路由**: [app/api/files/[...path]/route.ts](mdc:app/api/files/[...path]/route.ts)
+
+功能：
+- Range 请求支持（视频流播放）
+- Content-Type 自动检测
+- 安全验证
+- 处理所有文件类型访问
+
+## Nginx 配置
+
+生产环境 Nginx 将文件请求重写到 API：
+
+```nginx
+location ~ ^/(images|videos|games|favicon)/ {
+  rewrite ^/(.*)$ /api/files/$1 break;
+  proxy_pass http://localhost:3000;
+}
+```
+
+## 上传限制
+
+配置在 [next.config.mjs](mdc:next.config.mjs)：
+
+```javascript
+serverRuntimeConfig: {
+  maxRequestBodySize: '600mb',
+}
+```
+
+Nginx 配置（生产环境）：
+```nginx
+client_max_body_size 600M;
+```
+
+## 文件类型
+
+- **图片**: JPG, PNG, SVG, WebP
+- **视频**: MP4, WebM（支持范围请求流式播放）
+- **游戏**: ZIP, RAR, EXE（最大 500MB）
+
+## 相关配置
+
+- [production-deployment-guide.md](mdc:production-deployment-guide.md) - Nginx 详细配置
+- [docker-compose.yml](mdc:docker-compose.yml) - 容器环境变量

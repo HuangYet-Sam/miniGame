@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { headers } from 'next/headers'
 import { prisma } from '@/lib/prisma'
 import { isFeatureEnabled } from '@/lib/system-config'
+import { auth } from '@/auth'
 
 // 简单的内存限流器
 const rateLimiter = {
@@ -38,7 +39,89 @@ const rateLimiter = {
   }
 }
 
+// 获取投票配置
+async function getVotingSettings() {
+  const settings = await prisma.systemSettings.findMany({
+    where: {
+      category: 'voting'
+    }
+  })
 
+  const config = {
+    maxVotesPerUser: 10,
+    requireLogin: false,
+    allowMultipleVotes: false,
+    showRealTimeResults: false,
+    startDate: null as Date | null,
+    endDate: null as Date | null
+  }
+
+  settings.forEach(setting => {
+    const value = setting.settingValue
+    if (value !== null) {
+      try {
+        switch (setting.settingKey) {
+          case 'maxVotesPerUser':
+            try {
+              const parsedValue = JSON.parse(value)
+              config.maxVotesPerUser = typeof parsedValue === 'number' ? parsedValue : parseInt(parsedValue) || 10
+            } catch {
+              config.maxVotesPerUser = parseInt(value) || 10
+            }
+            break
+          case 'requireLogin':
+            try {
+              const parsedValue = JSON.parse(value)
+              config.requireLogin = Boolean(parsedValue)
+            } catch {
+              config.requireLogin = value === 'true'
+            }
+            break
+          case 'allowMultipleVotes':
+            try {
+              const parsedValue = JSON.parse(value)
+              config.allowMultipleVotes = Boolean(parsedValue)
+            } catch {
+              config.allowMultipleVotes = value === 'true'
+            }
+            break
+          case 'showRealTimeResults':
+            try {
+              const parsedValue = JSON.parse(value)
+              config.showRealTimeResults = Boolean(parsedValue)
+            } catch {
+              config.showRealTimeResults = value === 'true'
+            }
+            break
+          case 'startDate':
+            // 日期字段可能是直接的字符串，不是 JSON
+            if (value && value !== 'null') {
+              try {
+                config.startDate = new Date(JSON.parse(value))
+              } catch {
+                config.startDate = new Date(value)
+              }
+            }
+            break
+          case 'endDate':
+            // 日期字段可能是直接的字符串，不是 JSON
+            if (value && value !== 'null') {
+              try {
+                config.endDate = new Date(JSON.parse(value))
+              } catch {
+                config.endDate = new Date(value)
+              }
+            }
+            break
+        }
+      } catch (error) {
+        console.error(`解析配置失败: ${setting.settingKey}`, error)
+      }
+    }
+  })
+
+  return config
+}
 
 export async function POST(request: Request) {
   try {
@@ -51,8 +134,41 @@ export async function POST(request: Request) {
       );
     }
 
+    // 获取投票配置
+    const votingConfig = await getVotingSettings()
+    console.log('投票配置:', votingConfig)
+
+    // 检查投票时间范围
+    const now = new Date()
+    if (votingConfig.startDate && now < votingConfig.startDate) {
+      return NextResponse.json(
+        { error: '投票尚未开始' },
+        { status: 403 }
+      )
+    }
+    if (votingConfig.endDate && now > votingConfig.endDate) {
+      return NextResponse.json(
+        { error: '投票已结束' },
+        { status: 403 }
+      )
+    }
+
+    // 检查是否需要登录
+    let userId: number | null = null
+    if (votingConfig.requireLogin) {
+      const session = await auth()
+      if (!session || !session.user) {
+        return NextResponse.json(
+          { error: '请先登录后再投票' },
+          { status: 401 }
+        )
+      }
+      userId = parseInt(session.user.id)
+      console.log('已登录用户投票:', userId)
+    }
+
     // 获取IP地址
-    const ip = request.headers.get('x-forwarded-for') || 'unknown'
+    const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown'
     
     // 检查请求限流
     if (rateLimiter.isRateLimited(ip)) {
@@ -74,25 +190,51 @@ export async function POST(request: Request) {
     
     // 使用事务处理投票过程
     return await prisma.$transaction(async (tx: any) => {
-      // 检查该IP今天的投票次数
-      const todayVotes = await tx.voteRecord.count({
-        where: {
-          ip,
-          voteDate: {
-            gte: today
-          }
+      // 检查该IP/用户今天的投票次数
+      const whereCondition: any = {
+        voteDate: {
+          gte: today
         }
+      }
+
+      // 如果需要登录，按用户ID统计；否则按IP统计
+      if (votingConfig.requireLogin && userId) {
+        whereCondition.userId = userId
+      } else {
+        whereCondition.ip = ip
+      }
+
+      const todayVotes = await tx.voteRecord.count({
+        where: whereCondition
       })
       
-      console.log('今日已投票次数:', todayVotes)
+      console.log('今日已投票次数:', todayVotes, '最大允许:', votingConfig.maxVotesPerUser)
       
-      // 检查是否超过每日限制
-      if (todayVotes >= 10) {
+      // 检查是否超过每日限制（使用配置的值）
+      if (todayVotes >= votingConfig.maxVotesPerUser) {
         console.log('投票失败: 超过每日限制')
         return NextResponse.json(
-          { error: `今日投票次数已达上限(${todayVotes}/10)，请明天再来投票` },
+          { error: `今日投票次数已达上限(${todayVotes}/${votingConfig.maxVotesPerUser})，请明天再来投票` },
           { status: 429 }
         )
+      }
+
+      // 如果不允许多次投票，检查是否已为该作品投票
+      if (!votingConfig.allowMultipleVotes) {
+        const alreadyVoted = await tx.voteRecord.findFirst({
+          where: {
+            ...whereCondition,
+            workId
+          }
+        })
+
+        if (alreadyVoted) {
+          console.log('投票失败: 已为该作品投票')
+          return NextResponse.json(
+            { error: '您今日已为该作品投票，不能重复投票' },
+            { status: 400 }
+          )
+        }
       }
       
       // 检查作品是否存在
@@ -113,7 +255,8 @@ export async function POST(request: Request) {
       await tx.voteRecord.create({
         data: {
           ip,
-          workId
+          workId,
+          userId: userId || undefined
         }
       })
       
@@ -126,14 +269,13 @@ export async function POST(request: Request) {
       
       console.log('投票成功, 更新后票数:', updatedWork.votes)
       
-      // 获取总投票数
-      const totalVotes = await tx.voteRecord.count()
-      
       // 返回成功响应
       return NextResponse.json({ 
         success: true,
         message: '投票成功',
-        remainingVotes: 10 - (todayVotes + 1),
+        remainingVotes: votingConfig.maxVotesPerUser - (todayVotes + 1),
+        currentVotes: todayVotes + 1,
+        maxVotes: votingConfig.maxVotesPerUser,
         work: updatedWork
       })
     }, {
@@ -144,7 +286,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error('投票失败:', error)
     return NextResponse.json(
-      { error: '投票失败' },
+      { error: '投票失败，请稍后重试' },
       { status: 500 }
     )
   }

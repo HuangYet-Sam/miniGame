@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client'
-// import { createTranslationMiddleware } from './auto-translation-middleware' // 暂时注释掉以避免 edge runtime 冲突
+import { translationExtension, type ExtendedPrismaClient } from './prisma-translation-extension'
 
 // 确保 Prisma 不在 Edge Runtime 中运行
 if (process.env.NEXT_RUNTIME === 'edge') {
@@ -11,7 +11,7 @@ if (process.env.NEXT_RUNTIME === 'edge') {
 // 这样在开发环境中热重载时不会创建多个实例
 
 declare global {
-  var prisma: PrismaClient | undefined
+  var prisma: ExtendedPrismaClient | undefined
 }
 
 function createPrismaClient() {
@@ -21,7 +21,8 @@ function createPrismaClient() {
     ? `${databaseUrl}&connection_limit=20&pool_timeout=20&socket_timeout=60&connect_timeout=60`
     : `${databaseUrl}?connection_limit=20&pool_timeout=20&socket_timeout=60&connect_timeout=60`
 
-  const client = new PrismaClient({
+  // 创建基础 Prisma Client
+  const baseClient = new PrismaClient({
     log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
     datasources: {
       db: {
@@ -30,26 +31,20 @@ function createPrismaClient() {
     },
   })
   
-  // 添加翻译中间件 - 暂时注释掉以避免 edge runtime 冲突
-  // client.$use(createTranslationMiddleware())
+  // 应用翻译扩展
+  let client = baseClient as ExtendedPrismaClient
   
-  // 添加性能监控中间件
-  client.$use(async (params, next) => {
-    const before = Date.now()
-    const result = await next(params)
-    const after = Date.now()
-    
-    // 降低慢查询阈值，更早发现性能问题
-    if (after - before > 500) {
-      console.log(`Slow query detected: ${params.model}.${params.action} took ${after - before}ms`)
-      // 在开发环境下输出查询详情
-      if (process.env.NODE_ENV === 'development') {
-        console.log('Query params:', JSON.stringify(params, null, 2))
-      }
+  if (process.env.ENABLE_AUTO_TRANSLATION !== 'false') {
+    try {
+      client = baseClient.$extends(translationExtension) as ExtendedPrismaClient
+      console.log('✅ Prisma Client initialized with translation extension')
+    } catch (error) {
+      console.error('❌ Failed to enable translation extension:', error)
+      console.log('⚠️  Prisma Client initialized without translation')
     }
-    
-    return result
-  })
+  } else {
+    console.log('✅ Prisma Client initialized (translation disabled)')
+  }
   
   return client
 }

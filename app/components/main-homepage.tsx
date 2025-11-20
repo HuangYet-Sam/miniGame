@@ -24,7 +24,7 @@ export default function MainHomepage() {
   const [activeSection, setActiveSection] = useState("hero")
   const [isMounted, setIsMounted] = useState(false)
   const [showVoting, setShowVoting] = useState(false)
-  const { t } = useLanguage()
+  const { t, fetchWithLocale } = useLanguage()
   const [hasVotingWorks, setHasVotingWorks] = useState(false)
   const [hasPastWorks, setHasPastWorks] = useState(false)
   
@@ -47,12 +47,9 @@ export default function MainHomepage() {
       
             if (votingTimeValid && votingEnabled) {
         try {
-          const votingResponse = await fetch('/api/works?isActive=1&status=approved&limit=1')
-          if (votingResponse.ok) {
-            const data = await votingResponse.json()
-            console.log('Voting works data:', data.works && data.works.length > 0 ? 'Has works' : 'No works')
-            setHasVotingWorks(data.works && data.works.length > 0)
-          }
+          const data = await fetchWithLocale<{ works: any[], total: number }>('/api/works?isActive=1&status=approved&limit=1')
+          console.log('Voting works data:', data.works && data.works.length > 0 ? 'Has works' : 'No works')
+          setHasVotingWorks(data.works && data.works.length > 0)
         } catch (error) {
           console.error('Failed to fetch voting works data:', error)
         }
@@ -61,11 +58,8 @@ export default function MainHomepage() {
     
         const checkPastWorksData = async () => {
       try {
-        const pastWorksResponse = await fetch('/api/works?isActive=0&status=approved&limit=1')
-        if (pastWorksResponse.ok) {
-          const data = await pastWorksResponse.json()
-          setHasPastWorks(data.works && data.works.length > 0)
-        }
+        const data = await fetchWithLocale<{ works: any[], total: number }>('/api/works?isActive=0&status=approved&limit=1')
+        setHasPastWorks(data.works && data.works.length > 0)
       } catch (error) {
         console.error('Failed to fetch past works data:', error)
       }
@@ -154,6 +148,16 @@ export default function MainHomepage() {
           <HeroCarousel />
         </LazyModule>
         
+                {/* Contest Information (Compact) - 延迟加载 */}
+        <LazyModule 
+          moduleId="contest" 
+          isLoaded={isLoaded('contest')} 
+          onRegister={registerModule}
+          className="mobile-padding"
+        >
+          <CompactInfoSection />
+        </LazyModule>     
+
         {/* Voting Section - 条件渲染 + 延迟加载 */}
         {showVoting && hasVotingWorks && (
           <LazyModule 
@@ -181,16 +185,7 @@ export default function MainHomepage() {
             </div>
           </LazyModule>
         )}
-        
-        {/* Contest Information (Compact) - 延迟加载 */}
-        <LazyModule 
-          moduleId="contest" 
-          isLoaded={isLoaded('contest')} 
-          onRegister={registerModule}
-          className="mobile-padding"
-        >
-          <CompactInfoSection />
-        </LazyModule>        
+           
         {/* About Section - 延迟加载 */}
         <LazyModule 
           moduleId="about" 

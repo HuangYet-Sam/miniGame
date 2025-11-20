@@ -1,0 +1,21 @@
+<svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景圆 -->
+  <circle cx="40" cy="40" r="38" fill="#3b82f6" />
+  <circle cx="40" cy="40" r="35" fill="#1e3a8a" />
+  
+  <!-- 制作人相关元素 - 导演椅和摄像机 -->
+  <path d="M28 25h24v5H28z" fill="#ffffff" />
+  <path d="M30 30v15h20V30H30z" fill="#60a5fa" />
+  <path d="M34 30v15h12V30H34z" fill="#1e3a8a" />
+  <path d="M28 45h24v5H28z" fill="#ffffff" />
+  <path d="M32 50l-4 10h4l4-10h-4z" fill="#ffffff" />
+  <path d="M48 50l4 10h-4l-4-10h4z" fill="#ffffff" />
+  
+  <!-- 摄像机图标 -->
+  <path d="M50 20c1.105 0 2 .895 2 2v6l6 2V20c0-1.105.895-2 2-2s2 .895 2 2v10c0 1.105-.895 2-2 2h-6c-1.105 0-2-.895-2-2v-6c0-1.105.895-2 2-2z" fill="#ffffff" />
+  <rect x="20" y="20" width="24" height="16" rx="2" fill="#ffffff" />
+  <circle cx="32" cy="28" r="4" fill="#1e3a8a" />
+  
+  <!-- 问号 -->
+  <circle cx="40" cy="65" r="3" fill="#ffffff" />
+</svg> 

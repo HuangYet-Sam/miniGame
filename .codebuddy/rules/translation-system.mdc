@@ -1,0 +1,60 @@
+---
+description: 
+alwaysApply: true
+enabled: true
+updatedAt: 2025-11-20T06:55:09.258Z
+provider: 
+---
+
+# 自动翻译系统架构
+
+此项目使用基于腾讯云 API 的多层翻译系统，支持中英双语。
+
+## 核心组件
+
+1. **Prisma 扩展** - [lib/prisma-translation-extension.ts](mdc:lib/prisma-translation-extension.ts)
+   - 拦截 Prisma 查询，自动注入翻译
+   
+2. **翻译中间件（已弃用）** - [lib/auto-translation-middleware.ts](mdc:lib/auto-translation-middleware.ts)
+   - 包含 `TRANSLATION_CONFIGS` 配置
+   - 定义哪些模型/字段需要翻译
+   
+3. **翻译服务** - [lib/translation-service.ts](mdc:lib/translation-service.ts)
+   - 腾讯云 API 集成
+   
+4. **翻译缓存** - [lib/translation-cache.ts](mdc:lib/translation-cache.ts)
+   - 内存 + 数据库双层缓存
+
+## 配置可翻译模型
+
+在 [lib/auto-translation-middleware.ts](mdc:lib/auto-translation-middleware.ts) 中添加：
+
+```typescript
+const TRANSLATION_CONFIGS: TranslationConfig[] = [
+  {
+    model: 'YourModel',
+    fields: ['title', 'description'], // 要翻译的字段
+    sourceLocale: 'zh',
+    targetLocales: ['en']
+  }
+];
+```
+
+## 工作流程
+
+1. 创建/更新数据时，扩展自动预翻译到缓存
+2. 查询时根据 locale 从缓存获取翻译
+3. 速率限制防止 API 配额耗尽
+
+## 启用/禁用
+
+```env
+ENABLE_AUTO_TRANSLATION=false  # 禁用翻译扩展
+```
+
+## 相关文件
+
+- [lib/i18n/index.ts](mdc:lib/i18n/index.ts) - 国际化配置
+- [lib/i18n/locales/zh.ts](mdc:lib/i18n/locales/zh.ts) - 中文静态翻译
+- [lib/i18n/locales/en.ts](mdc:lib/i18n/locales/en.ts) - 英文静态翻译
+- [prisma/schema.prisma](mdc:prisma/schema.prisma) - 包含 TranslationCache 模型

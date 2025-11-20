@@ -1,0 +1,249 @@
+<svg width="800" height="450" viewBox="0 0 800 450" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- 渐变背景 -->
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E2A78" />
+      <stop offset="50%" stop-color="#3B185F" />
+      <stop offset="100%" stop-color="#0D0221" />
+    </linearGradient>
+    
+    <!-- 像素网格 -->
+    <pattern id="pixelGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect width="20" height="20" fill="none" />
+      <rect width="1" height="20" x="19" fill="#ffffff10" />
+      <rect width="20" height="1" y="19" fill="#ffffff10" />
+    </pattern>
+    
+    <!-- 光晕效果 -->
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+      <stop offset="0%" stop-color="#9D4EDD80" />
+      <stop offset="100%" stop-color="#9D4EDD00" />
+    </radialGradient>
+    
+    <!-- 文字渐变 -->
+    <linearGradient id="textGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF9E00" />
+      <stop offset="50%" stop-color="#FF0058" />
+      <stop offset="100%" stop-color="#7C3AED" />
+    </linearGradient>
+    
+    <!-- 马里奥帽子渐变 -->
+    <linearGradient id="marioHatGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF0000" />
+      <stop offset="100%" stop-color="#CC0000" />
+    </linearGradient>
+    
+    <!-- 控制器图标 -->
+    <symbol id="gamepad" viewBox="0 0 24 24">
+      <path d="M6,9H8V11H10V13H8V15H6V13H4V11H6V9M18.5,9A1.5,1.5 0 0,1 20,10.5A1.5,1.5 0 0,1 18.5,12A1.5,1.5 0 0,1 17,10.5A1.5,1.5 0 0,1 18.5,9M15.5,12A1.5,1.5 0 0,1 17,13.5A1.5,1.5 0 0,1 15.5,15A1.5,1.5 0 0,1 14,13.5A1.5,1.5 0 0,1 15.5,12M17,5A7,7 0 0,1 24,12A7,7 0 0,1 17,19C15.04,19 13.27,18.2 12,16.9C10.73,18.2 8.96,19 7,19A7,7 0 0,1 0,12A7,7 0 0,1 7,5H17M7,7A5,5 0 0,0 2,12A5,5 0 0,0 7,17C8.64,17 10.09,16.21 11,15H13C13.91,16.21 15.36,17 17,17A5,5 0 0,0 22,12A5,5 0 0,0 17,7H7Z" />
+    </symbol>
+    
+    <!-- 滤镜效果 -->
+    <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+    
+    <filter id="textShadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#F72585" flood-opacity="1"/>
+    </filter>
+    
+    <filter id="plusGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+  
+  <!-- 主背景 -->
+  <rect width="800" height="450" fill="url(#bgGradient)" />
+  
+  <!-- 像素网格覆盖 -->
+  <rect width="800" height="450" fill="url(#pixelGrid)" />
+  
+  <!-- 装饰性光效 -->
+  <circle cx="150" cy="100" r="200" fill="url(#glow)" opacity="0.6" />
+  <circle cx="650" cy="350" r="150" fill="url(#glow)" opacity="0.4" />
+  
+  <!-- 动态线条 - 模拟赛博朋克风格 -->
+  <path d="M0,225 L800,225" stroke="#5390D9" stroke-width="1" stroke-dasharray="10,15" />
+  <path d="M0,150 L800,150" stroke="#7400B8" stroke-width="1" stroke-dasharray="15,10" />
+  <path d="M0,300 L800,300" stroke="#48BFE3" stroke-width="1" stroke-dasharray="5,20" />
+  
+  <!-- 超级玛丽风格地面 - 移到上方 -->
+  <g transform="translate(0, 250)">
+    <!-- 地面 -->
+    <rect x="0" y="0" width="800" height="30" fill="#5B8C5A" />
+    
+    <!-- 砖块 -->
+    <g>
+      <rect x="50" y="-40" width="40" height="40" fill="#D87F4A" />
+      <rect x="55" y="-35" width="30" height="5" fill="#E8B07E" />
+      <rect x="55" y="-25" width="30" height="5" fill="#E8B07E" />
+      <rect x="55" y="-15" width="30" height="5" fill="#E8B07E" />
+    </g>
+    
+    <g>
+      <rect x="150" y="-40" width="40" height="40" fill="#D87F4A" />
+      <rect x="155" y="-35" width="30" height="5" fill="#E8B07E" />
+      <rect x="155" y="-25" width="30" height="5" fill="#E8B07E" />
+      <rect x="155" y="-15" width="30" height="5" fill="#E8B07E" />
+    </g>
+    
+    <g>
+      <rect x="610" y="-40" width="40" height="40" fill="#D87F4A" />
+      <rect x="615" y="-35" width="30" height="5" fill="#E8B07E" />
+      <rect x="615" y="-25" width="30" height="5" fill="#E8B07E" />
+      <rect x="615" y="-15" width="30" height="5" fill="#E8B07E" />
+    </g>
+    
+    <g>
+      <rect x="710" y="-40" width="40" height="40" fill="#D87F4A" />
+      <rect x="715" y="-35" width="30" height="5" fill="#E8B07E" />
+      <rect x="715" y="-25" width="30" height="5" fill="#E8B07E" />
+      <rect x="715" y="-15" width="30" height="5" fill="#E8B07E" />
+    </g>
+    
+    <!-- 问号砖块 -->
+    <g>
+      <rect x="250" y="-80" width="40" height="40" fill="#FFCC00" />
+      <rect x="255" y="-75" width="30" height="30" fill="#FFE066" />
+      <text x="270" y="-50" font-family="'Arial Black', sans-serif" font-size="30" font-weight="900" fill="#D87F4A" text-anchor="middle">?</text>
+    </g>
+    
+    <g>
+      <rect x="510" y="-80" width="40" height="40" fill="#FFCC00" />
+      <rect x="515" y="-75" width="30" height="30" fill="#FFE066" />
+      <text x="530" y="-50" font-family="'Arial Black', sans-serif" font-size="30" font-weight="900" fill="#D87F4A" text-anchor="middle">?</text>
+    </g>
+    
+    <!-- 管道 -->
+    <g>
+      <rect x="350" y="-90" width="60" height="90" fill="#00AA00" />
+      <rect x="355" y="-90" width="50" height="90" fill="#00CC00" />
+      <rect x="350" y="-110" width="70" height="20" fill="#00AA00" />
+      <rect x="355" y="-105" width="60" height="15" fill="#00CC00" />
+    </g>
+  </g>
+  
+  <!-- 像素艺术元素 -->
+  <!-- 左侧像素云 -->
+  <g transform="translate(50, 80)">
+    <rect x="0" y="0" width="15" height="15" fill="#5E60CE" />
+    <rect x="15" y="0" width="15" height="15" fill="#5E60CE" />
+    <rect x="30" y="0" width="15" height="15" fill="#5E60CE" />
+    <rect x="45" y="0" width="15" height="15" fill="#5E60CE" />
+    <rect x="0" y="15" width="15" height="15" fill="#5E60CE" />
+    <rect x="60" y="0" width="15" height="15" fill="#5E60CE" />
+    <rect x="60" y="15" width="15" height="15" fill="#5E60CE" />
+    <rect x="45" y="15" width="15" height="15" fill="#5E60CE" />
+  </g>
+  
+  <!-- 右侧像素云 -->
+  <g transform="translate(650, 80)">
+    <rect x="0" y="0" width="15" height="15" fill="#4EA8DE" />
+    <rect x="15" y="0" width="15" height="15" fill="#4EA8DE" />
+    <rect x="30" y="0" width="15" height="15" fill="#4EA8DE" />
+    <rect x="0" y="15" width="15" height="15" fill="#4EA8DE" />
+    <rect x="45" y="0" width="15" height="15" fill="#4EA8DE" />
+    <rect x="45" y="15" width="15" height="15" fill="#4EA8DE" />
+  </g>
+  <!-- 标题文字 - 创意设计 -->
+  <g transform="translate(400, 100)">
+    <!-- 背景光晕 -->
+    <text x="0" y="0" font-family="'Arial Black', sans-serif" font-size="45" font-weight="900" fill="#F72585" text-anchor="middle" filter="blur(8px)">MINI GAME</text>
+    
+    <!-- 主标题 -->
+    <text x="0" y="0" font-family="'Arial Black', sans-serif" font-size="45" font-weight="900" fill="url(#textGradient)" text-anchor="middle" filter="url(#textShadow)">MINI GAME</text>
+    
+    <!-- Plus 部分 -->
+    <g transform="translate(0, 35)">
+      <text x="0" y="0" font-family="'Arial Black', sans-serif" font-size="30" font-weight="900" fill="#FFFFFF" text-anchor="middle">PLUS</text>
+      
+      <!-- +++ 符号 -->
+      <g transform="translate(85, -10)" filter="url(#plusGlow)">
+        <text x="0" y="0" font-family="'Arial Black', sans-serif" font-size="30" font-weight="900" fill="#4CC9F0">+</text>
+        <text x="20" y="0" font-family="'Arial Black', sans-serif" font-size="30" font-weight="900" fill="#4CC9F0">+</text>
+        <text x="40" y="0" font-family="'Arial Black', sans-serif" font-size="30" font-weight="900" fill="#4CC9F0">+</text>
+      </g>
+    </g>
+  </g>
+  <!-- 超级玛丽硬币 - 移到上方 -->
+  <g transform="translate(250, 70)">
+    <circle cx="0" cy="0" r="20" fill="#FFCC00" />
+    <circle cx="0" cy="0" r="15" fill="#FFE066" />
+    <text x="0" y="5" font-family="'Arial Black', sans-serif" font-size="15" font-weight="900" fill="#D87F4A" text-anchor="middle">$</text>
+  </g>
+  
+  <g transform="translate(550, 70)">
+    <circle cx="0" cy="0" r="20" fill="#FFCC00" />
+    <circle cx="0" cy="0" r="15" fill="#FFE066" />
+    <text x="0" y="5" font-family="'Arial Black', sans-serif" font-size="15" font-weight="900" fill="#D87F4A" text-anchor="middle">$</text>
+  </g>
+  
+  <!-- 超级玛丽角色 - 移到上方 -->
+  <g transform="translate(150, 200)">
+    <!-- 马里奥像素风格 -->
+    <!-- 帽子 -->
+    <rect x="0" y="0" width="40" height="10" fill="url(#marioHatGradient)" />
+    <rect x="-5" y="10" width="45" height="10" fill="url(#marioHatGradient)" />
+    <!-- 脸 -->
+    <rect x="0" y="20" width="30" height="20" fill="#FFAC8C" />
+    <!-- 眼睛 -->
+    <rect x="20" y="25" width="5" height="5" fill="#000000" />
+    <!-- 胡子 -->
+    <rect x="15" y="30" width="15" height="5" fill="#000000" />
+    <!-- 鼻子 -->
+    <rect x="10" y="25" width="5" height="10" fill="#FFAC8C" />
+    <!-- 衣服 -->
+    <rect x="0" y="40" width="30" height="15" fill="#FF0000" />
+    <rect x="5" y="45" width="10" height="10" fill="#3333FF" />
+    <rect x="15" y="45" width="10" height="10" fill="#3333FF" />
+  </g>
+  
+
+  <!-- 像素风格装饰元素 -->
+  <!-- 左下角像素星星 -->
+  <g transform="translate(100, 350)">
+    <rect x="10" y="0" width="10" height="10" fill="#F72585" />
+    <rect x="0" y="10" width="10" height="10" fill="#F72585" />
+    <rect x="10" y="10" width="10" height="10" fill="#F72585" />
+    <rect x="20" y="10" width="10" height="10" fill="#F72585" />
+    <rect x="10" y="20" width="10" height="10" fill="#F72585" />
+  </g>
+  
+  <!-- 右上角像素星星 -->
+  <g transform="translate(680, 80)">
+    <rect x="10" y="0" width="10" height="10" fill="#4CC9F0" />
+    <rect x="0" y="10" width="10" height="10" fill="#4CC9F0" />
+    <rect x="10" y="10" width="10" height="10" fill="#4CC9F0" />
+    <rect x="20" y="10" width="10" height="10" fill="#4CC9F0" />
+    <rect x="10" y="20" width="10" height="10" fill="#4CC9F0" />
+  </g>
+  
+  <!-- 超级蘑菇 - 移到上方 -->
+  <g transform="translate(650, 200)">
+    <!-- 蘑菇头 -->
+    <rect x="0" y="0" width="40" height="20" rx="10" fill="#FF0000" />
+    <!-- 蘑菇点点 -->
+    <circle cx="10" cy="10" r="5" fill="#FFFFFF" />
+    <circle cx="30" cy="10" r="5" fill="#FFFFFF" />
+    <!-- 蘑菇茎 -->
+    <rect x="10" y="20" width="20" height="15" fill="#FFFFFF" />
+  </g>
+    
+  <!-- 装饰性几何元素 -->
+  <path d="M270,335 L240,335 L240,340 L265,340 L265,365 L270,365 Z" fill="#4CC9F0" />
+  <path d="M530,335 L560,335 L560,340 L535,340 L535,365 L530,365 Z" fill="#4CC9F0" />
+  <path d="M270,375 L240,375 L240,370 L265,370 L265,345 L270,345 Z" fill="#F72585" />
+  <path d="M530,375 L560,375 L560,370 L535,370 L535,345 L530,345 Z" fill="#F72585" />
+  
+  <!-- 边框效果 -->
+  <rect x="4" y="4" width="792" height="442" rx="8" stroke="url(#bgGradient)" stroke-width="8" fill="none" />
+  <rect x="12" y="12" width="776" height="426" rx="4" stroke="#4CC9F0" stroke-width="2" stroke-dasharray="2 4" fill="none" />
+  
+  <!-- 角落装饰 -->
+  <path d="M0,0 L40,0 L40,4 L4,4 L4,40 L0,40 Z" fill="#F72585" />
+  <path d="M800,0 L760,0 L760,4 L796,4 L796,40 L800,40 Z" fill="#4CC9F0" />
+  <path d="M0,450 L40,450 L40,446 L4,446 L4,410 L0,410 Z" fill="#4CC9F0" />
+  <path d="M800,450 L760,450 L760,446 L796,446 L796,410 L800,410 Z" fill="#F72585" />
+</svg>

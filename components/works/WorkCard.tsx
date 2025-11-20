@@ -7,6 +7,8 @@ import { useSystemConfig } from "@/hooks/useSystemConfig"
 import { useLanguage } from "@/lib/i18n/language-context"
 import { useAuth } from "@/hooks/useNextAuth"
 import { useVoteStatus } from "@/hooks/useVoteStatus"
+import { getFriendlyErrorMessage } from "@/lib/i18n/error-messages"
+import { useVotingSettings } from "@/hooks/useVotingSettings"
 
 interface Author {
   id: number
@@ -112,6 +114,9 @@ const WorkCard: React.FC<WorkCardProps> = ({
   const { isFeatureEnabled } = useSystemConfig(false) // 禁用自动刷新
   const { t, fetchWithLocale } = useLanguage()
   
+  // 获取投票设置
+  const { settings: votingSettings } = useVotingSettings()
+  
   // 检查投票功能是否启用和获取投票状态
   useEffect(() => {
     const checkVotingEnabled = async () => {
@@ -174,13 +179,14 @@ const WorkCard: React.FC<WorkCardProps> = ({
       }
       
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : t('workCard.voteFailed')
+      // 使用友好的错误消息
+      const errorMessage = getFriendlyErrorMessage(error);
       
-      // 针对429错误提供更友好的提示
-      if (errorMessage.includes('429') || errorMessage.includes('频繁') || errorMessage.includes('上限')) {
+      // 针对429错误和投票次数上限提供额外提示
+      if (errorMessage.includes('频繁') || errorMessage.includes('上限') || errorMessage.includes('明天')) {
         toast.error(errorMessage, {
           duration: 5000,
-          description: '请稍后再试或明天再来投票'
+          description: '感谢您的支持！'
         })
       } else {
         toast.error(errorMessage)
@@ -391,23 +397,26 @@ const WorkCard: React.FC<WorkCardProps> = ({
               <Eye className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-0.5 sm:mr-1" />
               {viewCount.toLocaleString()}
             </div>
-            <div className="flex items-center group-hover:text-academy-blue-600 transition-colors duration-300">
-              <Vote className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-0.5 sm:mr-1 text-academy-blue-600" />
-              {voteCount}
-              {work.voteRank && (
-                <span className={`ml-1 px-1 py-0.5 rounded-full text-[8px] sm:text-[10px] ${
-                  work.voteRank === 1 
-                    ? "bg-yellow-100 text-yellow-800 border border-yellow-200" 
-                    : work.voteRank === 2 
-                    ? "bg-blue-50 text-blue-700 border border-blue-200"
-                    : work.voteRank === 3
-                    ? "bg-amber-100 text-amber-800 border border-amber-200"
-                    : "bg-soft-gray-100 text-soft-gray-700 border border-soft-gray-200"
-                }`}>
-                  {/* 第{work.voteRank}名 */}
-                </span>
-              )}
-            </div>
+            {/* 根据showRealTimeResults配置决定是否显示投票数 */}
+            {votingSettings?.showRealTimeResults !== false && (
+              <div className="flex items-center group-hover:text-academy-blue-600 transition-colors duration-300">
+                <Vote className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-0.5 sm:mr-1 text-academy-blue-600" />
+                {voteCount}
+                {work.voteRank && (
+                  <span className={`ml-1 px-1 py-0.5 rounded-full text-[8px] sm:text-[10px] ${
+                    work.voteRank === 1 
+                      ? "bg-yellow-100 text-yellow-800 border border-yellow-200" 
+                      : work.voteRank === 2 
+                      ? "bg-blue-50 text-blue-700 border border-blue-200"
+                      : work.voteRank === 3
+                      ? "bg-amber-100 text-amber-800 border border-amber-200"
+                      : "bg-soft-gray-100 text-soft-gray-700 border border-soft-gray-200"
+                  }`}>
+                    {/* 第{work.voteRank}名 */}
+                  </span>
+                )}
+              </div>
+            )}
             <div className="flex items-center group-hover:text-green-600 transition-colors duration-300">
               <Play className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-0.5 sm:mr-1 text-green-600" />
               {playCount}

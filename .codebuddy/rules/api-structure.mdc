@@ -1,0 +1,98 @@
+---
+description: 
+alwaysApply: true
+enabled: true
+updatedAt: 2025-11-20T06:56:12.207Z
+provider: 
+---
+
+# API 路由结构
+
+所有 API 路由位于 `app/api/` 目录，运行在 Node.js Runtime（可使用 Prisma）。
+
+## 核心 API 端点
+
+### 认证相关
+- `app/api/auth/[...nextauth]/` - NextAuth.js 端点
+- `app/api/auth/login/` - 登录
+- `app/api/auth/register/` - 注册
+- `app/api/auth/signout/` - 登出
+
+### 作品相关
+- [app/api/works/route.ts](mdc:app/api/works/route.ts) - 作品 CRUD
+- `app/api/categories/` - 分类管理
+
+### 投票系统
+- [app/api/vote/route.ts](mdc:app/api/vote/route.ts) - 投票端点
+  - IP 限流：5 次/分钟
+  - 每日上限：10 票
+  - **注意**：限流器在多实例部署下有问题（见安全问题规则）
+
+### 翻译系统
+- [app/api/translation/route.ts](mdc:app/api/translation/route.ts) - 翻译 API
+- [app/api/translation-cache/route.ts](mdc:app/translation-cache/route.ts) - 缓存管理
+
+### 文件访问
+- [app/api/files/[...path]/route.ts](mdc:app/api/files/[...path]/route.ts) - 通用文件访问
+  - 支持范围请求（视频流）
+  - 自动 Content-Type 检测
+
+### 系统配置
+- [app/api/system-config/route.ts](mdc:app/api/system-config/route.ts) - 系统设置
+- [app/api/settings/site/](mdc:app/api/settings/site/) - 站点设置
+
+### 管理员功能
+- `app/api/admin/dashboard/` - 仪表板统计
+- `app/api/admin/works/` - 作品审核
+- `app/api/admin/users/` - 用户管理
+- `app/api/admin/upload/` - 文件上传
+- `app/api/admin/translation/` - 翻译管理
+
+### 实时功能
+- [app/api/realtime/route.ts](mdc:app/api/realtime/route.ts) - Server-Sent Events (SSE)
+  - 实时投票更新
+  - 仪表板实时统计
+
+### 用户功能
+- [app/api/users/route.ts](mdc:app/api/users/route.ts) - 用户信息
+- `app/api/users/profile/` - 个人资料
+- `app/api/users/password/` - 修改密码
+- `app/api/users/avatar/` - 头像上传
+
+## API 路由模式
+
+```typescript
+// 标准 API 路由结构
+import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@/auth'; // ✅ Node.js Runtime 可用
+import { prisma } from '@/lib/prisma'; // ✅ Node.js Runtime 可用
+
+export async function GET(request: NextRequest) {
+  const session = await auth();
+  // ... 逻辑
+  return NextResponse.json({ data });
+}
+```
+
+## 认证保护
+
+API 路由中使用 [auth.ts](mdc:auth.ts)（非 auth-edge.ts）：
+
+```typescript
+import { auth } from '@/auth';
+
+export async function POST(request: NextRequest) {
+  const session = await auth();
+  
+  if (!session) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  
+  // 检查管理员权限
+  if (session.user.role !== 'admin') {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  }
+  
+  // ... 业务逻辑
+}
+```
