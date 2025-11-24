@@ -8,11 +8,28 @@ node_modules/
 *.production
 dist/
 coverage/
+
+# 用户上传的文件（不应提交到仓库）
+public/games/uploads/
+public/videos/uploads/
+public/images/works/uploads/
+
+# 大文件类型
 *.zip
+*.rar
+*.7z
 *.tar
 *.gz
+*.exe
 *.mp4
-*.png
-*.jpg
-*.jpeg
-*.ico
+*.webm
+*.mov
+*.avi
+
+# 图片文件（保留 public/images/site/ 中的品牌图片）
+public/images/works/uploads/*.png
+public/images/works/uploads/*.jpg
+public/images/works/uploads/*.jpeg
+public/images/works/uploads/*.webp
+public/images/works/uploads/*.svg
+public/images/works/uploads/*.ico
