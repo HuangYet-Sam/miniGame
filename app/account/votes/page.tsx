@@ -84,7 +84,7 @@ export default function MyVotesPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-900 via-purple-900/20 to-gray-900">
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="max-w-4xl mx-auto px-3 md:px-4 py-4 md:py-8">
         {/* 返回按钮 */}
         <Link href="/profile" className="inline-flex items-center text-purple-400 hover:text-purple-300 mb-6">
           <ArrowLeft className="h-4 w-4 mr-2" />
@@ -92,17 +92,17 @@ export default function MyVotesPage() {
         </Link>
 
         {/* 标题区域 */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-            <ThumbsUp className="h-8 w-8 text-purple-400" />
+        <div className="mb-4 md:mb-8">
+          <h1 className="text-xl md:text-3xl font-bold text-white flex items-center gap-2 md:gap-3">
+            <ThumbsUp className="h-6 w-6 md:h-8 md:w-8 text-purple-400" />
             我的投票记录
           </h1>
-          <p className="text-gray-400 mt-2">查看您今日为哪些作品投了票</p>
+          <p className="text-gray-400 mt-1 md:mt-2 text-sm md:text-base">查看您今日为哪些作品投了票</p>
         </div>
 
         {/* 今日统计 */}
         <Card className="bg-gray-800/50 border-gray-700 mb-6">
-          <CardContent className="p-6">
+          <CardContent className="p-4 md:p-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <Calendar className="h-5 w-5 text-purple-400" />
@@ -145,7 +145,7 @@ export default function MyVotesPage() {
                     <CardContent className="p-4">
                       <div className="flex items-center gap-4">
                         {/* 封面图 */}
-                        <div className="w-20 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-gray-700">
+                        <div className="w-16 h-12 md:w-20 md:h-14 rounded-lg overflow-hidden flex-shrink-0 bg-gray-700">
                           {work?.image ? (
                             <img
                               src={work.image}
@@ -160,8 +160,8 @@ export default function MyVotesPage() {
                         </div>
                         
                         {/* 作品信息 */}
-                        <div className="flex-1 min-w-0">
-                          <h3 className="text-white font-medium truncate">
+                        <div className="flex-1 min-w-0 mr-2">
+                          <h3 className="text-white font-medium truncate text-sm md:text-base">
                             {work?.title || `作品 #${id}`}
                           </h3>
                           <div className="flex items-center gap-2 mt-1">
@@ -172,8 +172,8 @@ export default function MyVotesPage() {
                         </div>
 
                         {/* 状态 */}
-                        <div className="flex items-center gap-2 flex-shrink-0">
-                          <Badge variant="outline" className="text-green-400 border-green-500/50">
+                        <div className="flex items-center gap-2 flex-shrink-0 hidden sm:flex">
+                          <Badge variant="outline" className="text-green-400 border-green-500/50 whitespace-nowrap">
                             ✅ 已投票
                           </Badge>
                         </div>

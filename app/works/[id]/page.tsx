@@ -1,6 +1,9 @@
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import PlayButton from './PlayButton';
+import ViewCounter from './ViewCounter';
+import VoteButton from './VoteButton';
+import ShareButton from './ShareButton';
 
 // 获取作品详情
 async function getWork(id: number) {
@@ -46,23 +49,24 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-900 via-purple-900/20 to-gray-900">
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <ViewCounter workId={String(work.id)} />
+      <div className="max-w-4xl mx-auto px-3 md:px-4 py-4 md:py-8">
         {/* 返回按钮 */}
-        <a href="/" className="inline-flex items-center text-purple-400 hover:text-purple-300 mb-6">
+        <a href="/" className="inline-flex items-center text-purple-400 hover:text-purple-300 mb-4 md:mb-6 text-sm md:text-base">
           ← 返回首页
         </a>
 
         {/* 作品封面 */}
         {work.image && (
-          <div className="relative w-full aspect-video rounded-xl overflow-hidden mb-8">
+          <div className="relative w-full aspect-video rounded-xl overflow-hidden mb-4 md:mb-8">
             <img src={work.image} alt={work.title} className="w-full h-full object-cover" />
           </div>
         )}
 
         {/* 作品标题和基本信息 */}
-        <h1 className="text-3xl font-bold text-white mb-4">{work.title}</h1>
+        <h1 className="text-2xl md:text-3xl font-bold text-white mb-3 md:mb-4">{work.title}</h1>
 
-        <div className="flex flex-wrap gap-4 text-sm text-gray-400 mb-6">
+        <div className="flex flex-wrap gap-2 md:gap-4 text-xs md:text-sm text-gray-400 mb-4 md:mb-6">
           {work.year && <span>📅 {work.year}</span>}
           {work.category && <span>🏷️ {work.category}</span>}
           <span>👁️ {work._count?.viewRecords || work.views} 次浏览</span>
@@ -73,8 +77,8 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
 
         {/* 作者信息 */}
         {work.authors && work.authors.length > 0 && (
-          <div className="bg-gray-800/50 rounded-xl p-6 mb-6">
-            <h2 className="text-lg font-semibold text-white mb-4">👨‍💻 团队成员</h2>
+          <div className="bg-gray-800/50 rounded-xl p-4 md:p-6 mb-4 md:mb-6">
+            <h2 className="text-base md:text-lg font-semibold text-white mb-3 md:mb-4">👨‍💻 团队成员</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {work.authors.map((author) => (
                 <div key={author.id} className="flex items-center gap-3">
@@ -93,15 +97,15 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
         )}
 
         {/* 作品描述 */}
-        <div className="bg-gray-800/50 rounded-xl p-6 mb-6">
-          <h2 className="text-lg font-semibold text-white mb-3">📝 作品简介</h2>
+        <div className="bg-gray-800/50 rounded-xl p-4 md:p-6 mb-4 md:mb-6">
+          <h2 className="text-base md:text-lg font-semibold text-white mb-2 md:mb-3">📝 作品简介</h2>
           <p className="text-gray-300 whitespace-pre-wrap">{work.description}</p>
         </div>
 
         {/* 技术栈和资源 */}
         {(work.tech || work.thirdPartyResources || work.aiResources) && (
-          <div className="bg-gray-800/50 rounded-xl p-6 mb-6">
-            <h2 className="text-lg font-semibold text-white mb-3">🔧 技术信息</h2>
+          <div className="bg-gray-800/50 rounded-xl p-4 md:p-6 mb-4 md:mb-6">
+            <h2 className="text-base md:text-lg font-semibold text-white mb-2 md:mb-3">🔧 技术信息</h2>
             {work.tech && (
               <div className="mb-3">
                 <span className="text-gray-400 text-sm">技术栈: </span>
@@ -124,28 +128,30 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
         )}
 
         {/* 操作按钮 */}
-        <div className="flex flex-wrap gap-3 mt-6">
+        <div className="flex flex-wrap gap-2 md:gap-3 mt-4 md:mt-6">
           {work.demoUrl && (
             <PlayButton workId={work.id} demoUrl={work.demoUrl} />
           )}
           {work.videoUrl && (
             <a href={work.videoUrl} target="_blank" rel="noopener noreferrer"
-              className="px-5 py-2.5 bg-purple-600/80 hover:bg-purple-600 text-white rounded-lg text-sm font-medium transition-colors inline-flex items-center">
+              className="px-4 py-2 md:px-5 md:py-2.5 bg-purple-600/80 hover:bg-purple-600 text-white rounded-lg text-sm font-medium transition-colors inline-flex items-center">
               🎬 观看视频
             </a>
           )}
           {work.downloadUrl && (
             <a href={work.downloadUrl} target="_blank" rel="noopener noreferrer"
-              className="px-5 py-2.5 bg-gray-700/60 hover:bg-gray-600 text-gray-200 rounded-lg text-sm font-medium transition-colors inline-flex items-center border border-gray-600/50">
+              className="px-4 py-2 md:px-5 md:py-2.5 bg-gray-700/60 hover:bg-gray-600 text-gray-200 rounded-lg text-sm font-medium transition-colors inline-flex items-center border border-gray-600/50">
               📥 下载游戏
             </a>
           )}
           {work.cloudUrl && (
             <a href={work.cloudUrl} target="_blank" rel="noopener noreferrer"
-              className="px-5 py-2.5 bg-gray-700/60 hover:bg-gray-600 text-gray-200 rounded-lg text-sm font-medium transition-colors inline-flex items-center border border-gray-600/50">
+              className="px-4 py-2 md:px-5 md:py-2.5 bg-gray-700/60 hover:bg-gray-600 text-gray-200 rounded-lg text-sm font-medium transition-colors inline-flex items-center border border-gray-600/50">
               ☁️ {work.cloudType || '云盘'}下载
             </a>
           )}
+          <VoteButton workId={String(work.id)} />
+          <ShareButton workTitle={work.title} />
         </div>
       </div>
     </div>

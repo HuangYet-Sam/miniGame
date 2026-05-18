@@ -393,14 +393,17 @@ export default function NewWork() {
       return;
     }
     
-    if (!formData.videoUrl) {
-      toast.error(t('works.errors.promoVideoRequired'));
-      return;
-    }
-    
-    if (!formData.downloadUrl) {
-      toast.error(t('works.errors.gameFileRequired'));
-      return;
+    // 正式提交时视频和游戏文件必填，草稿保存时跳过
+    if (submitType === 'submit') {
+      if (!formData.videoUrl) {
+        toast.error(t('works.errors.promoVideoRequired'));
+        return;
+      }
+      
+      if (!formData.downloadUrl) {
+        toast.error(t('works.errors.gameFileRequired'));
+        return;
+      }
     }
     
     // 验证团队成员
@@ -612,8 +615,8 @@ export default function NewWork() {
   }
   
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <div className="flex items-center mb-6">
+    <div className="container mx-auto px-3 md:px-4 py-4 md:py-8 max-w-4xl">
+      <div className="flex items-center mb-4 md:mb-6">
         <Button
           variant="ghost"
           size="sm"
@@ -623,7 +626,7 @@ export default function NewWork() {
           <ArrowLeft className="h-4 w-4 mr-1" />
           {t('common.back')}
         </Button>
-        <h1 className="text-2xl md:text-3xl font-bold text-soft-gray-900">{t('works.createWork')}</h1>
+        <h1 className="text-lg md:text-2xl lg:text-3xl font-bold text-soft-gray-900">{t('works.createWork')}</h1>
       </div>
 
       <form style={{ minHeight: '800px' }}>
@@ -729,7 +732,7 @@ export default function NewWork() {
               <CardDescription>{t('works.coverImageDescription')}</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="flex flex-col items-center justify-center border-2 border-dashed border-soft-gray-300 rounded-lg p-6 cursor-pointer hover:border-academy-blue-500 transition-colors">
+              <div className="flex flex-col items-center justify-center border-2 border-dashed border-soft-gray-300 rounded-lg p-3 md:p-6 cursor-pointer hover:border-academy-blue-500 transition-colors">
                 {previewImage ? (
                   <div className="relative w-full">
                     <div className="aspect-[16/9] rounded-lg overflow-hidden shadow-md bg-muted">
@@ -810,13 +813,13 @@ export default function NewWork() {
               <CardDescription>{t('works.promoVideoDescription')}</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="flex flex-col items-center justify-center border-2 border-dashed border-soft-gray-300 rounded-lg p-6 cursor-pointer hover:border-academy-blue-500 transition-colors">
+              <div className="flex flex-col items-center justify-center border-2 border-dashed border-soft-gray-300 rounded-lg p-3 md:p-6 cursor-pointer hover:border-academy-blue-500 transition-colors">
                 {previewVideo ? (
                   <div className="relative w-full">
                     <video 
                       src={previewVideo} 
                       controls
-                      className="w-full h-64 object-contain rounded-md shadow-md"
+                      className="w-full h-48 md:h-64 object-contain rounded-md shadow-md"
                     />
                     <Button
                       type="button"
@@ -879,7 +882,7 @@ export default function NewWork() {
             </CardHeader>
             <CardContent className="space-y-4">
               {teamMembers.map((member, index) => (
-                <div key={index} className="space-y-3 p-3 border border-soft-gray-200 rounded-lg">
+                <div key={index} className="space-y-3 p-2 md:p-3 border border-soft-gray-200 rounded-lg">
                   <div className="flex items-center justify-between">
                     <h4 className="font-medium text-soft-gray-700">{t('works.member')} {index + 1}</h4>
                     <Button
@@ -1104,7 +1107,7 @@ export default function NewWork() {
           </Card>
           
           {/* 提交按钮 */}
-          <div className="flex justify-end space-x-4">
+          <div className="flex flex-wrap justify-end gap-2 md:gap-4">
             <Button
               type="button"
               variant="outline"

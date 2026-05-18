@@ -24,6 +24,11 @@ export default function RegisterForm() {
     e.preventDefault();
     
     // 简单验证
+    if (password.length < 6) {
+      toast.error('密码至少需要6个字符');
+      return;
+    }
+    
     if (password !== confirmPassword) {
       toast.error(t('account.register.messages.passwordMismatch'));
       return;

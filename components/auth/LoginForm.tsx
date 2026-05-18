@@ -80,12 +80,7 @@ export default function LoginForm({ adminAccessDenied = false }: LoginFormProps)
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <Label htmlFor="password" className="text-white">{t('account.login.form.password')}</Label>
-              <Link
-                href="/forgot-password"
-                className="text-sm text-blue-300 hover:text-blue-200"
-              >
-                {t('account.login.form.forgotPassword')}
-              </Link>
+              <p className="text-xs text-gray-300">如需重置密码，请联系管理员</p>
             </div>
             <Input
               id="password"

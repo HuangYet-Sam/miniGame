@@ -675,10 +675,10 @@ export default function VotingSection() {
             <div 
               ref={scrollContainerRef}
               className="
-                /* 移动端：垂直滑动容器，增加高度以完整显示作品信息 */
-                h-[calc(5*384px+4*16px)] overflow-y-auto scroll-smooth
+                /* 移动端：使用视口单位限制高度，自适应内容 */
+                max-h-[70dvh] overflow-y-auto scroll-smooth
                 /* 桌面端：保持原有布局 */
-                sm:h-auto sm:space-y-4 lg:space-y-6 lg:overflow-y-auto lg:pr-4
+                sm:h-auto sm:max-h-none sm:space-y-4 lg:space-y-6 lg:overflow-y-auto lg:pr-4
                 /* 滚动条样式 */
                 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-white/5 
                 [&::-webkit-scrollbar-thumb]:bg-white/20 [&::-webkit-scrollbar-thumb]:rounded-full 
@@ -719,10 +719,10 @@ export default function VotingSection() {
                       <div 
                         key={work.id}
                         className={`
-                          /* 移动端：进一步增加高度以完整显示所有信息 */
-                          h-96 flex-shrink-0
+                          /* 移动端：最小高度保证信息完整显示，允许自适应 */
+                          min-h-[24rem] flex-shrink-0
                           /* 桌面端：自适应高度 */
-                          sm:h-auto sm:flex-shrink
+                          sm:min-h-0 sm:h-auto sm:flex-shrink
                         `}
                       >
                         <WorkCard 
