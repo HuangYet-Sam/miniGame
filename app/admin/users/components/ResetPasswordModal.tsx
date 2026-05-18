@@ -154,13 +154,13 @@ const ResetPasswordModal: React.FC<ResetPasswordModalProps> = React.memo(({
             {newPassword && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">密码强度:</span>
+                  <span className="text-sm text-muted-foreground">密码强度:</span>
                   <span className={`text-sm font-medium ${getPasswordStrengthColor(passwordValidation.strength)}`}>
                     {getPasswordStrengthText(passwordValidation.strength)}
                   </span>
                 </div>
                 <Progress value={passwordValidation.score} className="h-2" />
-                <div className="text-xs text-gray-500">
+                <div className="text-xs text-muted-foreground">
                   分数: {passwordValidation.score}/100
                 </div>
               </div>
@@ -221,9 +221,9 @@ const ResetPasswordModal: React.FC<ResetPasswordModalProps> = React.memo(({
             )}
           </div>
           
-          <div className="bg-gray-50 p-3 rounded-md">
-            <p className="text-sm text-gray-600 mb-2">密码要求：</p>
-            <ul className="text-xs text-gray-500 space-y-1">
+          <div className="bg-muted p-3 rounded-md">
+            <p className="text-sm text-muted-foreground mb-2">密码要求：</p>
+            <ul className="text-xs text-muted-foreground space-y-1">
               <li>• 至少8个字符</li>
               <li>• 包含大写字母、小写字母、数字和特殊字符</li>
               <li>• 避免使用常见密码或个人信息</li>

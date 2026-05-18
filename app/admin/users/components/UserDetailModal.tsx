@@ -153,7 +153,7 @@ const UserDetailModal: React.FC<UserDetailModalProps> = React.memo(({ open, onCl
                 {getRoleBadge(user.role)}
                 {getStatusBadge(user.status)}
               </div>
-              <div className="flex items-center space-x-4 text-sm text-gray-600">
+              <div className="flex items-center space-x-4 text-sm text-muted-foreground">
                 <div className="flex items-center space-x-1">
                   <Mail className="w-4 h-4" />
                   <span>{user.email}</span>
@@ -164,7 +164,7 @@ const UserDetailModal: React.FC<UserDetailModalProps> = React.memo(({ open, onCl
                 </div>
               </div>
               {user.lastLogin && (
-                <div className="flex items-center space-x-1 text-sm text-gray-600">
+                <div className="flex items-center space-x-1 text-sm text-muted-foreground">
                   <Clock className="w-4 h-4" />
                   <span>最后登录: {formatDate(user.lastLogin)}</span>
                 </div>
@@ -219,7 +219,7 @@ const UserDetailModal: React.FC<UserDetailModalProps> = React.memo(({ open, onCl
               {loading ? (
                 <div className="text-center py-8">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
-                  <p className="mt-2 text-sm text-gray-600">加载中...</p>
+                  <p className="mt-2 text-sm text-muted-foreground">加载中...</p>
                 </div>
               ) : userWorks.length > 0 ? (
                 <div className="space-y-3">
@@ -235,7 +235,7 @@ const UserDetailModal: React.FC<UserDetailModalProps> = React.memo(({ open, onCl
                         </div>
                       </CardHeader>
                       <CardContent>
-                        <div className="flex items-center justify-between text-sm text-gray-600">
+                        <div className="flex items-center justify-between text-sm text-muted-foreground">
                           <div className="flex items-center space-x-4">
                             <span>创建时间: {formatDate(work.createdAt)}</span>
                           </div>
@@ -250,8 +250,8 @@ const UserDetailModal: React.FC<UserDetailModalProps> = React.memo(({ open, onCl
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <FileText className="w-12 h-12 text-gray-400 mx-auto mb-2" />
-                  <p className="text-gray-600">该用户还没有创建任何作品</p>
+                  <FileText className="w-12 h-12 text-muted-foreground mx-auto mb-2" />
+                  <p className="text-muted-foreground">该用户还没有创建任何作品</p>
                 </div>
               )}
             </TabsContent>
@@ -259,18 +259,18 @@ const UserDetailModal: React.FC<UserDetailModalProps> = React.memo(({ open, onCl
             <TabsContent value="activity" className="space-y-4">
               {/* 登录历史 */}
               <div>
-                <h4 className="text-sm font-medium text-gray-500 mb-2">最近登录记录</h4>
+                <h4 className="text-sm font-medium text-muted-foreground mb-2">最近登录记录</h4>
                 {userDetail?.loginHistory?.length > 0 ? (
                   <div className="space-y-2 max-h-40 overflow-y-auto">
                     {userDetail.loginHistory.map((record: LoginRecord, idx: number) => (
-                      <div key={idx} className="flex justify-between text-xs text-gray-500 bg-gray-50 p-2 rounded">
+                      <div key={idx} className="flex justify-between text-xs text-muted-foreground bg-muted p-2 rounded">
                         <span className="font-mono">{record.ip}</span>
                         <span>{new Date(record.timestamp).toLocaleString('zh-CN')}</span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-gray-400">暂无登录记录</p>
+                  <p className="text-xs text-muted-foreground">暂无登录记录</p>
                 )}
               </div>
             </TabsContent>

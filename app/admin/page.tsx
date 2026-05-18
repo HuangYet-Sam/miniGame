@@ -17,6 +17,7 @@ import {
 } from 'recharts';
 import { cn } from '@/lib/utils';
 import { useCategories } from '@/hooks/useCategories';
+import StatCard from '@/components/admin/StatCard';
 
 const COLORS = {
   primary: '#3B82F6',    // 蓝色
@@ -32,35 +33,6 @@ const COLORS = {
 };
 
 const CHART_COLORS = ['#3B82F6', '#F97316', '#10B981', '#8B5CF6', '#EC4899', '#6366F1', '#F59E0B', '#EF4444'];
-
-interface StatCardProps {
-  title: string;
-  value: string;
-  change?: string;
-  trend?: 'up' | 'down' | 'neutral';
-  icon: React.ReactNode;
-  iconBg: string;
-  subtitle?: string;
-}
-
-function StatCard({ title, value, change, trend, icon, iconBg, subtitle }: StatCardProps) {
-  return (
-    <Card className="bg-white border-0 shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
-      <CardContent className="p-6">
-        <div className="flex items-center justify-between">
-          <div className="flex-1">
-            <p className="text-sm font-medium text-gray-600 mb-1">{title}</p>
-            <p className="text-3xl font-bold text-gray-900 mb-1">{value}</p>
-            {subtitle && <p className="text-xs text-gray-500 mb-2">{subtitle}</p>}
-          </div>
-          <div className={cn("p-4 rounded-xl shadow-md", iconBg)}>
-            {icon}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
 
 
 
@@ -284,7 +256,7 @@ function TopWorksRanking({ data, type, onTypeChange, onRefresh, refreshing }: {
                 "px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-300",
                 type === rankType.key
                   ? `bg-gradient-to-r ${rankType.color} text-white shadow-lg scale-105`
-                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  : "bg-muted text-muted-foreground hover:bg-accent"
               )}
             >
               <span className="mr-1">{rankType.icon}</span>
@@ -297,7 +269,7 @@ function TopWorksRanking({ data, type, onTypeChange, onRefresh, refreshing }: {
           <button
             onClick={onRefresh}
             disabled={refreshing}
-            className="flex items-center px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 transition-all duration-300 disabled:opacity-50"
+            className="flex items-center px-3 py-1.5 rounded-lg text-xs font-medium bg-card border border-border text-muted-foreground hover:bg-muted transition-all duration-300 disabled:opacity-50"
           >
             <RefreshCw className={cn("h-3 w-3 mr-1", refreshing && "animate-spin")} />
             刷新数据
@@ -316,7 +288,7 @@ function TopWorksRanking({ data, type, onTypeChange, onRefresh, refreshing }: {
               key={index}
               className={cn(
                 "relative overflow-hidden rounded-xl p-3 transition-all duration-300 hover:scale-[1.02]",
-                isTop3 ? "bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-200" : "bg-gray-50 border border-gray-200"
+                isTop3 ? "bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-200" : "bg-muted border border-border"
               )}
             >
               {/* 背景进度条 */}
@@ -336,18 +308,18 @@ function TopWorksRanking({ data, type, onTypeChange, onRefresh, refreshing }: {
                     index === 0 ? "bg-gradient-to-r from-yellow-400 to-yellow-600 text-white" :
                     index === 1 ? "bg-gradient-to-r from-gray-300 to-gray-500 text-white" :
                     index === 2 ? "bg-gradient-to-r from-orange-400 to-orange-600 text-white" :
-                    "bg-gray-200 text-gray-700"
+                    "bg-muted text-foreground"
                   )}>
                     {index === 0 ? '👑' : index + 1}
                   </div>
                   
                   {/* 作品信息 */}
                   <div>
-                    <div className="font-semibold text-gray-900 text-sm">
+                    <div className="font-semibold text-foreground text-sm">
                       {work.name || work.title}
                     </div>
                     {work.category && (
-                      <div className="text-xs text-gray-500">
+                      <div className="text-xs text-muted-foreground">
                         {work.category}
                       </div>
                     )}
@@ -362,7 +334,7 @@ function TopWorksRanking({ data, type, onTypeChange, onRefresh, refreshing }: {
                   )}>
                     {work[type] || 0}
                   </div>
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-muted-foreground">
                     {type === 'votes' ? '票' : type === 'plays' ? '次' : '次'}
                   </div>
                 </div>
@@ -485,90 +457,69 @@ export default function AdminDashboard() {
     if (!statsData) return [];
     
          // 根据时间范围调整图标映射
-     const iconMap: Record<string, { icon: React.ReactNode; bg: string; subtitle?: string }> = isViewingPeriod ? {
+     const iconMap: Record<string, { icon: React.ReactNode; subtitle?: string }> = isViewingPeriod ? {
        // 时间段数据的图标映射（新增数据）
        '新增作品': { 
-         icon: <FileText className="h-6 w-6 text-white" />, 
-         bg: 'bg-gradient-to-br from-blue-500 to-blue-600',
+         icon: <FileText className="h-6 w-6" />,
          subtitle: `${timeRange === '7d' ? '近7天' : timeRange === '30d' ? '近30天' : timeRange === '90d' ? '近90天' : '近一年'}新增`
        },
        '新增用户': { 
-         icon: <Users className="h-6 w-6 text-white" />, 
-         bg: 'bg-gradient-to-br from-green-500 to-green-600',
+         icon: <Users className="h-6 w-6" />,
          subtitle: `${timeRange === '7d' ? '近7天' : timeRange === '30d' ? '近30天' : timeRange === '90d' ? '近90天' : '近一年'}注册`
        },
        '新增投票': { 
-         icon: <ThumbsUp className="h-6 w-6 text-white" />, 
-         bg: 'bg-gradient-to-br from-purple-500 to-purple-600',
+         icon: <ThumbsUp className="h-6 w-6" />,
          subtitle: `${timeRange === '7d' ? '近7天' : timeRange === '30d' ? '近30天' : timeRange === '90d' ? '近90天' : '近一年'}投票`
        },
        '新增浏览': { 
-         icon: <Eye className="h-6 w-6 text-white" />, 
-         bg: 'bg-gradient-to-br from-pink-500 to-pink-600',
+         icon: <Eye className="h-6 w-6" />,
          subtitle: `${timeRange === '7d' ? '近7天' : timeRange === '30d' ? '近30天' : timeRange === '90d' ? '近90天' : '近一年'}浏览`
        },
        '新增播放': { 
-         icon: <Activity className="h-6 w-6 text-white" />, 
-         bg: 'bg-gradient-to-br from-indigo-500 to-indigo-600',
+         icon: <Activity className="h-6 w-6" />,
          subtitle: `${timeRange === '7d' ? '近7天' : timeRange === '30d' ? '近30天' : timeRange === '90d' ? '近90天' : '近一年'}播放`
        },
        '待审核作品': { 
-         icon: <Clock className="h-6 w-6 text-white" />, 
-         bg: 'bg-gradient-to-br from-orange-500 to-orange-600',
+         icon: <Clock className="h-6 w-6" />,
          subtitle: '等待处理'
        }
      } : {
       // 总数据的图标映射（累计数据）
       '作品总数': { 
-        icon: <FileText className="h-6 w-6 text-white" />, 
-        bg: 'bg-gradient-to-br from-blue-500 to-blue-600',
+        icon: <FileText className="h-6 w-6" />,
         subtitle: '累计提交作品'
       },
       '待审核作品': { 
-        icon: <Clock className="h-6 w-6 text-white" />, 
-        bg: 'bg-gradient-to-br from-orange-500 to-orange-600',
+        icon: <Clock className="h-6 w-6" />,
         subtitle: '等待处理'
       },
       '用户总数': { 
-        icon: <Users className="h-6 w-6 text-white" />, 
-        bg: 'bg-gradient-to-br from-green-500 to-green-600',
+        icon: <Users className="h-6 w-6" />,
         subtitle: '平台注册用户'
       },
       '投票总数': { 
-        icon: <ThumbsUp className="h-6 w-6 text-white" />, 
-        bg: 'bg-gradient-to-br from-purple-500 to-purple-600',
+        icon: <ThumbsUp className="h-6 w-6" />,
         subtitle: '累计投票数'
       },
       '总浏览量': { 
-        icon: <Eye className="h-6 w-6 text-white" />, 
-        bg: 'bg-gradient-to-br from-pink-500 to-pink-600',
+        icon: <Eye className="h-6 w-6" />,
         subtitle: '作品浏览次数'
       },
       '总播放量': { 
-        icon: <Activity className="h-6 w-6 text-white" />, 
-        bg: 'bg-gradient-to-br from-indigo-500 to-indigo-600',
+        icon: <Activity className="h-6 w-6" />,
         subtitle: '作品播放次数'
       }
     };
 
     return statsData.map((stat: any) => {
       const config = iconMap[stat.label] || { 
-        icon: <BarChart3 className="h-6 w-6 text-white" />, 
-        bg: 'bg-gradient-to-br from-gray-500 to-gray-600' 
+        icon: <BarChart3 className="h-6 w-6" />
       };
-      
-      // 防止 NaN: 确保change值不包含NaN
-      const safeChange = stat.change && stat.change !== 'NaN%' && !String(stat.change).includes('NaN') 
-        ? stat.change 
-        : '0%';
 
       return {
         title: stat.label,
         value: stat.value,
-        change: safeChange,
-        trend: stat.trend,
         icon: config.icon,
-        iconBg: config.bg,
         subtitle: config.subtitle
       };
     });
@@ -685,8 +636,8 @@ export default function AdminDashboard() {
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-500 border-t-transparent mx-auto mb-4"></div>
-          <p className="text-gray-600 text-lg">数据加载中...</p>
-          <p className="text-gray-400 text-sm mt-1">正在获取最新的分析数据</p>
+          <p className="text-muted-foreground text-lg">数据加载中...</p>
+          <p className="text-muted-foreground text-sm mt-1">正在获取最新的分析数据</p>
         </div>
       </div>
     );
@@ -700,9 +651,9 @@ export default function AdminDashboard() {
           <div className="bg-red-100 p-4 rounded-full mx-auto mb-4 inline-block">
             <AlertTriangle className="h-16 w-16 text-red-500" />
           </div>
-          <p className="text-gray-800 text-xl font-semibold">获取仪表盘数据失败</p>
-          <p className="text-gray-600 text-sm mt-2 mb-4">可能的原因：</p>
-          <ul className="text-gray-600 text-sm mb-6 text-left list-disc pl-4">
+          <p className="text-foreground text-xl font-semibold">获取仪表盘数据失败</p>
+          <p className="text-muted-foreground text-sm mt-2 mb-4">可能的原因：</p>
+          <ul className="text-muted-foreground text-sm mb-6 text-left list-disc pl-4">
             <li>您的登录会话可能已过期，请尝试重新登录</li>
             <li>您可能没有管理员权限</li>
             <li>服务器可能暂时无法连接</li>
@@ -719,7 +670,7 @@ export default function AdminDashboard() {
             </Button>
             <Button 
               onClick={() => window.location.href = '/login'}
-              className="bg-gray-100 hover:bg-gray-200 text-gray-800"
+              className="bg-muted hover:bg-accent text-foreground"
             >
               重新登录
             </Button>
@@ -762,13 +713,13 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      <div className="p-8">
+      <div className="p-6">
         {/* 时间范围选择器和统计卡片 */}
         <div className="mb-8">
           <div className="flex justify-between items-center mb-6">
             <div>
-              <h2 className="text-xl font-semibold text-gray-900">核心指标概览</h2>
-              <p className="text-gray-500 mt-1">
+              <h2 className="text-xl font-semibold text-foreground">核心指标概览</h2>
+              <p className="text-muted-foreground mt-1">
                 平台关键数据实时监控 - 
                 {timeRange === '7d' && '近7天新增数据'}
                 {timeRange === '30d' && '近30天新增数据'}
@@ -781,14 +732,14 @@ export default function AdminDashboard() {
               {timeRangeChanging ? (
                 <RefreshCw className="h-4 w-4 text-blue-500 animate-spin" />
               ) : (
-                <Filter className="h-4 w-4 text-gray-400" />
+                <Filter className="h-4 w-4 text-muted-foreground" />
               )}
               <select 
                 value={timeRange} 
                 onChange={(e) => handleTimeRangeChange(e.target.value)}
                 disabled={timeRangeChanging}
                 className={cn(
-                  "px-3 py-2 border border-gray-200 rounded-lg bg-white shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500",
+                  "px-3 py-2 border border-border rounded-lg bg-card shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-blue-500",
                   timeRangeChanging && "opacity-50 cursor-not-allowed"
                 )}
               >
@@ -812,8 +763,8 @@ export default function AdminDashboard() {
         <div className="space-y-8">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-xl font-semibold text-gray-900">深度数据分析</h2>
-              <p className="text-gray-500 mt-1">
+              <h2 className="text-xl font-semibold text-foreground">深度数据分析</h2>
+              <p className="text-muted-foreground mt-1">
                 多维度数据洞察与趋势分析 - 
                 {timeRange === '7d' && '近7天'}
                 {timeRange === '30d' && '近30天'}
@@ -823,7 +774,7 @@ export default function AdminDashboard() {
                 范围数据
               </p>
             </div>
-            <Button variant="outline" size="sm" className="bg-white shadow-sm">
+            <Button variant="outline" size="sm" className="bg-card shadow-sm">
               <Download className="h-4 w-4 mr-2" />
               导出报告
             </Button>
@@ -831,17 +782,17 @@ export default function AdminDashboard() {
                      {/* 第一行：作品分析 */}
            <div className="grid grid-cols-12 gap-6">
                          {/* 3D作品类型分布饼图 - 占4列 */}
-             <Card className="bg-white shadow-lg border-0 overflow-hidden col-span-12 lg:col-span-4">
+             <Card className="bg-card shadow-lg border-0 overflow-hidden col-span-12 lg:col-span-4">
                <CardHeader className="bg-gradient-to-r from-orange-50 to-red-50 pb-4">
                  <div className="flex items-center">
                    <div className="p-2 bg-orange-500 rounded-lg mr-3 shadow-lg">
                      <Target className="h-5 w-5 text-white" />
                    </div>
                    <div>
-                     <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">
+                     <CardTitle className="text-lg font-bold text-foreground tracking-wide">
                        🎮 作品类型分布
                      </CardTitle>
-                     <CardDescription className="text-sm text-gray-600">
+                     <CardDescription className="text-sm text-muted-foreground">
                        九大类型作品占比与分布分析（{timeRange === 'all' ? '全部时间' : timeRange === '7d' ? '近7天' : timeRange === '30d' ? '近30天' : timeRange === '90d' ? '近90天' : '近一年'}）
                      </CardDescription>
                    </div>
@@ -853,14 +804,14 @@ export default function AdminDashboard() {
                      <Pie3D data={workCategoryData} />
                      <div className="mt-6 grid grid-cols-2 gap-2 text-xs">
                        {workCategoryData.map((item: any, index: number) => (
-                         <div key={index} className="flex items-center p-2 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors">
+                         <div key={index} className="flex items-center p-2 rounded-lg bg-muted hover:bg-muted/80 transition-colors">
                            <div 
                              className="w-3 h-3 rounded-full mr-2 shadow-sm" 
                              style={{ backgroundColor: item.color }}
                            ></div>
                            <div className="flex-1 min-w-0">
-                             <div className="font-medium text-gray-900 truncate text-xs">{item.name}</div>
-                             <div className="text-gray-500 text-xs">
+                             <div className="font-medium text-foreground truncate text-xs">{item.name}</div>
+                             <div className="text-muted-foreground text-xs">
                                {item.name === '暂无数据' ? 
                                  '当前时间范围内无数据' : 
                                  `${item.value}个 (${item.percentage}%)`
@@ -871,7 +822,7 @@ export default function AdminDashboard() {
                        ))}
                      </div>
                      {workCategoryData.length === 1 && workCategoryData[0].name === '暂无数据' && (
-                       <div className="mt-4 text-center text-sm text-gray-500">
+                       <div className="mt-4 text-center text-sm text-muted-foreground">
                          <p>当前选择的时间范围内没有作品数据</p>
                          <p className="text-xs mt-1">请尝试选择更长的时间范围</p>
                        </div>
@@ -880,11 +831,11 @@ export default function AdminDashboard() {
                  ) : (
                    <div className="flex items-center justify-center h-64">
                      <div className="text-center">
-                       <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                         <Target className="h-8 w-8 text-gray-400" />
+                       <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                         <Target className="h-8 w-8 text-muted-foreground" />
                        </div>
-                       <p className="text-gray-500 text-sm">暂无作品数据</p>
-                       <p className="text-gray-400 text-xs mt-1">等待数据加载中...</p>
+                       <p className="text-muted-foreground text-sm">暂无作品数据</p>
+                       <p className="text-muted-foreground text-xs mt-1">等待数据加载中...</p>
                      </div>
                    </div>
                  )}
@@ -892,7 +843,7 @@ export default function AdminDashboard() {
              </Card>
 
              {/* TOP10作品排行榜 - 占8列 */}
-             <Card className="bg-white shadow-lg border-0 overflow-hidden col-span-12 lg:col-span-8">
+             <Card className="bg-card shadow-lg border-0 overflow-hidden col-span-12 lg:col-span-8">
                <CardHeader className="bg-gradient-to-r from-purple-50 to-indigo-50 pb-4">
                  <div className="flex items-center justify-between">
                    <div className="flex items-center">
@@ -900,10 +851,10 @@ export default function AdminDashboard() {
                        <TrendingUp className="h-5 w-5 text-white" />
                      </div>
                      <div>
-                       <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">
+                       <CardTitle className="text-lg font-bold text-foreground tracking-wide">
                          🏆 TOP10 作品排行榜
                        </CardTitle>
-                       <CardDescription className="text-sm text-gray-600">
+                       <CardDescription className="text-sm text-muted-foreground">
                          多维度数据排行，可切换查看不同指标（{timeRange === 'all' ? '全部时间' : timeRange === '7d' ? '近7天' : timeRange === '30d' ? '近30天' : timeRange === '90d' ? '近90天' : '近一年'}）
                        </CardDescription>
                      </div>
@@ -928,11 +879,11 @@ export default function AdminDashboard() {
                  ) : (
                    <div className="flex items-center justify-center h-64">
                      <div className="text-center">
-                       <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                         <TrendingUp className="h-8 w-8 text-gray-400" />
+                       <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                         <TrendingUp className="h-8 w-8 text-muted-foreground" />
                        </div>
-                       <p className="text-gray-500 text-sm">暂无作品排行数据</p>
-                       <p className="text-gray-400 text-xs mt-1">等待数据加载中...</p>
+                       <p className="text-muted-foreground text-sm">暂无作品排行数据</p>
+                       <p className="text-muted-foreground text-xs mt-1">等待数据加载中...</p>
                      </div>
                    </div>
                  )}
@@ -944,7 +895,7 @@ export default function AdminDashboard() {
 
 
                      {/* 第二行：作品竞争力分析 */}
-          <Card className="bg-white shadow-lg border-0 overflow-hidden">
+          <Card className="bg-card shadow-lg border-0 overflow-hidden">
             <CardHeader className="bg-gradient-to-r from-purple-50 to-pink-50 pb-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center">
@@ -952,7 +903,7 @@ export default function AdminDashboard() {
                     <Award className="h-5 w-5 text-white" />
                   </div>
                   <div>
-                    <CardTitle className="text-lg font-semibold text-gray-900">作品竞争力矩阵</CardTitle>
+                    <CardTitle className="text-lg font-semibold text-foreground">作品竞争力矩阵</CardTitle>
                     <CardDescription className="text-sm">投票数 vs 浏览量 vs 播放量（{timeRange === 'all' ? '全部时间' : timeRange === '7d' ? '近7天' : timeRange === '30d' ? '近30天' : timeRange === '90d' ? '近90天' : '近一年'}）</CardDescription>
                   </div>
                 </div>
@@ -974,7 +925,7 @@ export default function AdminDashboard() {
                         if (active && payload && payload.length) {
                           const data = payload[0].payload;
                           return (
-                            <div className="bg-white p-3 border rounded-lg shadow-lg">
+                            <div className="bg-card p-3 border rounded-lg shadow-lg">
                               <p className="font-semibold">{data.name}</p>
                               <p className="text-sm">投票: {data.x}</p>
                               <p className="text-sm">浏览: {data.y}</p>
@@ -995,11 +946,11 @@ export default function AdminDashboard() {
               ) : (
                 <div className="flex items-center justify-center h-64">
                   <div className="text-center">
-                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Award className="h-8 w-8 text-gray-400" />
+                    <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Award className="h-8 w-8 text-muted-foreground" />
                     </div>
-                    <p className="text-gray-500 text-sm">暂无竞争力数据</p>
-                    <p className="text-gray-400 text-xs mt-1">等待数据加载中...</p>
+                    <p className="text-muted-foreground text-sm">暂无竞争力数据</p>
+                    <p className="text-muted-foreground text-xs mt-1">等待数据加载中...</p>
                   </div>
                 </div>
               )}
@@ -1008,9 +959,9 @@ export default function AdminDashboard() {
         </div>
 
         {/* 底部状态栏 */}
-        <div className="mt-8 bg-white rounded-xl shadow-sm border p-4">
+        <div className="mt-8 bg-card rounded-xl shadow-sm border p-4">
           <div className="flex items-center justify-between text-sm">
-            <div className="flex items-center space-x-6 text-gray-600">
+            <div className="flex items-center space-x-6 text-muted-foreground">
               <div className="flex items-center">
                 <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
                 系统状态：正常运行
@@ -1024,7 +975,7 @@ export default function AdminDashboard() {
                 数据延迟：&lt;30秒
               </div>
             </div>
-            <div className="flex items-center text-gray-400">
+            <div className="flex items-center text-muted-foreground">
               <Zap className="h-4 w-4 mr-1" />
               <span>AI驱动的智能分析平台</span>
         </div>

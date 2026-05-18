@@ -30,12 +30,12 @@ export default function SettingsLayout({ children }: SettingsLayoutProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
+    <div className="min-h-screen bg-gradient-to-br from-muted via-blue-50 to-indigo-50">
       {/* 现代化顶部横幅 */}
       <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 px-8 py-6 shadow-lg">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
-            <div className="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
+            <div className="p-3 bg-card/20 rounded-xl backdrop-blur-sm">
               <Settings className="h-8 w-8 text-white" />
             </div>
             <div>
@@ -48,7 +48,7 @@ export default function SettingsLayout({ children }: SettingsLayoutProps) {
 
       <div className="p-8">
         {/* 设置导航选项卡 */}
-        <Card className="mb-6 bg-white border-0 shadow-lg">
+        <Card className="mb-6 bg-card border-0 shadow-lg">
           <div className="p-6">
             <div className="flex flex-col sm:flex-row gap-4">
               {settingsNavigation.map((item) => {
@@ -60,7 +60,7 @@ export default function SettingsLayout({ children }: SettingsLayoutProps) {
                     className={`flex-1 group relative overflow-hidden rounded-lg border-2 transition-all duration-300 ${
                       isActive 
                         ? 'border-blue-500 bg-blue-50 shadow-lg scale-105' 
-                        : 'border-gray-200 hover:border-blue-300 hover:bg-blue-50/50'
+                        : 'border-border hover:border-blue-300 hover:bg-blue-50/50'
                     }`}
                   >
                     <div className="p-4">
@@ -68,18 +68,18 @@ export default function SettingsLayout({ children }: SettingsLayoutProps) {
                         <div className={`p-2 rounded-lg transition-colors ${
                           isActive 
                             ? 'bg-blue-500 text-white' 
-                            : 'bg-gray-100 text-gray-600 group-hover:bg-blue-100 group-hover:text-blue-600'
+                            : 'bg-muted text-muted-foreground group-hover:bg-blue-100 group-hover:text-blue-600'
                         }`}>
                           <item.icon className="h-5 w-5" />
                         </div>
                         <div className="flex-1">
                           <h3 className={`font-semibold text-sm ${
-                            isActive ? 'text-blue-900' : 'text-gray-900'
+                            isActive ? 'text-blue-900' : 'text-foreground'
                           }`}>
                             {item.name}
                           </h3>
                           <p className={`text-xs mt-1 ${
-                            isActive ? 'text-blue-600' : 'text-gray-500'
+                            isActive ? 'text-blue-600' : 'text-muted-foreground'
                           }`}>
                             {item.description}
                           </p>

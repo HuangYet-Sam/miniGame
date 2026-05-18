@@ -65,7 +65,7 @@ import { useUserManagement } from './hooks/useUserManagement';
 import AddUserModal from './components/AddUserModal';
 import ResetPasswordModal from './components/ResetPasswordModal';
 import UserDetailModal from './components/UserDetailModal';
-import StatCard from './components/StatCard';
+import StatCard from '@/components/admin/StatCard';
 import ConfirmDialog from './components/ConfirmDialog';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -185,42 +185,38 @@ export default function UsersPage() {
       {
         title: '总用户数',
         value: totalUsers,
-        icon: Users,
+        icon: <Users className="h-6 w-6" />,
         trend: {
           value: 12,
           isPositive: true
-        },
-        color: 'blue'
+        }
       },
       {
         title: '活跃用户',
         value: activeUsers,
-        icon: Activity,
+        icon: <Activity className="h-6 w-6" />,
         trend: {
           value: 8,
           isPositive: true
-        },
-        color: 'green'
+        }
       },
       {
         title: '管理员',
         value: adminUsers,
-        icon: Shield,
+        icon: <Shield className="h-6 w-6" />,
         trend: {
           value: 0,
           isPositive: true
-        },
-        color: 'purple'
+        }
       },
       {
         title: '总作品数',
         value: totalWorks,
-        icon: FileText,
+        icon: <FileText className="h-6 w-6" />,
         trend: {
           value: 15,
           isPositive: true
-        },
-        color: 'orange'
+        }
       }
     ];
   }, [users]);
@@ -257,7 +253,7 @@ export default function UsersPage() {
         );
       case 'inactive':
         return (
-          <Badge className="bg-gradient-to-r from-gray-100 to-slate-100 text-gray-800 border-gray-200 shadow-sm">
+          <Badge className="bg-gradient-to-r from-gray-100 to-slate-100 text-foreground border-border shadow-sm">
             <UserCog className="w-3 h-3 mr-1" />
             已禁用
           </Badge>
@@ -355,9 +351,9 @@ export default function UsersPage() {
         </div>
       </div>
 
-      <div className="p-4 sm:p-6 lg:p-8">
+      <div className="p-6">
         {/* 系统级注册功能开关 */}
-        <Card className="bg-white shadow-lg border-0 overflow-hidden mb-6">
+        <Card className="bg-card shadow-lg border-0 overflow-hidden mb-6">
           <CardHeader className="bg-gradient-to-r from-red-50 to-rose-50 pb-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center">
@@ -365,10 +361,10 @@ export default function UsersPage() {
                   <UserPlus className="h-5 w-5 text-white" />
                 </div>
                 <div>
-                  <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">
+                  <CardTitle className="text-lg font-bold text-foreground tracking-wide">
                     📝 系统级注册功能
                   </CardTitle>
-                  <CardDescription className="text-sm text-gray-600">
+                  <CardDescription className="text-sm text-muted-foreground">
                     控制整个系统的用户注册功能，关闭后注册API将被禁用
                   </CardDescription>
                 </div>
@@ -411,7 +407,7 @@ export default function UsersPage() {
         </div>
 
         {/* 主要内容区域 */}
-        <Card className="bg-white shadow-lg border-0 overflow-hidden">
+        <Card className="bg-card shadow-lg border-0 overflow-hidden">
           <CardHeader className="bg-gradient-to-r from-purple-50 to-indigo-50 pb-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center">
@@ -419,10 +415,10 @@ export default function UsersPage() {
                   <Users className="h-5 w-5 text-white" />
                 </div>
                 <div>
-                  <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">
+                  <CardTitle className="text-lg font-bold text-foreground tracking-wide">
                     👥 用户列表管理
                   </CardTitle>
-                  <CardDescription className="text-sm text-gray-600">
+                  <CardDescription className="text-sm text-muted-foreground">
                     管理系统用户，查看用户信息和调整权限
                   </CardDescription>
                 </div>
@@ -440,10 +436,10 @@ export default function UsersPage() {
             <div className="bg-gradient-to-r from-gray-50 to-blue-50 rounded-xl p-4 sm:p-6 mb-4 sm:mb-6 border border-gray-100">
               <div className="flex flex-col gap-3 sm:gap-4">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     placeholder="🔍 搜索用户名或邮箱..."
-                    className="pl-10 bg-white border-gray-200 shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="pl-10 bg-card border-border shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     value={searchTerm}
                     onChange={(e) => {
                       setSearchTerm(e.target.value);
@@ -460,8 +456,8 @@ export default function UsersPage() {
                     // 埋点：角色筛选
                     analytics.trackFilter('role', value, users.length);
                   }}>
-                    <SelectTrigger className="w-full sm:w-[180px] bg-white border-gray-200 shadow-sm">
-                      <Filter className="mr-2 h-4 w-4 text-gray-500" />
+                    <SelectTrigger className="w-full sm:w-[180px] bg-card border-border shadow-sm">
+                      <Filter className="mr-2 h-4 w-4 text-muted-foreground" />
                       <SelectValue placeholder="角色筛选" />
                     </SelectTrigger>
                     <SelectContent>
@@ -476,8 +472,8 @@ export default function UsersPage() {
                     // 埋点：状态筛选
                     analytics.trackFilter('status', value, users.length);
                   }}>
-                    <SelectTrigger className="w-full sm:w-[180px] bg-white border-gray-200 shadow-sm">
-                      <Filter className="mr-2 h-4 w-4 text-gray-500" />
+                    <SelectTrigger className="w-full sm:w-[180px] bg-card border-border shadow-sm">
+                      <Filter className="mr-2 h-4 w-4 text-muted-foreground" />
                       <SelectValue placeholder="状态筛选" />
                     </SelectTrigger>
                     <SelectContent>
@@ -490,7 +486,7 @@ export default function UsersPage() {
                   <Button 
                     variant="outline" 
                     onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-                    className="bg-white border-gray-200 shadow-sm hover:bg-gray-50 w-full sm:w-auto"
+                    className="bg-card border-border shadow-sm hover:bg-muted w-full sm:w-auto"
                   >
                     <ArrowUpDown className="mr-2 h-4 w-4" />
                     <span className="hidden sm:inline">{sortOrder === 'asc' ? '⬆️ 升序' : '⬇️ 降序'}</span>
@@ -501,21 +497,21 @@ export default function UsersPage() {
             </div>
             
             {/* 表格区域 */}
-            <div className="rounded-xl border border-gray-200 overflow-hidden shadow-sm overflow-x-auto">
+            <div className="rounded-xl border border-border overflow-hidden shadow-sm overflow-x-auto">
               <Table className="min-w-full">
                 <TableHeader className="bg-gradient-to-r from-gray-50 to-blue-50">
-                  <TableRow className="border-gray-200">
-                    <TableHead className="font-semibold text-gray-700 hidden sm:table-cell">🆔 ID</TableHead>
-                    <TableHead className="font-semibold text-gray-700">👤 用户名</TableHead>
-                    <TableHead className="font-semibold text-gray-700 hidden md:table-cell">📧 邮箱</TableHead>
-                    <TableHead className="font-semibold text-gray-700">🔖 角色</TableHead>
-                    <TableHead className="font-semibold text-gray-700">📊 状态</TableHead>
-                    <TableHead className="font-semibold text-gray-700 hidden lg:table-cell">📅 注册时间</TableHead>
-                    <TableHead className="font-semibold text-gray-700 hidden sm:table-cell">🎮 作品数</TableHead>
-                    <TableHead className="text-right font-semibold text-gray-700">⚙️ 操作</TableHead>
+                  <TableRow className="border-border">
+                    <TableHead className="font-semibold text-foreground hidden sm:table-cell">🆔 ID</TableHead>
+                    <TableHead className="font-semibold text-foreground">👤 用户名</TableHead>
+                    <TableHead className="font-semibold text-foreground hidden md:table-cell">📧 邮箱</TableHead>
+                    <TableHead className="font-semibold text-foreground">🔖 角色</TableHead>
+                    <TableHead className="font-semibold text-foreground">📊 状态</TableHead>
+                    <TableHead className="font-semibold text-foreground hidden lg:table-cell">📅 注册时间</TableHead>
+                    <TableHead className="font-semibold text-foreground hidden sm:table-cell">🎮 作品数</TableHead>
+                    <TableHead className="text-right font-semibold text-foreground">⚙️ 操作</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody className="bg-white">
+                <TableBody className="bg-card">
                   {loading ? (
                     <TableSkeleton 
                       rowCount={5} 
@@ -528,7 +524,7 @@ export default function UsersPage() {
                         key={user.id}
                         className={cn(
                           "border-gray-100 hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200 cursor-pointer touch-manipulation",
-                          index % 2 === 0 ? "bg-white" : "bg-gray-50/50",
+                          index % 2 === 0 ? "bg-card" : "bg-muted/50",
                           user.role === 'admin' && "bg-gradient-to-r from-purple-50/30 to-indigo-50/30"
                         )}
                         onClick={() => {
@@ -542,19 +538,19 @@ export default function UsersPage() {
                           setShowUserDetailModal(true);
                         }}
                       >
-                        <TableCell className="font-medium text-gray-900 hidden sm:table-cell">#{user.id}</TableCell>
-                        <TableCell className="font-semibold text-gray-900">
+                        <TableCell className="font-medium text-foreground hidden sm:table-cell">#{user.id}</TableCell>
+                        <TableCell className="font-semibold text-foreground">
                           <div className="flex items-center space-x-2">
                             {user.role === 'admin' && <Crown className="h-4 w-4 text-purple-600" />}
                             <span className="truncate max-w-[100px] sm:max-w-none">{user.name}</span>
                           </div>
                         </TableCell>
-                        <TableCell className="text-gray-700 hidden md:table-cell">
+                        <TableCell className="text-foreground hidden md:table-cell">
                           <span className="truncate max-w-[150px]">{user.email}</span>
                         </TableCell>
                         <TableCell>{getRoleBadge(user.role)}</TableCell>
                         <TableCell>{getStatusBadge(user.status)}</TableCell>
-                        <TableCell className="text-gray-600 hidden lg:table-cell">
+                        <TableCell className="text-muted-foreground hidden lg:table-cell">
                           {new Date(user.createdAt).toLocaleDateString('zh-CN')}
                         </TableCell>
                         <TableCell className="hidden sm:table-cell">
@@ -568,13 +564,13 @@ export default function UsersPage() {
                               <Button 
                                 variant="ghost" 
                                 size="icon" 
-                                className="hover:bg-gray-100 transition-colors h-10 w-10 sm:h-8 sm:w-8 touch-manipulation"
+                                className="hover:bg-muted transition-colors h-10 w-10 sm:h-8 sm:w-8 touch-manipulation"
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 <MoreHorizontal className="h-5 w-5 sm:h-4 sm:w-4" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-56 bg-white shadow-lg border border-gray-200 rounded-lg">
+                            <DropdownMenuContent align="end" className="w-56 bg-card shadow-lg border border-border rounded-lg">
                               <DropdownMenuItem 
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -683,11 +679,11 @@ export default function UsersPage() {
                     <TableRow>
                       <TableCell colSpan={8} className="text-center py-12">
                         <div className="flex flex-col items-center justify-center">
-                          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                            <Users className="h-8 w-8 text-gray-400" />
+                          <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
+                            <Users className="h-8 w-8 text-muted-foreground" />
                           </div>
-                          <p className="text-gray-500 text-lg font-medium">没有找到符合条件的用户</p>
-                          <p className="text-gray-400 text-sm mt-1">尝试调整搜索条件或筛选器</p>
+                          <p className="text-muted-foreground text-lg font-medium">没有找到符合条件的用户</p>
+                          <p className="text-muted-foreground text-sm mt-1">尝试调整搜索条件或筛选器</p>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -699,7 +695,7 @@ export default function UsersPage() {
             {/* 分页区域 */}
             {totalPages > 1 && (
               <div className="flex flex-col sm:flex-row items-center justify-between mt-4 sm:mt-6 p-3 sm:p-4 bg-gradient-to-r from-gray-50 to-blue-50 rounded-xl border border-gray-100 space-y-3 sm:space-y-0">
-                <p className="text-xs sm:text-sm text-gray-600 font-medium text-center sm:text-left">
+                <p className="text-xs sm:text-sm text-muted-foreground font-medium text-center sm:text-left">
                   👥 共 <span className="text-blue-600 font-bold">{totalUsers}</span> 名用户，
                   第 <span className="text-purple-600 font-bold">{currentPage}</span> 页 / 
                   共 <span className="text-indigo-600 font-bold">{totalPages}</span> 页
@@ -714,7 +710,7 @@ export default function UsersPage() {
                       setCurrentPage((p: number) => Math.max(1, p - 1));
                     }}
                     disabled={currentPage <= 1}
-                    className="bg-white border-gray-200 shadow-sm hover:bg-gray-50 disabled:opacity-50 h-10 px-4 sm:h-9 sm:px-3 touch-manipulation"
+                    className="bg-card border-border shadow-sm hover:bg-muted disabled:opacity-50 h-10 px-4 sm:h-9 sm:px-3 touch-manipulation"
                   >
                     <span className="hidden sm:inline">⬅️ 上一页</span>
                     <span className="sm:hidden">⬅️</span>
@@ -728,7 +724,7 @@ export default function UsersPage() {
                       setCurrentPage((p: number) => Math.min(totalPages, p + 1));
                     }}
                     disabled={currentPage >= totalPages}
-                    className="bg-white border-gray-200 shadow-sm hover:bg-gray-50 disabled:opacity-50 h-10 px-4 sm:h-9 sm:px-3 touch-manipulation"
+                    className="bg-card border-border shadow-sm hover:bg-muted disabled:opacity-50 h-10 px-4 sm:h-9 sm:px-3 touch-manipulation"
                   >
                     <span className="hidden sm:inline">下一页 ➡️</span>
                     <span className="sm:hidden">➡️</span>
@@ -740,9 +736,9 @@ export default function UsersPage() {
         </Card>
 
         {/* 底部状态栏 */}
-        <div className="mt-6 sm:mt-8 bg-white rounded-xl shadow-sm border p-3 sm:p-4">
+        <div className="mt-6 sm:mt-8 bg-card rounded-xl shadow-sm border p-3 sm:p-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs sm:text-sm space-y-2 sm:space-y-0">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-4 lg:space-x-6 text-gray-600">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-4 lg:space-x-6 text-muted-foreground">
               <div className="flex items-center">
                 <div className={cn(
                   "w-2 h-2 rounded-full mr-2",
@@ -769,7 +765,7 @@ export default function UsersPage() {
                 </div>
               )}
             </div>
-            <div className="flex items-center text-gray-400">
+            <div className="flex items-center text-muted-foreground">
               <Users className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
               <span className="hidden sm:inline">智能用户管理平台</span>
               <span className="sm:hidden">管理平台</span>

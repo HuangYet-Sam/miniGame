@@ -37,7 +37,7 @@ import {
 } from 'lucide-react';
 import { FormSkeleton } from '@/components/admin/FormSkeleton';
 import { Badge } from '@/components/ui/badge';
-import { useToast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 
 interface SiteSettings {
   siteName: string;
@@ -74,7 +74,6 @@ export default function SettingsPage() {
   const [faviconPreview, setFaviconPreview] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const faviconInputRef = useRef<HTMLInputElement>(null);
-  const { toast } = useToast();
   const [siteSettings, setSiteSettings] = useState<SiteSettings>({
     siteName: '',
     siteDescription: '',
@@ -121,11 +120,7 @@ export default function SettingsPage() {
       setSiteSettings(data);
     } catch (error) {
       console.error('网站设置获取错误:', error);
-      toast({
-        title: "获取设置失败",
-        description: "无法获取网站设置，请刷新页面重试",
-        variant: "destructive",
-      });
+      toast.error("获取设置失败", { description: "无法获取网站设置，请刷新页面重试" });
     } finally {
       setLoading(false);
     }
@@ -144,17 +139,10 @@ export default function SettingsPage() {
       
       if (!res.ok) throw new Error('保存网站设置失败');
       
-      toast({
-        title: "保存成功",
-        description: "网站设置已成功保存",
-      });
+      toast.success("网站设置已成功保存");
     } catch (error) {
       console.error('保存网站设置错误:', error);
-      toast({
-        title: "保存失败",
-        description: "保存设置时发生错误，请重试",
-        variant: "destructive",
-      });
+      toast.error("保存失败", { description: "保存设置时发生错误，请重试" });
     } finally {
       setSaving(false);
     }
@@ -172,21 +160,13 @@ export default function SettingsPage() {
 
     // 验证文件类型
     if (!file.type.startsWith('image/')) {
-      toast({
-        title: "文件类型错误",
-        description: "请上传图片文件",
-        variant: "destructive",
-      });
+      toast.error("文件类型错误", { description: "请上传图片文件" });
       return;
     }
 
     // 验证文件大小（2MB）
     if (file.size > 2 * 1024 * 1024) {
-      toast({
-        title: "文件过大",
-        description: "Logo图片大小不能超过2MB",
-        variant: "destructive",
-      });
+      toast.error("文件过大", { description: "Logo图片大小不能超过2MB" });
       return;
     }
 
@@ -221,17 +201,10 @@ export default function SettingsPage() {
       // 更新网站设置中的Logo URL
       setSiteSettings(prev => ({ ...prev, logoUrl: data.fileUrl }));
       
-      toast({
-        title: "上传成功",
-        description: "Logo已成功上传",
-      });
+      toast.success("Logo已成功上传");
     } catch (error) {
       console.error('Logo上传失败:', error);
-      toast({
-        title: "上传失败",
-        description: error instanceof Error ? error.message : 'Logo上传失败，请重试',
-        variant: "destructive",
-      });
+      toast.error("Logo上传失败", { description: error instanceof Error ? error.message : 'Logo上传失败，请重试' });
       // 恢复原来的预览图
       setLogoPreview(siteSettings.logoUrl);
     } finally {
@@ -252,17 +225,10 @@ export default function SettingsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...siteSettings, logoUrl: '' })
       });
-      toast({
-        title: "删除成功",
-        description: "Logo已删除",
-      });
+      toast.success("Logo已删除");
     } catch (error) {
       console.error('删除Logo失败:', error);
-      toast({
-        title: "删除失败",
-        description: "Logo删除同步到后端失败，请重试",
-        variant: "destructive",
-      });
+      toast.error("删除失败", { description: "Logo删除同步到后端失败，请重试" });
     }
   };
 
@@ -278,21 +244,13 @@ export default function SettingsPage() {
 
     // 验证文件类型
     if (!file.type.startsWith('image/')) {
-      toast({
-        title: "文件类型错误",
-        description: "请上传图片文件",
-        variant: "destructive",
-      });
+      toast.error("文件类型错误", { description: "请上传图片文件" });
       return;
     }
 
     // 验证文件大小（1MB）
     if (file.size > 1 * 1024 * 1024) {
-      toast({
-        title: "文件过大",
-        description: "Favicon图片大小不能超过1MB",
-        variant: "destructive",
-      });
+      toast.error("文件过大", { description: "Favicon图片大小不能超过1MB" });
       return;
     }
 
@@ -327,17 +285,10 @@ export default function SettingsPage() {
       // 更新网站设置中的Favicon URL
       setSiteSettings(prev => ({ ...prev, faviconUrl: data.fileUrl }));
       
-      toast({
-        title: "上传成功",
-        description: "Favicon已成功上传",
-      });
+      toast.success("Favicon已成功上传");
     } catch (error) {
       console.error('Favicon上传失败:', error);
-      toast({
-        title: "上传失败",
-        description: error instanceof Error ? error.message : 'Favicon上传失败，请重试',
-        variant: "destructive",
-      });
+      toast.error("Favicon上传失败", { description: error instanceof Error ? error.message : 'Favicon上传失败，请重试' });
       // 恢复原来的预览图
       setFaviconPreview(siteSettings.faviconUrl);
     } finally {
@@ -358,17 +309,10 @@ export default function SettingsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...siteSettings, faviconUrl: '' })
       });
-      toast({
-        title: "删除成功",
-        description: "Favicon已删除",
-      });
+      toast.success("Favicon已删除");
     } catch (error) {
       console.error('删除Favicon失败:', error);
-      toast({
-        title: "删除失败",
-        description: "Favicon删除同步到后端失败，请重试",
-        variant: "destructive",
-      });
+      toast.error("删除失败", { description: "Favicon删除同步到后端失败，请重试" });
     }
   };
   
@@ -378,19 +322,19 @@ export default function SettingsPage() {
         <div className="mb-8">
           <div className="flex justify-between items-center mb-6">
             <div>
-              <h2 className="text-xl font-semibold text-gray-900">📊 配置概览</h2>
-              <p className="text-gray-500 mt-1">系统关键配置状态一览</p>
+              <h2 className="text-xl font-semibold text-foreground">📊 配置概览</h2>
+              <p className="text-muted-foreground mt-1">系统关键配置状态一览</p>
             </div>
           </div>
           
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-            <Card className="bg-white border-0 shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
+            <Card className="bg-card border-0 shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-gray-600 mb-1">🌐 网站配置</p>
-                    <p className="text-2xl font-bold text-gray-900 mb-1">已配置</p>
-                    <p className="text-xs text-gray-500">网站基本信息已设置</p>
+                    <p className="text-sm font-medium text-muted-foreground mb-1">🌐 网站配置</p>
+                    <p className="text-2xl font-bold text-foreground mb-1">已配置</p>
+                    <p className="text-xs text-muted-foreground">网站基本信息已设置</p>
                   </div>
                   <div className="p-4 rounded-xl shadow-md bg-gradient-to-br from-blue-500 to-blue-600">
                     <Globe className="h-6 w-6 text-white" />
@@ -399,13 +343,13 @@ export default function SettingsPage() {
               </CardContent>
             </Card>
 
-            <Card className="bg-white border-0 shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
+            <Card className="bg-card border-0 shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-600 mb-1">📱 社交媒体</p>
-                  <p className="text-2xl font-bold text-gray-900 mb-1">已配置</p>
-                  <p className="text-xs text-gray-500">社交平台链接已设置</p>
+                  <p className="text-sm font-medium text-muted-foreground mb-1">📱 社交媒体</p>
+                  <p className="text-2xl font-bold text-foreground mb-1">已配置</p>
+                  <p className="text-xs text-muted-foreground">社交平台链接已设置</p>
                   </div>
                   <div className="p-4 rounded-xl shadow-md bg-gradient-to-br from-green-500 to-green-600">
                   <Smartphone className="h-6 w-6 text-white" />
@@ -414,13 +358,13 @@ export default function SettingsPage() {
               </CardContent>
             </Card>
 
-            <Card className="bg-white border-0 shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
+            <Card className="bg-card border-0 shadow-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-600 mb-1">🔍 SEO优化</p>
-                  <p className="text-2xl font-bold text-gray-900 mb-1">已优化</p>
-                  <p className="text-xs text-gray-500">搜索引擎优化已设置</p>
+                  <p className="text-sm font-medium text-muted-foreground mb-1">🔍 SEO优化</p>
+                  <p className="text-2xl font-bold text-foreground mb-1">已优化</p>
+                  <p className="text-xs text-muted-foreground">搜索引擎优化已设置</p>
                   </div>
                   <div className="p-4 rounded-xl shadow-md bg-gradient-to-br from-purple-500 to-purple-600">
                     <Activity className="h-6 w-6 text-white" />
@@ -433,17 +377,17 @@ export default function SettingsPage() {
 
           <div className="grid gap-6">
             {/* 基本信息卡片 */}
-            <Card className="bg-white border-0 shadow-lg overflow-hidden">
+            <Card className="bg-card border-0 shadow-lg overflow-hidden">
               <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 pb-4">
                 <div className="flex items-center">
                   <div className="p-2 bg-blue-500 rounded-lg mr-3 shadow-lg">
                     <Globe className="h-5 w-5 text-white" />
                   </div>
                   <div>
-                    <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">
+                    <CardTitle className="text-lg font-bold text-foreground tracking-wide">
                       🌐 网站基本设置
                     </CardTitle>
-                    <CardDescription className="text-sm text-gray-600">
+                    <CardDescription className="text-sm text-muted-foreground">
                       配置网站的基本信息和显示内容
                     </CardDescription>
                   </div>
@@ -456,7 +400,7 @@ export default function SettingsPage() {
                   <>
                     <div className="grid gap-6 md:grid-cols-2">
                       <div className="space-y-2">
-                        <Label htmlFor="site-name" className="text-sm font-semibold text-gray-700 flex items-center">
+                        <Label htmlFor="site-name" className="text-sm font-semibold text-foreground flex items-center">
                           <Monitor className="h-4 w-4 mr-2 text-blue-500" />
                           🏷️ 网站名称
                         </Label>
@@ -465,12 +409,12 @@ export default function SettingsPage() {
                             value={siteSettings.siteName}
                       onChange={(e) => setSiteSettings({...siteSettings, siteName: e.target.value})}
                             placeholder="输入网站名称"
-                      className="border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                      className="border-border focus:border-blue-500 focus:ring-blue-500"
                           />
                           </div>
                   
                   <div className="space-y-2">
-                    <Label htmlFor="contact-email" className="text-sm font-semibold text-gray-700 flex items-center">
+                    <Label htmlFor="contact-email" className="text-sm font-semibold text-foreground flex items-center">
                       <Mail className="h-4 w-4 mr-2 text-green-500" />
                       📧 联系邮箱
                     </Label>
@@ -480,13 +424,13 @@ export default function SettingsPage() {
                       value={siteSettings.contactEmail}
                       onChange={(e) => setSiteSettings({...siteSettings, contactEmail: e.target.value})}
                       placeholder="输入联系邮箱"
-                      className="border-gray-300 focus:border-green-500 focus:ring-green-500"
+                      className="border-border focus:border-green-500 focus:ring-green-500"
                     />
                         </div>
                       </div>
                       
                       <div className="space-y-2">
-                        <Label htmlFor="site-description" className="text-sm font-semibold text-gray-700 flex items-center">
+                        <Label htmlFor="site-description" className="text-sm font-semibold text-foreground flex items-center">
                     <Image className="h-4 w-4 mr-2 text-purple-500" />
                           📝 网站描述
                         </Label>
@@ -495,13 +439,13 @@ export default function SettingsPage() {
                           value={siteSettings.siteDescription}
                     onChange={(e) => setSiteSettings({...siteSettings, siteDescription: e.target.value})}
                           placeholder="输入网站描述"
-                    className="border-gray-300 focus:border-purple-500 focus:ring-purple-500 min-h-[100px]"
+                    className="border-border focus:border-purple-500 focus:ring-purple-500 min-h-[100px]"
                         />
                     </div>
                     
                     <div className="grid gap-6 md:grid-cols-2">
                       <div className="space-y-2">
-                        <Label htmlFor="contact-phone" className="text-sm font-semibold text-gray-700 flex items-center">
+                        <Label htmlFor="contact-phone" className="text-sm font-semibold text-foreground flex items-center">
                           <Smartphone className="h-4 w-4 mr-2 text-orange-500" />
                       📞 联系电话
                         </Label>
@@ -510,12 +454,12 @@ export default function SettingsPage() {
                             value={siteSettings.contactPhone}
                       onChange={(e) => setSiteSettings({...siteSettings, contactPhone: e.target.value})}
                       placeholder="输入联系电话"
-                      className="border-gray-300 focus:border-orange-500 focus:ring-orange-500"
+                      className="border-border focus:border-orange-500 focus:ring-orange-500"
                           />
                     </div>
                     
                     <div className="space-y-2">
-                      <Label htmlFor="contact-address" className="text-sm font-semibold text-gray-700 flex items-center">
+                      <Label htmlFor="contact-address" className="text-sm font-semibold text-foreground flex items-center">
                         <MapPin className="h-4 w-4 mr-2 text-red-500" />
                         📍 联系地址
                       </Label>
@@ -524,28 +468,28 @@ export default function SettingsPage() {
                         value={siteSettings.contactAddress}
                         onChange={(e) => setSiteSettings({...siteSettings, contactAddress: e.target.value})}
                         placeholder="输入联系地址"
-                        className="border-gray-300 focus:border-red-500 focus:ring-red-500"
+                        className="border-border focus:border-red-500 focus:ring-red-500"
                       />
                     </div>
                     
                     <div className="space-y-2">
-                      <Label htmlFor="logo-upload" className="text-sm font-semibold text-gray-700 flex items-center">
+                      <Label htmlFor="logo-upload" className="text-sm font-semibold text-foreground flex items-center">
                         <Upload className="h-4 w-4 mr-2 text-pink-500" />
                         🖼️ 网站Logo
                       </Label>
-                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 hover:border-pink-500 transition-colors">
+                      <div className="border-2 border-dashed border-border rounded-lg p-4 hover:border-pink-500 transition-colors">
                         {logoPreview ? (
                           <div className="flex items-center space-x-4">
                             <div className="relative">
                               <img 
                                 src={logoPreview} 
                                 alt="Logo预览" 
-                                className="w-20 h-20 object-contain rounded-lg border bg-white"
+                                className="w-20 h-20 object-contain rounded-lg border bg-card"
                               />
                             </div>
                             <div className="flex-1">
-                              <p className="text-sm font-medium text-gray-700 mb-1">Logo已上传</p>
-                              <p className="text-xs text-gray-500 mb-3">
+                              <p className="text-sm font-medium text-foreground mb-1">Logo已上传</p>
+                              <p className="text-xs text-muted-foreground mb-3">
                                 建议尺寸：200×60像素，支持JPG、PNG、WEBP、SVG格式
                               </p>
                               <div className="flex space-x-2">
@@ -577,9 +521,9 @@ export default function SettingsPage() {
                             className="flex flex-col items-center justify-center py-8 cursor-pointer"
                             onClick={triggerLogoUpload}
                           >
-                            <Upload className="h-12 w-12 text-gray-400 mb-3" />
-                            <p className="text-sm font-medium text-gray-700 mb-1">点击上传Logo</p>
-                            <p className="text-xs text-gray-500 text-center mb-3">
+                            <Upload className="h-12 w-12 text-muted-foreground mb-3" />
+                            <p className="text-sm font-medium text-foreground mb-1">点击上传Logo</p>
+                            <p className="text-xs text-muted-foreground text-center mb-3">
                               建议尺寸：200×60像素<br/>
                               支持 JPG、PNG、WEBP、SVG 格式<br/>
                               文件大小不超过 2MB
@@ -615,23 +559,23 @@ export default function SettingsPage() {
                     </div>
                     
                     <div className="space-y-2">
-                      <Label htmlFor="favicon-upload" className="text-sm font-semibold text-gray-700 flex items-center">
+                      <Label htmlFor="favicon-upload" className="text-sm font-semibold text-foreground flex items-center">
                         <Image className="h-4 w-4 mr-2 text-indigo-500" />
                         🔖 网站Favicon
                       </Label>
-                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 hover:border-indigo-500 transition-colors">
+                      <div className="border-2 border-dashed border-border rounded-lg p-4 hover:border-indigo-500 transition-colors">
                         {faviconPreview ? (
                           <div className="flex items-center space-x-4">
                             <div className="relative">
                               <img 
                                 src={faviconPreview} 
                                 alt="Favicon预览" 
-                                className="w-8 h-8 object-contain rounded border bg-white"
+                                className="w-8 h-8 object-contain rounded border bg-card"
                               />
                             </div>
                             <div className="flex-1">
-                              <p className="text-sm font-medium text-gray-700 mb-1">Favicon已上传</p>
-                              <p className="text-xs text-gray-500 mb-3">
+                              <p className="text-sm font-medium text-foreground mb-1">Favicon已上传</p>
+                              <p className="text-xs text-muted-foreground mb-3">
                                 建议尺寸：32×32像素，支持PNG、ICO格式
                               </p>
                               <div className="flex space-x-2">
@@ -663,9 +607,9 @@ export default function SettingsPage() {
                             className="flex flex-col items-center justify-center py-6 cursor-pointer"
                             onClick={triggerFaviconUpload}
                           >
-                            <Image className="h-8 w-8 text-gray-400 mb-2" />
-                            <p className="text-sm font-medium text-gray-700 mb-1">点击上传Favicon</p>
-                            <p className="text-xs text-gray-500 text-center mb-3">
+                            <Image className="h-8 w-8 text-muted-foreground mb-2" />
+                            <p className="text-sm font-medium text-foreground mb-1">点击上传Favicon</p>
+                            <p className="text-xs text-muted-foreground text-center mb-3">
                               建议尺寸：32×32像素<br/>
                               支持 PNG、ICO 格式<br/>
                               文件大小不超过 1MB
@@ -702,7 +646,7 @@ export default function SettingsPage() {
                         </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="footer-text" className="text-sm font-semibold text-gray-700 flex items-center">
+                  <Label htmlFor="footer-text" className="text-sm font-semibold text-foreground flex items-center">
                     <User className="h-4 w-4 mr-2 text-indigo-500" />
                     👥 页脚文本
                   </Label>
@@ -711,7 +655,7 @@ export default function SettingsPage() {
                     value={siteSettings.footerText}
                     onChange={(e) => setSiteSettings({...siteSettings, footerText: e.target.value})}
                     placeholder="输入页脚文本"
-                    className="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
+                    className="border-border focus:border-indigo-500 focus:ring-indigo-500"
                           />
                     </div>
                   </>
@@ -720,17 +664,17 @@ export default function SettingsPage() {
             </Card>
 
         {/* 社交媒体设置 */}
-            <Card className="bg-white border-0 shadow-lg overflow-hidden">
+            <Card className="bg-card border-0 shadow-lg overflow-hidden">
           <CardHeader className="bg-gradient-to-r from-green-50 to-teal-50 pb-4">
                 <div className="flex items-center">
                   <div className="p-2 bg-green-500 rounded-lg mr-3 shadow-lg">
                 <Smartphone className="h-5 w-5 text-white" />
                   </div>
                   <div>
-                    <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">
+                    <CardTitle className="text-lg font-bold text-foreground tracking-wide">
                   📱 社交媒体设置
                     </CardTitle>
-                    <CardDescription className="text-sm text-gray-600">
+                    <CardDescription className="text-sm text-muted-foreground">
                   配置社交平台的链接和账号信息
                     </CardDescription>
                   </div>
@@ -742,7 +686,7 @@ export default function SettingsPage() {
             ) : (
                   <div className="grid gap-6 md:grid-cols-3">
                     <div className="space-y-2">
-                  <Label htmlFor="weixin" className="text-sm font-semibold text-gray-700">
+                  <Label htmlFor="weixin" className="text-sm font-semibold text-foreground">
                     💬 微信公众号
                       </Label>
                         <Input
@@ -753,12 +697,12 @@ export default function SettingsPage() {
                       socialLinks: {...siteSettings.socialLinks, weixin: e.target.value}
                           })}
                     placeholder="输入微信公众号"
-                    className="border-gray-300 focus:border-green-500 focus:ring-green-500"
+                    className="border-border focus:border-green-500 focus:ring-green-500"
                         />
                     </div>
                     
                     <div className="space-y-2">
-                  <Label htmlFor="weibo" className="text-sm font-semibold text-gray-700">
+                  <Label htmlFor="weibo" className="text-sm font-semibold text-foreground">
                     🐦 微博账号
                       </Label>
                         <Input
@@ -769,12 +713,12 @@ export default function SettingsPage() {
                       socialLinks: {...siteSettings.socialLinks, weibo: e.target.value}
                           })}
                     placeholder="输入微博账号"
-                    className="border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                    className="border-border focus:border-blue-500 focus:ring-blue-500"
                         />
                     </div>
                     
                     <div className="space-y-2">
-                  <Label htmlFor="bilibili" className="text-sm font-semibold text-gray-700">
+                  <Label htmlFor="bilibili" className="text-sm font-semibold text-foreground">
                     📺 哔哩哔哩
                       </Label>
                         <Input
@@ -785,7 +729,7 @@ export default function SettingsPage() {
                       socialLinks: {...siteSettings.socialLinks, bilibili: e.target.value}
                           })}
                     placeholder="输入B站账号"
-                    className="border-gray-300 focus:border-pink-500 focus:ring-pink-500"
+                    className="border-border focus:border-pink-500 focus:ring-pink-500"
                         />
                     </div>
                   </div>
@@ -794,17 +738,17 @@ export default function SettingsPage() {
             </Card>
 
         {/* 页脚设置 */}
-            <Card className="bg-white border-0 shadow-lg overflow-hidden">
+            <Card className="bg-card border-0 shadow-lg overflow-hidden">
           <CardHeader className="bg-gradient-to-r from-amber-50 to-yellow-50 pb-4">
                 <div className="flex items-center">
                   <div className="p-2 bg-amber-500 rounded-lg mr-3 shadow-lg">
                 <Building2 className="h-5 w-5 text-white" />
                   </div>
                   <div>
-                    <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">
+                    <CardTitle className="text-lg font-bold text-foreground tracking-wide">
                       👣 页脚设置
                     </CardTitle>
-                    <CardDescription className="text-sm text-gray-600">
+                    <CardDescription className="text-sm text-muted-foreground">
                   配置网站页脚显示的信息
                     </CardDescription>
                   </div>
@@ -816,7 +760,7 @@ export default function SettingsPage() {
             ) : (
               <>
                 <div className="space-y-2">
-                  <Label htmlFor="footer-description" className="text-sm font-semibold text-gray-700 flex items-center">
+                  <Label htmlFor="footer-description" className="text-sm font-semibold text-foreground flex items-center">
                     <User className="h-4 w-4 mr-2 text-amber-500" />
                     📝 页脚描述
                   </Label>
@@ -825,13 +769,13 @@ export default function SettingsPage() {
                     value={siteSettings.footerDescription}
                     onChange={(e) => setSiteSettings({...siteSettings, footerDescription: e.target.value})}
                     placeholder="输入页脚描述文本"
-                    className="border-gray-300 focus:border-amber-500 focus:ring-amber-500 min-h-[80px]"
+                    className="border-border focus:border-amber-500 focus:ring-amber-500 min-h-[80px]"
                   />
                 </div>
                 
                 <div className="grid gap-6 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="footer-copyright" className="text-sm font-semibold text-gray-700 flex items-center">
+                    <Label htmlFor="footer-copyright" className="text-sm font-semibold text-foreground flex items-center">
                       <Shield className="h-4 w-4 mr-2 text-amber-500" />
                       ©️ 版权信息
                     </Label>
@@ -840,12 +784,12 @@ export default function SettingsPage() {
                       value={siteSettings.footerCopyright}
                       onChange={(e) => setSiteSettings({...siteSettings, footerCopyright: e.target.value})}
                       placeholder="输入版权信息"
-                      className="border-gray-300 focus:border-amber-500 focus:ring-amber-500"
+                      className="border-border focus:border-amber-500 focus:ring-amber-500"
                     />
                   </div>
                   
                   <div className="space-y-2">
-                    <Label htmlFor="icp" className="text-sm font-semibold text-gray-700 flex items-center">
+                    <Label htmlFor="icp" className="text-sm font-semibold text-foreground flex items-center">
                       <Shield className="h-4 w-4 mr-2 text-amber-500" />
                       🔒 ICP备案号
                     </Label>
@@ -854,14 +798,14 @@ export default function SettingsPage() {
                       value={siteSettings.icp}
                       onChange={(e) => setSiteSettings({...siteSettings, icp: e.target.value})}
                       placeholder="输入ICP备案号"
-                      className="border-gray-300 focus:border-amber-500 focus:ring-amber-500"
+                      className="border-border focus:border-amber-500 focus:ring-amber-500"
                     />
                   </div>
                 </div>
                 
                 <div className="grid gap-6 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="organizer-name" className="text-sm font-semibold text-gray-700 flex items-center">
+                    <Label htmlFor="organizer-name" className="text-sm font-semibold text-foreground flex items-center">
                       <GraduationCap className="h-4 w-4 mr-2 text-amber-500" />
                       🏫 主办单位名称
                     </Label>
@@ -870,12 +814,12 @@ export default function SettingsPage() {
                       value={siteSettings.organizerName}
                       onChange={(e) => setSiteSettings({...siteSettings, organizerName: e.target.value})}
                       placeholder="输入主办单位名称"
-                      className="border-gray-300 focus:border-amber-500 focus:ring-amber-500"
+                      className="border-border focus:border-amber-500 focus:ring-amber-500"
                     />
                   </div>
                   
                   <div className="space-y-2">
-                    <Label htmlFor="organizer-website" className="text-sm font-semibold text-gray-700 flex items-center">
+                    <Label htmlFor="organizer-website" className="text-sm font-semibold text-foreground flex items-center">
                       <Globe className="h-4 w-4 mr-2 text-amber-500" />
                       🌐 主办单位网站
                     </Label>
@@ -884,7 +828,7 @@ export default function SettingsPage() {
                       value={siteSettings.organizerWebsite}
                       onChange={(e) => setSiteSettings({...siteSettings, organizerWebsite: e.target.value})}
                       placeholder="输入主办单位网站"
-                      className="border-gray-300 focus:border-amber-500 focus:ring-amber-500"
+                      className="border-border focus:border-amber-500 focus:ring-amber-500"
                     />
                   </div>
                 </div>
@@ -894,17 +838,17 @@ export default function SettingsPage() {
             </Card>
             
         {/* SEO设置 */}
-            <Card className="bg-white border-0 shadow-lg overflow-hidden">
+            <Card className="bg-card border-0 shadow-lg overflow-hidden">
           <CardHeader className="bg-gradient-to-r from-purple-50 to-pink-50 pb-4">
                 <div className="flex items-center">
                   <div className="p-2 bg-purple-500 rounded-lg mr-3 shadow-lg">
                 <Activity className="h-5 w-5 text-white" />
                   </div>
                   <div>
-                    <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">
+                    <CardTitle className="text-lg font-bold text-foreground tracking-wide">
                       🔍 SEO优化设置
                     </CardTitle>
-                    <CardDescription className="text-sm text-gray-600">
+                    <CardDescription className="text-sm text-muted-foreground">
                   配置搜索引擎优化相关信息
                     </CardDescription>
                   </div>
@@ -916,7 +860,7 @@ export default function SettingsPage() {
             ) : (
               <>
                     <div className="space-y-2">
-                  <Label htmlFor="meta-title" className="text-sm font-semibold text-gray-700">
+                  <Label htmlFor="meta-title" className="text-sm font-semibold text-foreground">
                     🏷️ Meta标题
                       </Label>
                         <Input
@@ -927,12 +871,12 @@ export default function SettingsPage() {
                       seoSettings: {...siteSettings.seoSettings, metaTitle: e.target.value}
                           })}
                     placeholder="输入Meta标题"
-                    className="border-gray-300 focus:border-purple-500 focus:ring-purple-500"
+                    className="border-border focus:border-purple-500 focus:ring-purple-500"
                         />
                     </div>
                     
                     <div className="space-y-2">
-                  <Label htmlFor="meta-description" className="text-sm font-semibold text-gray-700">
+                  <Label htmlFor="meta-description" className="text-sm font-semibold text-foreground">
                     📝 Meta描述
                       </Label>
                       <Textarea
@@ -943,12 +887,12 @@ export default function SettingsPage() {
                       seoSettings: {...siteSettings.seoSettings, metaDescription: e.target.value}
                         })}
                     placeholder="输入Meta描述"
-                    className="border-gray-300 focus:border-purple-500 focus:ring-purple-500 min-h-[80px]"
+                    className="border-border focus:border-purple-500 focus:ring-purple-500 min-h-[80px]"
                       />
                     </div>
                     
                     <div className="space-y-2">
-                  <Label htmlFor="meta-keywords" className="text-sm font-semibold text-gray-700">
+                  <Label htmlFor="meta-keywords" className="text-sm font-semibold text-foreground">
                     🔑 Meta关键词
                       </Label>
                         <Input
@@ -959,7 +903,7 @@ export default function SettingsPage() {
                       seoSettings: {...siteSettings.seoSettings, metaKeywords: e.target.value}
                           })}
                     placeholder="输入Meta关键词，用逗号分隔"
-                    className="border-gray-300 focus:border-purple-500 focus:ring-purple-500"
+                    className="border-border focus:border-purple-500 focus:ring-purple-500"
                   />
                     </div>
                   </>

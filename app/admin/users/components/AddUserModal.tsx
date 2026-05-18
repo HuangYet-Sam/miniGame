@@ -169,13 +169,13 @@ const AddUserModal: React.FC<AddUserModalProps> = React.memo(({ open, onClose, o
             {formData.password && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">密码强度:</span>
+                  <span className="text-sm text-muted-foreground">密码强度:</span>
                   <span className={`text-sm font-medium ${getPasswordStrengthColor(passwordValidation.strength)}`}>
                     {getPasswordStrengthText(passwordValidation.strength)}
                   </span>
                 </div>
                 <Progress value={passwordValidation.score} className="h-2" />
-                <div className="text-xs text-gray-500">
+                <div className="text-xs text-muted-foreground">
                   分数: {passwordValidation.score}/100
                 </div>
               </div>

@@ -61,10 +61,9 @@ import {
   Legend, 
   ResponsiveContainer 
 } from 'recharts';
-import { PageHeader } from '@/components/admin/PageHeader';
-import { DataCard } from '@/components/admin/DataCard';
 import { TableSkeleton } from '@/components/admin/TableSkeleton';
 import { FormSkeleton } from '@/components/admin/FormSkeleton';
+import StatCard from '@/components/admin/StatCard';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -79,35 +78,6 @@ interface VotingSettings {
 
 interface SystemConfig {
   enableVoting: boolean;
-}
-
-interface StatCardProps {
-  title: string;
-  value: string | number;
-  change?: string;
-  trend?: 'up' | 'down' | 'neutral';
-  icon: React.ReactNode;
-  iconBg: string;
-  subtitle?: string;
-}
-
-function StatCard({ title, value, change, trend, icon, iconBg, subtitle }: StatCardProps) {
-  return (
-    <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
-      <CardContent className="p-6">
-        <div className="flex items-center justify-between">
-          <div className="flex-1">
-            <p className="text-sm font-medium text-gray-600 mb-1">{title}</p>
-            <p className="text-3xl font-bold text-gray-900 mb-1">{value}</p>
-            {subtitle && <p className="text-xs text-gray-500 mb-2">{subtitle}</p>}
-          </div>
-          <div className={cn("p-4 rounded-xl shadow-md", iconBg)}>
-            {icon}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
 }
 
 export default function VotingPage() {
@@ -393,29 +363,25 @@ export default function VotingPage() {
     {
       title: '总投票数',
       value: votingStats.totalVotes.toLocaleString(),
-      icon: <ThumbsUp className="h-6 w-6 text-white" />,
-      iconBg: 'bg-gradient-to-br from-blue-500 to-blue-600',
+      icon: <ThumbsUp className="h-6 w-6" />,
       subtitle: '累计投票数量'
     },
     {
       title: '参与人数',
       value: votingStats.totalVoters.toLocaleString(),
-      icon: <Users className="h-6 w-6 text-white" />,
-      iconBg: 'bg-gradient-to-br from-green-500 to-green-600',
+      icon: <Users className="h-6 w-6" />,
       subtitle: '参与投票的用户'
     },
     {
       title: '异常投票',
       value: votingStats.abnormalVotes.toLocaleString(),
-      icon: <AlertTriangle className="h-6 w-6 text-white" />,
-      iconBg: 'bg-gradient-to-br from-orange-500 to-orange-600',
+      icon: <AlertTriangle className="h-6 w-6" />,
       subtitle: '需要处理的异常'
     },
     {
       title: '投票率',
       value: `${votingStats.votingRate.toFixed(1)}%`,
-      icon: <TrendingUp className="h-6 w-6 text-white" />,
-      iconBg: 'bg-gradient-to-br from-purple-500 to-purple-600',
+      icon: <TrendingUp className="h-6 w-6" />,
       subtitle: '相对于注册用户'
     }
   ];
@@ -426,7 +392,7 @@ export default function VotingPage() {
       <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 px-8 py-6 shadow-lg">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
-            <div className="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
+            <div className="p-3 bg-card/20 rounded-xl backdrop-blur-sm">
               <ThumbsUp className="h-8 w-8 text-white" />
             </div>
             <div>
@@ -435,7 +401,7 @@ export default function VotingPage() {
             </div>
           </div>
           <div className="flex items-center space-x-4">
-            <Badge variant="secondary" className="bg-white/20 text-white border-white/30">
+            <Badge variant="secondary" className="bg-card/20 text-white border-white/30">
               <Activity className="h-3 w-3 mr-1" />
               实时监控
             </Badge>
@@ -444,7 +410,7 @@ export default function VotingPage() {
               size="sm" 
               onClick={handleRefresh}
               disabled={refreshing}
-              className="bg-white/10 border-white/30 text-white hover:bg-white/20"
+              className="bg-white/10 border-white/30 text-white hover:bg-card/20"
             >
               <RefreshCw className={cn("h-4 w-4 mr-2", refreshing && "animate-spin")} />
               刷新
@@ -453,7 +419,7 @@ export default function VotingPage() {
         </div>
       </div>
 
-      <div className="p-8">
+      <div className="p-6">
         {/* 统计概览卡片 */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {statsOverview.map((stat, index) => (
@@ -462,11 +428,11 @@ export default function VotingPage() {
         </div>
 
         {/* 主要内容区域 */}
-        <div className="bg-white rounded-xl shadow-lg border-0 overflow-hidden">
+        <div className="bg-card rounded-xl shadow-lg border-0 overflow-hidden">
           {/* 标签页导航 */}
           <div className="bg-gradient-to-r from-purple-50 to-indigo-50 px-6 pt-6">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <TabsList className="bg-white/80 shadow-sm border border-gray-200">
+              <TabsList className="bg-card/80 shadow-sm border border-border">
                 <TabsTrigger 
                   value="settings" 
                   className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-indigo-500 data-[state=active]:text-white"
@@ -512,17 +478,17 @@ export default function VotingPage() {
               </TabsList>
               
               <TabsContent value="settings" className="mt-6 pb-6">
-                <Card className="bg-white shadow-lg border-0">
+                <Card className="bg-card shadow-lg border-0">
                   <CardHeader className="bg-gradient-to-r from-purple-50 to-indigo-50 pb-6">
                     <div className="flex items-center">
                       <div className="p-2 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-lg mr-3 shadow-lg">
                         <Settings className="h-5 w-5 text-white" />
                       </div>
                       <div>
-                        <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">
+                        <CardTitle className="text-lg font-bold text-foreground tracking-wide">
                           ⚙️ 投票系统配置
                         </CardTitle>
-                        <CardDescription className="text-sm text-gray-600">
+                        <CardDescription className="text-sm text-muted-foreground">
                           配置投票规则、时间和权限设置
                         </CardDescription>
                       </div>
@@ -539,9 +505,9 @@ export default function VotingPage() {
                             <div className="space-y-1">
                               <div className="flex items-center space-x-2">
                                 <Target className="h-5 w-5 text-blue-600" />
-                                <Label htmlFor="voting-enabled" className="text-lg font-semibold text-gray-900">启用投票功能</Label>
+                                <Label htmlFor="voting-enabled" className="text-lg font-semibold text-foreground">启用投票功能</Label>
                               </div>
-                              <p className="text-sm text-gray-600">
+                              <p className="text-sm text-muted-foreground">
                                 🎯 控制整个系统的投票功能，关闭后所有投票API将被禁用
                               </p>
                             </div>
@@ -569,15 +535,15 @@ export default function VotingPage() {
                         
                         {/* 时间设置 */}
                         <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-6 border border-green-100">
-                          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                          <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center">
                             <Clock className="h-5 w-5 text-green-600 mr-2" />
                             ⏰ 投票时间设置
                           </h3>
                           <div className="grid gap-6 md:grid-cols-2">
                             <div className="space-y-3">
-                              <Label htmlFor="start-date" className="text-sm font-medium text-gray-700">开始时间</Label>
+                              <Label htmlFor="start-date" className="text-sm font-medium text-foreground">开始时间</Label>
                               <div className="flex">
-                                <span className="inline-flex items-center px-4 rounded-l-lg border border-r-0 border-gray-200 bg-white shadow-sm">
+                                <span className="inline-flex items-center px-4 rounded-l-lg border border-r-0 border-border bg-card shadow-sm">
                                   <Calendar className="h-4 w-4 text-green-600" />
                                 </span>
                                 <Input
@@ -587,15 +553,15 @@ export default function VotingPage() {
                                   onChange={(e) => 
                                     setVotingSettings({ ...votingSettings, startDate: e.target.value })
                                   }
-                                  className="rounded-l-none border-gray-200 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                  className="rounded-l-none border-border focus:ring-2 focus:ring-green-500 focus:border-transparent"
                                 />
                               </div>
                             </div>
                             
                             <div className="space-y-3">
-                              <Label htmlFor="end-date" className="text-sm font-medium text-gray-700">结束时间</Label>
+                              <Label htmlFor="end-date" className="text-sm font-medium text-foreground">结束时间</Label>
                               <div className="flex">
-                                <span className="inline-flex items-center px-4 rounded-l-lg border border-r-0 border-gray-200 bg-white shadow-sm">
+                                <span className="inline-flex items-center px-4 rounded-l-lg border border-r-0 border-border bg-card shadow-sm">
                                   <Clock className="h-4 w-4 text-green-600" />
                                 </span>
                                 <Input
@@ -605,7 +571,7 @@ export default function VotingPage() {
                                   onChange={(e) => 
                                     setVotingSettings({ ...votingSettings, endDate: e.target.value })
                                   }
-                                  className="rounded-l-none border-gray-200 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                  className="rounded-l-none border-border focus:ring-2 focus:ring-green-500 focus:border-transparent"
                                 />
                               </div>
                             </div>
@@ -614,14 +580,14 @@ export default function VotingPage() {
                         
                         {/* 投票规则设置 */}
                         <div className="bg-gradient-to-r from-orange-50 to-red-50 rounded-xl p-6 border border-orange-100">
-                          <h3 className="text-lg font-semibold text-gray-900 mb-6 flex items-center">
+                          <h3 className="text-lg font-semibold text-foreground mb-6 flex items-center">
                             <Zap className="h-5 w-5 text-orange-600 mr-2" />
                             🎲 投票规则配置
                           </h3>
                           
                           <div className="space-y-6">
                             <div className="space-y-3">
-                              <Label htmlFor="max-votes" className="text-sm font-medium text-gray-700">每人最大投票数</Label>
+                              <Label htmlFor="max-votes" className="text-sm font-medium text-foreground">每人最大投票数</Label>
                               <Input
                                 id="max-votes"
                                 type="number"
@@ -630,14 +596,14 @@ export default function VotingPage() {
                                 onChange={(e) => 
                                   setVotingSettings({ ...votingSettings, maxVotesPerUser: parseInt(e.target.value) })
                                 }
-                                className="border-gray-200 focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                                className="border-border focus:ring-2 focus:ring-orange-500 focus:border-transparent"
                               />
                             </div>
                             
-                            <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
+                            <div className="flex items-center justify-between p-4 bg-card rounded-lg border border-border shadow-sm">
                               <div className="space-y-1">
-                                <Label htmlFor="require-login" className="text-sm font-medium text-gray-900">🔐 要求登录才能投票</Label>
-                                <p className="text-xs text-gray-500">
+                                <Label htmlFor="require-login" className="text-sm font-medium text-foreground">🔐 要求登录才能投票</Label>
+                                <p className="text-xs text-muted-foreground">
                                   开启后只有登录用户才能参与投票
                                 </p>
                               </div>
@@ -651,10 +617,10 @@ export default function VotingPage() {
                               />
                             </div>
                             
-                            <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
+                            <div className="flex items-center justify-between p-4 bg-card rounded-lg border border-border shadow-sm">
                               <div className="space-y-1">
-                                <Label htmlFor="allow-multiple" className="text-sm font-medium text-gray-900">🔄 允许多次投票</Label>
-                                <p className="text-xs text-gray-500">
+                                <Label htmlFor="allow-multiple" className="text-sm font-medium text-foreground">🔄 允许多次投票</Label>
+                                <p className="text-xs text-muted-foreground">
                                   开启后用户可以给同一作品投多票
                                 </p>
                               </div>
@@ -668,10 +634,10 @@ export default function VotingPage() {
                               />
                             </div>
                             
-                            <div className="flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
+                            <div className="flex items-center justify-between p-4 bg-card rounded-lg border border-border shadow-sm">
                               <div className="space-y-1">
-                                <Label htmlFor="show-results" className="text-sm font-medium text-gray-900">📊 实时显示投票结果</Label>
-                                <p className="text-xs text-gray-500">
+                                <Label htmlFor="show-results" className="text-sm font-medium text-foreground">📊 实时显示投票结果</Label>
+                                <p className="text-xs text-muted-foreground">
                                   开启后用户可以看到实时投票统计
                                 </p>
                               </div>
@@ -707,17 +673,17 @@ export default function VotingPage() {
                 <div className="space-y-6">
                   {/* 图表区域 */}
                   <div className="grid gap-6 md:grid-cols-2">
-                    <Card className="bg-white shadow-lg border-0 overflow-hidden">
+                    <Card className="bg-card shadow-lg border-0 overflow-hidden">
                       <CardHeader className="bg-gradient-to-r from-blue-50 to-cyan-50 pb-4">
                         <div className="flex items-center">
                           <div className="p-2 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg mr-3 shadow-lg">
                             <Target className="h-5 w-5 text-white" />
                           </div>
                           <div>
-                            <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">
+                            <CardTitle className="text-lg font-bold text-foreground tracking-wide">
                               🎯 作品得票分布
                             </CardTitle>
-                            <CardDescription className="text-sm text-gray-600">
+                            <CardDescription className="text-sm text-muted-foreground">
                               各作品获得的投票比例分析
                             </CardDescription>
                           </div>
@@ -727,10 +693,10 @@ export default function VotingPage() {
                         {loading ? (
                           <div className="h-[300px] flex items-center justify-center">
                             <div className="text-center">
-                              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <Target className="h-8 w-8 text-gray-400 animate-pulse" />
+                              <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                                <Target className="h-8 w-8 text-muted-foreground animate-pulse" />
                               </div>
-                              <p className="text-gray-500 text-sm">数据加载中...</p>
+                              <p className="text-muted-foreground text-sm">数据加载中...</p>
                             </div>
                           </div>
                         ) : (
@@ -758,8 +724,8 @@ export default function VotingPage() {
                             <div className="mt-4 space-y-4">
                               <div className="space-y-2">
                                 <div className="flex items-center justify-between">
-                                  <h4 className="text-sm font-medium text-gray-700">作品列表</h4>
-                                  <span className="text-xs text-gray-500">显示 {displayCount} / {votingStats.topWorks.length} 个作品</span>
+                                  <h4 className="text-sm font-medium text-foreground">作品列表</h4>
+                                  <span className="text-xs text-muted-foreground">显示 {displayCount} / {votingStats.topWorks.length} 个作品</span>
                                 </div>
                                 <div className="px-1">
                                   <div className="slider-container">
@@ -797,7 +763,7 @@ export default function VotingPage() {
                                       className="py-4"
                                     />
                                   </div>
-                                  <div className="flex justify-between items-center text-xs text-gray-500 mt-1 px-1">
+                                  <div className="flex justify-between items-center text-xs text-muted-foreground mt-1 px-1">
                                     <span>1</span>
                                     <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full font-medium">
                                       显示前 {displayCount} 个作品
@@ -808,14 +774,14 @@ export default function VotingPage() {
                               </div>
                               <div className="grid grid-cols-2 gap-2 text-xs max-h-[300px] overflow-y-auto pr-1">
                                 {votingStats.topWorks.slice(0, displayCount).map((item: any, index: number) => (
-                                  <div key={index} className="flex items-center p-2 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors">
+                                  <div key={index} className="flex items-center p-2 rounded-lg bg-muted hover:bg-accent transition-colors">
                                     <div 
                                       className="w-3 h-3 rounded-full mr-2 shadow-sm" 
                                       style={{ backgroundColor: COLORS[index % COLORS.length] }}
                                     ></div>
                                     <div className="flex-1 min-w-0">
-                                      <div className="font-medium text-gray-900 truncate text-xs">{item.title}</div>
-                                      <div className="text-gray-500 text-xs">{item.votes}票</div>
+                                      <div className="font-medium text-foreground truncate text-xs">{item.title}</div>
+                                      <div className="text-muted-foreground text-xs">{item.votes}票</div>
                                     </div>
                                   </div>
                                 ))}
@@ -826,18 +792,18 @@ export default function VotingPage() {
                       </CardContent>
                     </Card>
                     
-                    <Card className="bg-white shadow-lg border-0 overflow-hidden hover:shadow-xl transition-all duration-300">
+                    <Card className="bg-card shadow-lg border-0 overflow-hidden hover:shadow-xl transition-all duration-300">
                       <CardHeader className="bg-gradient-to-r from-blue-50 via-cyan-50 to-teal-50 pb-4">
                         <div className="flex items-center">
                           <div className="p-2 bg-gradient-to-r from-blue-600 to-cyan-500 rounded-lg mr-3 shadow-lg transform hover:scale-105 transition-transform duration-200">
                             <TrendingUp className="h-5 w-5 text-white" />
                           </div>
                           <div>
-                            <CardTitle className="text-lg font-bold text-gray-900 tracking-wide flex items-center">
+                            <CardTitle className="text-lg font-bold text-foreground tracking-wide flex items-center">
                               <span className="mr-2">📈</span> 投票趋势分析
                               <Badge variant="outline" className="ml-2 bg-blue-50 text-blue-700 border-blue-200 text-xs">实时</Badge>
                             </CardTitle>
-                            <CardDescription className="text-sm text-gray-600">
+                            <CardDescription className="text-sm text-muted-foreground">
                               每日投票数量变化趋势与累计投票量
                             </CardDescription>
                           </div>
@@ -850,7 +816,7 @@ export default function VotingPage() {
                               <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
                                 <TrendingUp className="h-8 w-8 text-blue-400" />
                               </div>
-                              <p className="text-gray-500 text-sm">数据加载中...</p>
+                              <p className="text-muted-foreground text-sm">数据加载中...</p>
                             </div>
                           </div>
                         ) : (
@@ -945,7 +911,7 @@ export default function VotingPage() {
                   </div>
                   
                   {/* 排行榜表格 */}
-                  <Card className="bg-white shadow-lg border-0 overflow-hidden">
+                  <Card className="bg-card shadow-lg border-0 overflow-hidden">
                     <CardHeader className="bg-gradient-to-r from-purple-50 to-pink-50 pb-4">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center">
@@ -953,10 +919,10 @@ export default function VotingPage() {
                             <Crown className="h-5 w-5 text-white" />
                           </div>
                           <div>
-                            <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">
+                            <CardTitle className="text-lg font-bold text-foreground tracking-wide">
                               🏆 作品投票排行榜
                             </CardTitle>
-                            <CardDescription className="text-sm text-gray-600">
+                            <CardDescription className="text-sm text-muted-foreground">
                               按照得票数量排序的作品列表
                             </CardDescription>
                           </div>
@@ -970,19 +936,19 @@ export default function VotingPage() {
                       </div>
                     </CardHeader>
                     <CardContent className="p-6">
-                      <div className="rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+                      <div className="rounded-xl border border-border overflow-hidden shadow-sm">
                         <Table>
                           <TableHeader className="bg-gradient-to-r from-gray-50 to-blue-50">
-                            <TableRow className="border-gray-200">
-                              <TableHead className="font-semibold text-gray-700">🏆 排名</TableHead>
-                              <TableHead className="font-semibold text-gray-700">🆔 ID</TableHead>
-                              <TableHead className="font-semibold text-gray-700">🎮 作品名称</TableHead>
-                              <TableHead className="font-semibold text-gray-700">👤 作者</TableHead>
-                              <TableHead className="font-semibold text-gray-700">👍 得票数</TableHead>
-                              <TableHead className="font-semibold text-gray-700">📊 占比</TableHead>
+                            <TableRow className="border-border">
+                              <TableHead className="font-semibold text-foreground">🏆 排名</TableHead>
+                              <TableHead className="font-semibold text-foreground">🆔 ID</TableHead>
+                              <TableHead className="font-semibold text-foreground">🎮 作品名称</TableHead>
+                              <TableHead className="font-semibold text-foreground">👤 作者</TableHead>
+                              <TableHead className="font-semibold text-foreground">👍 得票数</TableHead>
+                              <TableHead className="font-semibold text-foreground">📊 占比</TableHead>
                             </TableRow>
                           </TableHeader>
-                          <TableBody className="bg-white">
+                          <TableBody className="bg-card">
                             {loading ? (
                               <TableSkeleton 
                                 rowCount={5} 
@@ -994,8 +960,8 @@ export default function VotingPage() {
                                 <TableRow 
                                   key={item.id}
                                   className={cn(
-                                    "border-gray-100 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 transition-all duration-200",
-                                    index % 2 === 0 ? "bg-white" : "bg-gray-50/50",
+                                    "border-border hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 transition-all duration-200",
+                                    index % 2 === 0 ? "bg-card" : "bg-muted/50",
                                     (index + 1) <= 3 && "bg-gradient-to-r from-yellow-50 to-orange-50"
                                   )}
                                 >
@@ -1007,17 +973,17 @@ export default function VotingPage() {
                                       <span className={cn(
                                         "font-bold",
                                         (index + 1) === 1 ? "text-yellow-600" :
-                                        (index + 1) === 2 ? "text-gray-600" :
+                                        (index + 1) === 2 ? "text-muted-foreground" :
                                         (index + 1) === 3 ? "text-orange-600" :
-                                        "text-gray-700"
+                                        "text-foreground"
                                       )}>
                                         {index + 1}
                                       </span>
                                     </div>
                                   </TableCell>
-                                  <TableCell className="font-medium text-gray-600">#{item.id}</TableCell>
-                                  <TableCell className="font-semibold text-gray-900">{item.title}</TableCell>
-                                  <TableCell className="text-gray-700">{item.author}</TableCell>
+                                  <TableCell className="font-medium text-muted-foreground">#{item.id}</TableCell>
+                                  <TableCell className="font-semibold text-foreground">{item.title}</TableCell>
+                                  <TableCell className="text-foreground">{item.author}</TableCell>
                                   <TableCell>
                                     <Badge className="bg-gradient-to-r from-blue-100 to-cyan-100 text-blue-800 border-blue-200 shadow-sm">
                                       <ThumbsUp className="w-3 h-3 mr-1" />
@@ -1043,22 +1009,22 @@ export default function VotingPage() {
               {/* Tab 3: 深度分析 */}
               <TabsContent value="analysis" className="mt-6 pb-6">
                 <div className="space-y-6">
-                  <Card className="bg-white shadow-lg border-0">
+                  <Card className="bg-card shadow-lg border-0">
                     <CardHeader className="bg-gradient-to-r from-green-50 to-teal-50 pb-4">
                       <div className="flex items-center">
                         <div className="p-2 bg-gradient-to-r from-green-500 to-teal-500 rounded-lg mr-3 shadow-lg">
                           <Activity className="h-5 w-5 text-white" />
                         </div>
                         <div>
-                          <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">📊 深度分析</CardTitle>
-                          <CardDescription className="text-sm text-gray-600">多维度投票数据分析</CardDescription>
+                          <CardTitle className="text-lg font-bold text-foreground tracking-wide">📊 深度分析</CardTitle>
+                          <CardDescription className="text-sm text-muted-foreground">多维度投票数据分析</CardDescription>
                         </div>
                       </div>
                     </CardHeader>
                     <CardContent className="p-6">
                       <div className="flex gap-4 items-end">
                         <div>
-                          <Label className="text-sm font-medium text-gray-700">分析类型</Label>
+                          <Label className="text-sm font-medium text-foreground">分析类型</Label>
                           <Select value={analysisType} onValueChange={setAnalysisType}>
                             <SelectTrigger className="w-40">
                               <SelectValue placeholder="分析类型" />
@@ -1072,11 +1038,11 @@ export default function VotingPage() {
                           </Select>
                         </div>
                         <div>
-                          <Label className="text-sm font-medium text-gray-700">开始日期</Label>
+                          <Label className="text-sm font-medium text-foreground">开始日期</Label>
                           <Input type="date" value={analysisStartDate} onChange={(e) => setAnalysisStartDate(e.target.value)} className="w-40" />
                         </div>
                         <div>
-                          <Label className="text-sm font-medium text-gray-700">结束日期</Label>
+                          <Label className="text-sm font-medium text-foreground">结束日期</Label>
                           <Input type="date" value={analysisEndDate} onChange={(e) => setAnalysisEndDate(e.target.value)} className="w-40" />
                         </div>
                         <Button onClick={fetchAnalysis} disabled={analysisLoading} className="bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white">
@@ -1092,20 +1058,20 @@ export default function VotingPage() {
                       <Skeleton className="h-[150px] w-full rounded-xl" />
                     </div>
                   ) : analysisData ? (
-                    <Card className="bg-white shadow-lg border-0">
+                    <Card className="bg-card shadow-lg border-0">
                       <CardHeader className="bg-gradient-to-r from-green-50 to-teal-50 pb-4">
-                        <CardTitle className="text-lg font-bold text-gray-900">分析结果</CardTitle>
+                        <CardTitle className="text-lg font-bold text-foreground">分析结果</CardTitle>
                       </CardHeader>
                       <CardContent className="p-6">
-                        <pre className="text-sm text-gray-600 whitespace-pre-wrap bg-gray-50 p-4 rounded-lg border border-gray-200 overflow-auto max-h-[600px]">
+                        <pre className="text-sm text-muted-foreground whitespace-pre-wrap bg-muted p-4 rounded-lg border border-border overflow-auto max-h-[600px]">
                           {JSON.stringify(analysisData, null, 2)}
                         </pre>
                       </CardContent>
                     </Card>
                   ) : (
-                    <Card className="bg-white shadow-lg border-0">
-                      <CardContent className="p-12 text-center text-gray-500">
-                        <Activity className="mx-auto h-12 w-12 mb-4 text-gray-300" />
+                    <Card className="bg-card shadow-lg border-0">
+                      <CardContent className="p-12 text-center text-muted-foreground">
+                        <Activity className="mx-auto h-12 w-12 mb-4 text-muted-foreground" />
                         <p>选择分析类型并点击「开始分析」查看结果</p>
                       </CardContent>
                     </Card>
@@ -1116,34 +1082,34 @@ export default function VotingPage() {
               {/* Tab 4: 异常检测 */}
               <TabsContent value="anomaly" className="mt-6 pb-6">
                 <div className="space-y-6">
-                  <Card className="bg-white shadow-lg border-0">
+                  <Card className="bg-card shadow-lg border-0">
                     <CardHeader className="bg-gradient-to-r from-red-50 to-orange-50 pb-4">
                       <div className="flex items-center">
                         <div className="p-2 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg mr-3 shadow-lg">
                           <AlertTriangle className="h-5 w-5 text-white" />
                         </div>
                         <div>
-                          <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">🚨 异常投票检测</CardTitle>
-                          <CardDescription className="text-sm text-gray-600">检测可疑的投票模式</CardDescription>
+                          <CardTitle className="text-lg font-bold text-foreground tracking-wide">🚨 异常投票检测</CardTitle>
+                          <CardDescription className="text-sm text-muted-foreground">检测可疑的投票模式</CardDescription>
                         </div>
                       </div>
                     </CardHeader>
                     <CardContent className="p-6">
                       <div className="flex gap-4 items-end flex-wrap">
                         <div>
-                          <Label className="text-sm font-medium text-gray-700">投票次数阈值</Label>
+                          <Label className="text-sm font-medium text-foreground">投票次数阈值</Label>
                           <Input type="number" value={anomalyThreshold} onChange={(e) => setAnomalyThreshold(Number(e.target.value))} className="w-32" />
                         </div>
                         <div>
-                          <Label className="text-sm font-medium text-gray-700">时间窗口（分钟）</Label>
+                          <Label className="text-sm font-medium text-foreground">时间窗口（分钟）</Label>
                           <Input type="number" value={anomalyTimeWindow} onChange={(e) => setAnomalyTimeWindow(Number(e.target.value))} className="w-32" />
                         </div>
                         <div>
-                          <Label className="text-sm font-medium text-gray-700">开始日期</Label>
+                          <Label className="text-sm font-medium text-foreground">开始日期</Label>
                           <Input type="date" value={anomalyStartDate} onChange={(e) => setAnomalyStartDate(e.target.value)} className="w-40" />
                         </div>
                         <div>
-                          <Label className="text-sm font-medium text-gray-700">结束日期</Label>
+                          <Label className="text-sm font-medium text-foreground">结束日期</Label>
                           <Input type="date" value={anomalyEndDate} onChange={(e) => setAnomalyEndDate(e.target.value)} className="w-40" />
                         </div>
                         <Button onClick={fetchAnomaly} disabled={anomalyLoading} className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white">
@@ -1159,23 +1125,23 @@ export default function VotingPage() {
                       <Skeleton className="h-[150px] w-full rounded-xl" />
                     </div>
                   ) : anomalyData?.suspiciousIps?.length > 0 ? (
-                    <Card className="bg-white shadow-lg border-0">
+                    <Card className="bg-card shadow-lg border-0">
                       <CardHeader className="bg-gradient-to-r from-red-50 to-orange-50 pb-4">
                         <div className="flex items-center justify-between">
-                          <CardTitle className="text-lg font-bold text-gray-900">可疑 IP 列表</CardTitle>
+                          <CardTitle className="text-lg font-bold text-foreground">可疑 IP 列表</CardTitle>
                           <Badge variant="destructive">{anomalyData.suspiciousIps.length} 个可疑</Badge>
                         </div>
                       </CardHeader>
                       <CardContent className="p-6">
-                        <div className="rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+                        <div className="rounded-xl border border-border overflow-hidden shadow-sm">
                           <Table>
                             <TableHeader className="bg-gradient-to-r from-gray-50 to-red-50">
                               <TableRow>
-                                <TableHead className="font-semibold text-gray-700">IP 地址</TableHead>
-                                <TableHead className="font-semibold text-gray-700">投票次数</TableHead>
-                                <TableHead className="font-semibold text-gray-700">投票作品数</TableHead>
-                                <TableHead className="font-semibold text-gray-700">首次投票</TableHead>
-                                <TableHead className="font-semibold text-gray-700">最后投票</TableHead>
+                                <TableHead className="font-semibold text-foreground">IP 地址</TableHead>
+                                <TableHead className="font-semibold text-foreground">投票次数</TableHead>
+                                <TableHead className="font-semibold text-foreground">投票作品数</TableHead>
+                                <TableHead className="font-semibold text-foreground">首次投票</TableHead>
+                                <TableHead className="font-semibold text-foreground">最后投票</TableHead>
                               </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -1184,8 +1150,8 @@ export default function VotingPage() {
                                   <TableCell className="font-mono font-medium">{item.ip}</TableCell>
                                   <TableCell><Badge variant="destructive">{item.vote_count}</Badge></TableCell>
                                   <TableCell>{item.unique_works}</TableCell>
-                                  <TableCell className="text-gray-600">{item.first_vote}</TableCell>
-                                  <TableCell className="text-gray-600">{item.last_vote}</TableCell>
+                                  <TableCell className="text-muted-foreground">{item.first_vote}</TableCell>
+                                  <TableCell className="text-muted-foreground">{item.last_vote}</TableCell>
                                 </TableRow>
                               ))}
                             </TableBody>
@@ -1194,17 +1160,17 @@ export default function VotingPage() {
                       </CardContent>
                     </Card>
                   ) : anomalyData ? (
-                    <Card className="bg-white shadow-lg border-0">
-                      <CardContent className="p-12 text-center text-gray-500">
+                    <Card className="bg-card shadow-lg border-0">
+                      <CardContent className="p-12 text-center text-muted-foreground">
                         <AlertTriangle className="mx-auto h-12 w-12 mb-4 text-green-500" />
                         <p className="text-lg font-medium">未检测到异常投票行为</p>
-                        <p className="text-sm text-gray-400 mt-2">当前参数下所有投票记录均正常</p>
+                        <p className="text-sm text-muted-foreground mt-2">当前参数下所有投票记录均正常</p>
                       </CardContent>
                     </Card>
                   ) : (
-                    <Card className="bg-white shadow-lg border-0">
-                      <CardContent className="p-12 text-center text-gray-500">
-                        <AlertTriangle className="mx-auto h-12 w-12 mb-4 text-gray-300" />
+                    <Card className="bg-card shadow-lg border-0">
+                      <CardContent className="p-12 text-center text-muted-foreground">
+                        <AlertTriangle className="mx-auto h-12 w-12 mb-4 text-muted-foreground" />
                         <p>设置检测参数并点击「检测异常」开始扫描</p>
                       </CardContent>
                     </Card>
@@ -1217,15 +1183,15 @@ export default function VotingPage() {
                 <div className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* 重算票数 */}
-                    <Card className="bg-white shadow-lg border-0">
+                    <Card className="bg-card shadow-lg border-0">
                       <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 pb-4">
                         <div className="flex items-center">
                           <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg mr-3 shadow-lg">
                             <RefreshCw className="h-5 w-5 text-white" />
                           </div>
                           <div>
-                            <CardTitle className="text-lg font-bold text-gray-900">重算作品票数</CardTitle>
-                            <CardDescription className="text-sm text-gray-600">重新计算所有作品的投票总数</CardDescription>
+                            <CardTitle className="text-lg font-bold text-foreground">重算作品票数</CardTitle>
+                            <CardDescription className="text-sm text-muted-foreground">重新计算所有作品的投票总数</CardDescription>
                           </div>
                         </div>
                       </CardHeader>
@@ -1241,15 +1207,15 @@ export default function VotingPage() {
                     </Card>
 
                     {/* 检测异常 */}
-                    <Card className="bg-white shadow-lg border-0">
+                    <Card className="bg-card shadow-lg border-0">
                       <CardHeader className="bg-gradient-to-r from-orange-50 to-red-50 pb-4">
                         <div className="flex items-center">
                           <div className="p-2 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg mr-3 shadow-lg">
                             <AlertTriangle className="h-5 w-5 text-white" />
                           </div>
                           <div>
-                            <CardTitle className="text-lg font-bold text-gray-900">快速异常检测</CardTitle>
-                            <CardDescription className="text-sm text-gray-600">快速扫描异常投票记录</CardDescription>
+                            <CardTitle className="text-lg font-bold text-foreground">快速异常检测</CardTitle>
+                            <CardDescription className="text-sm text-muted-foreground">快速扫描异常投票记录</CardDescription>
                           </div>
                         </div>
                       </CardHeader>
@@ -1266,15 +1232,15 @@ export default function VotingPage() {
                     </Card>
 
                     {/* 更新作品状态 */}
-                    <Card className="bg-white shadow-lg border-0">
+                    <Card className="bg-card shadow-lg border-0">
                       <CardHeader className="bg-gradient-to-r from-green-50 to-teal-50 pb-4">
                         <div className="flex items-center">
                           <div className="p-2 bg-gradient-to-r from-green-500 to-teal-500 rounded-lg mr-3 shadow-lg">
                             <Target className="h-5 w-5 text-white" />
                           </div>
                           <div>
-                            <CardTitle className="text-lg font-bold text-gray-900">同步作品投票状态</CardTitle>
-                            <CardDescription className="text-sm text-gray-600">将作品的投票状态与设置同步</CardDescription>
+                            <CardTitle className="text-lg font-bold text-foreground">同步作品投票状态</CardTitle>
+                            <CardDescription className="text-sm text-muted-foreground">将作品的投票状态与设置同步</CardDescription>
                           </div>
                         </div>
                       </CardHeader>
@@ -1293,12 +1259,12 @@ export default function VotingPage() {
 
                   {/* 工具执行结果 */}
                   {toolResult && (
-                    <Card className="bg-white shadow-lg border-0">
+                    <Card className="bg-card shadow-lg border-0">
                       <CardHeader className="bg-gradient-to-r from-gray-50 to-blue-50 pb-4">
-                        <CardTitle className="text-lg font-bold text-gray-900">执行结果</CardTitle>
+                        <CardTitle className="text-lg font-bold text-foreground">执行结果</CardTitle>
                       </CardHeader>
                       <CardContent className="p-6">
-                        <pre className="text-sm text-gray-600 whitespace-pre-wrap bg-gray-50 p-4 rounded-lg border border-gray-200 overflow-auto max-h-[400px]">
+                        <pre className="text-sm text-muted-foreground whitespace-pre-wrap bg-muted p-4 rounded-lg border border-border overflow-auto max-h-[400px]">
                           {toolResult}
                         </pre>
                       </CardContent>
@@ -1309,15 +1275,15 @@ export default function VotingPage() {
 
               {/* Tab 6: 数据导出 */}
               <TabsContent value="export" className="mt-6 pb-6">
-                <Card className="bg-white shadow-lg border-0">
+                <Card className="bg-card shadow-lg border-0">
                   <CardHeader className="bg-gradient-to-r from-indigo-50 to-violet-50 pb-4">
                     <div className="flex items-center">
                       <div className="p-2 bg-gradient-to-r from-indigo-500 to-violet-500 rounded-lg mr-3 shadow-lg">
                         <Crown className="h-5 w-5 text-white" />
                       </div>
                       <div>
-                        <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">📥 投票数据导出</CardTitle>
-                        <CardDescription className="text-sm text-gray-600">导出投票记录为 CSV 或 JSON 格式</CardDescription>
+                        <CardTitle className="text-lg font-bold text-foreground tracking-wide">📥 投票数据导出</CardTitle>
+                        <CardDescription className="text-sm text-muted-foreground">导出投票记录为 CSV 或 JSON 格式</CardDescription>
                       </div>
                     </div>
                   </CardHeader>
@@ -1325,7 +1291,7 @@ export default function VotingPage() {
                     <div className="space-y-4">
                       <div className="flex gap-4 items-end flex-wrap">
                         <div>
-                          <Label className="text-sm font-medium text-gray-700">导出格式</Label>
+                          <Label className="text-sm font-medium text-foreground">导出格式</Label>
                           <Select value={exportFormat} onValueChange={setExportFormat}>
                             <SelectTrigger className="w-32">
                               <SelectValue />
@@ -1337,11 +1303,11 @@ export default function VotingPage() {
                           </Select>
                         </div>
                         <div>
-                          <Label className="text-sm font-medium text-gray-700">开始日期</Label>
+                          <Label className="text-sm font-medium text-foreground">开始日期</Label>
                           <Input type="date" value={exportStartDate} onChange={(e) => setExportStartDate(e.target.value)} className="w-40" />
                         </div>
                         <div>
-                          <Label className="text-sm font-medium text-gray-700">结束日期</Label>
+                          <Label className="text-sm font-medium text-foreground">结束日期</Label>
                           <Input type="date" value={exportEndDate} onChange={(e) => setExportEndDate(e.target.value)} className="w-40" />
                         </div>
                         <div className="flex items-end">
@@ -1363,9 +1329,9 @@ export default function VotingPage() {
         </div>
 
         {/* 底部状态栏 */}
-        <div className="mt-8 bg-white rounded-xl shadow-sm border p-4">
+        <div className="mt-8 bg-card rounded-xl shadow-sm border p-4">
           <div className="flex items-center justify-between text-sm">
-            <div className="flex items-center space-x-6 text-gray-600">
+            <div className="flex items-center space-x-6 text-muted-foreground">
               <div className="flex items-center">
                 <div className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></div>
                 投票系统：正常运行
@@ -1379,7 +1345,7 @@ export default function VotingPage() {
                 实时数据同步
               </div>
             </div>
-            <div className="flex items-center text-gray-400">
+            <div className="flex items-center text-muted-foreground">
               <ThumbsUp className="h-4 w-4 mr-1" />
               <span>智能投票管理平台</span>
             </div>

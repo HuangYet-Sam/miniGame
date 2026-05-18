@@ -184,7 +184,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
               >
                 <span className={`inline-block w-1.5 h-1.5 rounded-full mr-3 transition-all duration-200 ${
                   pathname === item.href || (item.href !== '/admin' && pathname?.startsWith(item.href))
-                    ? 'bg-yellow-300 animate-pulse'
+                    ? 'bg-yellow-300'
                     : 'bg-yellow-300/60 group-hover:bg-yellow-300'
                 }`} />
                 <item.icon className={`mr-3 h-4 w-4 transition-all duration-200 ${
@@ -206,7 +206,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         
         {/* 顶部Logo区域 */}
         <div className="flex items-center h-16 px-4 border-b border-academy-blue-500/30 relative z-10">
-          <img src="/images/game-elements/controller-pattern.svg" alt="logo" className="h-8 w-8 mr-2 animate-pulse" />
+          <img src="/images/game-elements/controller-pattern.svg" alt="logo" className="h-8 w-8 mr-2" />
           <div>
             <Link href="/admin" className="font-extrabold text-xl tracking-wider text-white drop-shadow-lg hover:text-yellow-200 transition-colors">
               管理后台
@@ -250,13 +250,13 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
               >
                 {/* 激活状态的光效 */}
                 {(pathname === item.href || (item.href !== '/admin' && pathname?.startsWith(item.href))) && (
-                  <div className="absolute inset-0 bg-gradient-to-r from-yellow-300/20 to-transparent animate-pulse"></div>
+                  <div className="absolute inset-0 bg-gradient-to-r from-yellow-300/20 to-transparent "></div>
                 )}
                 
                 {/* 像素点缀 */}
                 <span className={`inline-block w-2 h-2 rounded-full mr-3 shadow-pixel group-hover:scale-125 transition-transform duration-200 ${
                   pathname === item.href || (item.href !== '/admin' && pathname?.startsWith(item.href))
-                    ? 'bg-yellow-300 animate-pulse'
+                    ? 'bg-yellow-300'
                     : 'bg-yellow-300/60 group-hover:bg-yellow-300'
                 }`} />
                 
@@ -312,7 +312,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             {/* 通知按钮 */}
             <Button variant="ghost" size="icon" className="relative hover:bg-primary/10 transition-colors">
               <Bell className="h-5 w-5" />
-              <span className="absolute -top-1 -right-1 h-2 w-2 bg-red-500 rounded-full animate-pulse"></span>
+              {/* Notification indicator removed */}
             </Button>
             
             {/* 主题切换按钮 */}
@@ -330,8 +330,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             {/* 用户信息和登出 */}
             {loading ? (
               <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-full bg-gray-200 animate-pulse"></div>
-                <div className="h-4 w-20 bg-gray-200 rounded animate-pulse hidden sm:block"></div>
+                <div className="h-8 w-8 rounded-full bg-muted animate-pulse"></div>
+                <div className="h-4 w-20 bg-muted rounded animate-pulse hidden sm:block"></div>
               </div>
             ) : user ? (
               <DropdownMenu>

@@ -67,7 +67,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             </DialogTitle>
           </div>
         </DialogHeader>
-        <DialogDescription className="text-gray-600 leading-relaxed">
+        <DialogDescription className="text-muted-foreground leading-relaxed">
           {description}
         </DialogDescription>
         <DialogFooter className="flex gap-2 pt-4">

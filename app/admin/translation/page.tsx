@@ -263,9 +263,9 @@ export default function TranslationManagePage() {
               <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {Object.entries(dbStats.languageStats).map(([lang, count]: [string, any]) => (
-                    <div key={lang} className="text-center p-3 bg-gray-50 rounded-lg">
+                    <div key={lang} className="text-center p-3 bg-muted rounded-lg">
                       <p className="text-2xl font-bold text-purple-600">{String(count)}</p>
-                      <p className="text-sm text-gray-500">{lang}</p>
+                      <p className="text-sm text-muted-foreground">{lang}</p>
                     </div>
                   ))}
                 </div>
@@ -284,8 +284,8 @@ export default function TranslationManagePage() {
                 <div className="space-y-2 max-h-60 overflow-y-auto">
                   {dbStats.recentTranslations.map((item: any, idx: number) => (
                     <div key={idx} className="flex justify-between items-center text-sm border-b pb-2">
-                      <span className="text-gray-600 truncate max-w-[50%]">{item.sourceText || item.key || '-'}</span>
-                      <div className="flex gap-2 text-gray-400">
+                      <span className="text-muted-foreground truncate max-w-[50%]">{item.sourceText || item.key || '-'}</span>
+                      <div className="flex gap-2 text-muted-foreground">
                         <span>{item.sourceLang} → {item.targetLang}</span>
                         <span>{new Date(item.createdAt || item.timestamp).toLocaleString('zh-CN')}</span>
                       </div>

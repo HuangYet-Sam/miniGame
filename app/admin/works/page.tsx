@@ -60,6 +60,16 @@ import { BatchReviewModal } from '@/components/admin/BatchReviewModal';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { useCategories, Category } from '@/hooks/useCategories';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { 
   Dialog,
   DialogContent,
@@ -159,6 +169,10 @@ export default function WorksPage() {
   const [categoryModalOpen, setCategoryModalOpen] = useState(false);
   const [editingCategories, setEditingCategories] = useState<Category[]>([]);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  
+  // 确认对话框状态
+  const [deleteConfirm, setDeleteConfirm] = useState<{ open: boolean; id: number | null }>({ open: false, id: null });
+  const [resetCategoryConfirm, setResetCategoryConfirm] = useState(false);
   
   useEffect(() => {
     fetchWorks();
@@ -397,10 +411,6 @@ export default function WorksPage() {
 
   // 删除作品
   const handleDeleteWork = async (workId: number) => {
-    if (!confirm('确定要删除这个作品吗？此操作不可撤销。')) {
-      return;
-    }
-
     // 找到要删除的作品以获取其状态
     const workToDelete = works.find(work => work.id === workId);
     
@@ -552,9 +562,7 @@ export default function WorksPage() {
   };
   
   const handleResetCategories = async () => {
-    if (!confirm('确定要重置为默认分类配置吗？这将覆盖当前的自定义配置。')) {
-      return;
-    }
+    setResetCategoryConfirm(false);
     
     const success = await resetToDefault();
     if (success) {
@@ -616,12 +624,12 @@ export default function WorksPage() {
                 
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
-                    <div className="text-sm text-gray-600">
+                    <div className="text-sm text-muted-foreground">
                       拖拽分类项可以调整显示顺序
                     </div>
                     <div className="flex space-x-2">
                       <Button 
-                        onClick={handleResetCategories}
+                        onClick={() => setResetCategoryConfirm(true)}
                         variant="outline"
                         size="sm"
                         className="text-orange-600 border-orange-200 hover:bg-orange-50"
@@ -648,18 +656,18 @@ export default function WorksPage() {
                         onDragOver={(e) => handleDragOver(e, index)}
                         onDragEnd={handleDragEnd}
                         className={cn(
-                          "flex items-center space-x-3 p-3 border rounded-lg bg-gray-50",
-                          category.key !== 'all' && "cursor-move hover:bg-gray-100",
+                          "flex items-center space-x-3 p-3 border rounded-lg bg-muted",
+                          category.key !== 'all' && "cursor-move hover:bg-muted",
                           draggedIndex === index && "opacity-50"
                         )}
                       >
                         {category.key !== 'all' && (
-                          <GripVertical className="h-4 w-4 text-gray-400" />
+                          <GripVertical className="h-4 w-4 text-muted-foreground" />
                         )}
                         
                         <div className="flex-1 grid grid-cols-4 gap-3">
                           <div>
-                            <Label className="text-xs text-gray-500">标识符</Label>
+                            <Label className="text-xs text-muted-foreground">标识符</Label>
                             <Input
                               value={category.key}
                               onChange={(e) => handleCategoryEdit(index, 'key', e.target.value)}
@@ -670,7 +678,7 @@ export default function WorksPage() {
                           </div>
                           
                           <div>
-                            <Label className="text-xs text-gray-500">中文名称</Label>
+                            <Label className="text-xs text-muted-foreground">中文名称</Label>
                             <Input
                               value={category.label}
                               onChange={(e) => handleCategoryEdit(index, 'label', e.target.value)}
@@ -681,7 +689,7 @@ export default function WorksPage() {
                           </div>
                           
                           <div>
-                            <Label className="text-xs text-gray-500">英文名称</Label>
+                            <Label className="text-xs text-muted-foreground">英文名称</Label>
                             <Input
                               value={category.labelEn}
                               onChange={(e) => handleCategoryEdit(index, 'labelEn', e.target.value)}
@@ -692,7 +700,7 @@ export default function WorksPage() {
                           </div>
                           
                           <div>
-                            <Label className="text-xs text-gray-500">排序</Label>
+                            <Label className="text-xs text-muted-foreground">排序</Label>
                             <Input
                               type="number"
                               value={category.order}
@@ -747,9 +755,9 @@ export default function WorksPage() {
         </div>
       </div>
 
-      <div className="p-8">
+      <div className="p-6">
         {/* 系统级作品提交功能开关 */}
-        <Card className="bg-white shadow-lg border-0 overflow-hidden mb-6">
+        <Card className="bg-card shadow-lg border-0 overflow-hidden mb-6">
           <CardHeader className="bg-gradient-to-r from-orange-50 to-red-50 pb-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center">
@@ -757,10 +765,10 @@ export default function WorksPage() {
                   <Upload className="h-5 w-5 text-white" />
                 </div>
                 <div>
-                  <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">
+                  <CardTitle className="text-lg font-bold text-foreground tracking-wide">
                     📤 系统级作品提交功能
                   </CardTitle>
-                  <CardDescription className="text-sm text-gray-600">
+                  <CardDescription className="text-sm text-muted-foreground">
                     控制整个系统的作品提交功能，关闭后作品上传API将被禁用
                   </CardDescription>
                 </div>
@@ -799,7 +807,7 @@ export default function WorksPage() {
           {loading && (
             <>
               {[...Array(4)].map((_, index) => (
-                <Card key={index} className="bg-white border-0 shadow-lg">
+                <Card key={index} className="bg-card border-0 shadow-lg">
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between">
                       <div className="flex-1">
@@ -818,7 +826,7 @@ export default function WorksPage() {
           {!loading && (
             <>
               <Card 
-                className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] cursor-pointer"
+                className="bg-card border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] cursor-pointer"
                 onClick={() => {
                   setStatusFilter('all');
                   setCategoryFilter('all');
@@ -829,9 +837,9 @@ export default function WorksPage() {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-gray-600 mb-1">作品总数</p>
-                      <p className="text-3xl font-bold text-gray-900">{workStats.total}</p>
-                      <p className="text-xs text-gray-500 mt-1">平台总作品数</p>
+                      <p className="text-sm font-medium text-muted-foreground mb-1">作品总数</p>
+                      <p className="text-3xl font-bold text-foreground">{workStats.total}</p>
+                      <p className="text-xs text-muted-foreground mt-1">平台总作品数</p>
                       {workStats.total > 0 && (
                         <div className="flex items-center mt-2 text-xs text-blue-600">
                           <span>点击查看全部</span>
@@ -846,7 +854,7 @@ export default function WorksPage() {
               </Card>
 
               <Card 
-                className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] cursor-pointer"
+                className="bg-card border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] cursor-pointer"
                 onClick={() => {
                   setStatusFilter('pending');
                   setCategoryFilter('all');
@@ -856,9 +864,9 @@ export default function WorksPage() {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-gray-600 mb-1">待审核</p>
+                      <p className="text-sm font-medium text-muted-foreground mb-1">待审核</p>
                       <p className="text-3xl font-bold text-yellow-600">{workStats.pending}</p>
-                      <p className="text-xs text-gray-500 mt-1">等待处理</p>
+                      <p className="text-xs text-muted-foreground mt-1">等待处理</p>
                       {workStats.pending > 0 && (
                         <div className="flex items-center mt-2 text-xs text-yellow-600">
                           <AlertCircle className="h-3 w-3 mr-1" />
@@ -874,7 +882,7 @@ export default function WorksPage() {
               </Card>
 
               <Card 
-                className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] cursor-pointer"
+                className="bg-card border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] cursor-pointer"
                 onClick={() => {
                   setStatusFilter('approved');
                   setCategoryFilter('all');
@@ -884,9 +892,9 @@ export default function WorksPage() {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-gray-600 mb-1">已通过</p>
+                      <p className="text-sm font-medium text-muted-foreground mb-1">已通过</p>
                       <p className="text-3xl font-bold text-green-600">{workStats.approved}</p>
-                      <p className="text-xs text-gray-500 mt-1">审核通过</p>
+                      <p className="text-xs text-muted-foreground mt-1">审核通过</p>
                       {workStats.approved > 0 && (
                         <div className="flex items-center mt-2 text-xs text-green-600">
                           <CheckCircle className="h-3 w-3 mr-1" />
@@ -902,7 +910,7 @@ export default function WorksPage() {
               </Card>
 
               <Card 
-                className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] cursor-pointer"
+                className="bg-card border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] cursor-pointer"
                 onClick={() => {
                   setStatusFilter('rejected');
                   setCategoryFilter('all');
@@ -912,9 +920,9 @@ export default function WorksPage() {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-gray-600 mb-1">已拒绝</p>
+                      <p className="text-sm font-medium text-muted-foreground mb-1">已拒绝</p>
                       <p className="text-3xl font-bold text-red-600">{workStats.rejected}</p>
-                      <p className="text-xs text-gray-500 mt-1">审核拒绝</p>
+                      <p className="text-xs text-muted-foreground mt-1">审核拒绝</p>
                       {workStats.rejected > 0 && (
                         <div className="flex items-center mt-2 text-xs text-red-600">
                           <XCircle className="h-3 w-3 mr-1" />
@@ -968,7 +976,7 @@ export default function WorksPage() {
         )}
 
         {/* 主要内容区域 */}
-        <Card className="bg-white shadow-lg border-0 overflow-hidden">
+        <Card className="bg-card shadow-lg border-0 overflow-hidden">
           <CardHeader className="bg-gradient-to-r from-purple-50 to-indigo-50 pb-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center">
@@ -976,10 +984,10 @@ export default function WorksPage() {
                   <FileText className="h-5 w-5 text-white" />
                 </div>
                 <div>
-                  <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">
+                  <CardTitle className="text-lg font-bold text-foreground tracking-wide">
                     🎮 作品列表管理
                   </CardTitle>
-                  <CardDescription className="text-sm text-gray-600">
+                  <CardDescription className="text-sm text-muted-foreground">
                     便捷的审核与修改操作平台
                   </CardDescription>
                 </div>
@@ -1042,18 +1050,18 @@ export default function WorksPage() {
             <div className="bg-gradient-to-r from-gray-50 to-blue-50 rounded-xl p-6 mb-6 border border-gray-100">
               <div className="flex flex-col md:flex-row gap-4 mb-4">
                 <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     placeholder="🔍 搜索作品标题或作者..."
-                    className="pl-10 bg-white border-gray-200 shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="pl-10 bg-card border-border shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
                 </div>
                 <div className="flex gap-3 flex-wrap">
                   <Select value={statusFilter} onValueChange={setStatusFilter}>
-                    <SelectTrigger className="w-[180px] bg-white border-gray-200 shadow-sm">
-                      <Filter className="mr-2 h-4 w-4 text-gray-500" />
+                    <SelectTrigger className="w-[180px] bg-card border-border shadow-sm">
+                      <Filter className="mr-2 h-4 w-4 text-muted-foreground" />
                       <SelectValue placeholder="状态筛选" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1065,8 +1073,8 @@ export default function WorksPage() {
                   </Select>
 
                   <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                    <SelectTrigger className="w-[180px] bg-white border-gray-200 shadow-sm">
-                      <Filter className="mr-2 h-4 w-4 text-gray-500" />
+                    <SelectTrigger className="w-[180px] bg-card border-border shadow-sm">
+                      <Filter className="mr-2 h-4 w-4 text-muted-foreground" />
                       <SelectValue placeholder="分类筛选" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1079,8 +1087,8 @@ export default function WorksPage() {
                   </Select>
                   
                   <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger className="w-[180px] bg-white border-gray-200 shadow-sm">
-                      <ArrowUpDown className="mr-2 h-4 w-4 text-gray-500" />
+                    <SelectTrigger className="w-[180px] bg-card border-border shadow-sm">
+                      <ArrowUpDown className="mr-2 h-4 w-4 text-muted-foreground" />
                       <SelectValue placeholder="排序方式" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1094,7 +1102,7 @@ export default function WorksPage() {
                   <Button 
                     variant="outline" 
                     onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-                    className="bg-white border-gray-200 shadow-sm hover:bg-gray-50"
+                    className="bg-card border-border shadow-sm hover:bg-muted"
                   >
                     {sortOrder === 'asc' ? '⬆️ 升序' : '⬇️ 降序'}
                   </Button>
@@ -1133,27 +1141,27 @@ export default function WorksPage() {
             </div>
             
             {/* 表格区域 */}
-            <div className="rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+            <div className="rounded-xl border border-border overflow-hidden shadow-sm">
               <Table>
                 <TableHeader className="bg-gradient-to-r from-gray-50 to-blue-50">
-                  <TableRow className="border-gray-200">
+                  <TableRow className="border-border">
                     <TableHead className="w-12">
                       <Checkbox
                         checked={selectAll}
                         onCheckedChange={handleSelectAll}
                       />
                     </TableHead>
-                    <TableHead className="font-semibold text-gray-700">ID</TableHead>
-                    <TableHead className="font-semibold text-gray-700">封面</TableHead>
-                    <TableHead className="font-semibold text-gray-700">作品标题</TableHead>
-                    <TableHead className="font-semibold text-gray-700">作者</TableHead>
-                    <TableHead className="font-semibold text-gray-700">状态</TableHead>
-                    <TableHead className="font-semibold text-gray-700">提交时间</TableHead>
-                    <TableHead className="font-semibold text-gray-700">数据统计</TableHead>
-                    <TableHead className="text-center font-semibold text-gray-700 w-32">操作</TableHead>
+                    <TableHead className="font-semibold text-foreground">ID</TableHead>
+                    <TableHead className="font-semibold text-foreground">封面</TableHead>
+                    <TableHead className="font-semibold text-foreground">作品标题</TableHead>
+                    <TableHead className="font-semibold text-foreground">作者</TableHead>
+                    <TableHead className="font-semibold text-foreground">状态</TableHead>
+                    <TableHead className="font-semibold text-foreground">提交时间</TableHead>
+                    <TableHead className="font-semibold text-foreground">数据统计</TableHead>
+                    <TableHead className="text-center font-semibold text-foreground w-32">操作</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody className="bg-white">
+                <TableBody className="bg-card">
                   {loading ? (
                     <TableSkeleton 
                       rowCount={5} 
@@ -1166,7 +1174,7 @@ export default function WorksPage() {
                         key={work.id} 
                         className={cn(
                           "border-gray-100 hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200",
-                          index % 2 === 0 ? "bg-white" : "bg-gray-50/50",
+                          index % 2 === 0 ? "bg-card" : "bg-muted/50",
                           selectedWorks.includes(work.id) && "bg-blue-50 border-blue-200"
                         )}
                       >
@@ -1176,7 +1184,7 @@ export default function WorksPage() {
                             onCheckedChange={(checked) => handleSelectWork(work.id, checked as boolean)}
                           />
                         </TableCell>
-                        <TableCell className="font-medium text-gray-900">#{work.id}</TableCell>
+                        <TableCell className="font-medium text-foreground">#{work.id}</TableCell>
                         <TableCell>
                           <div className="h-12 w-12 rounded-lg overflow-hidden shadow-md ring-2 ring-gray-100">
                             <img 
@@ -1186,14 +1194,14 @@ export default function WorksPage() {
                             />
                           </div>
                         </TableCell>
-                        <TableCell className="font-medium text-gray-900 max-w-xs">
+                        <TableCell className="font-medium text-foreground max-w-xs">
                           <div className="truncate" title={work.title}>
                             {work.title}
                           </div>
                         </TableCell>
-                        <TableCell className="text-gray-700">{work.author}</TableCell>
+                        <TableCell className="text-foreground">{work.author}</TableCell>
                         <TableCell>{getStatusBadge(work.status)}</TableCell>
-                        <TableCell className="text-gray-600">
+                        <TableCell className="text-muted-foreground">
                           {new Date(work.createdAt).toLocaleDateString('zh-CN')}
                         </TableCell>
                         <TableCell>
@@ -1241,7 +1249,7 @@ export default function WorksPage() {
                               <Button 
                               size="sm"
                               variant="outline"
-                              onClick={() => handleDeleteWork(work.id)}
+                              onClick={() => setDeleteConfirm({ open: true, id: work.id })}
                               className="h-8 w-8 p-0 bg-red-50 border-red-200 hover:bg-red-100 text-red-600"
                               title="删除"
                               >
@@ -1255,11 +1263,11 @@ export default function WorksPage() {
                     <TableRow>
                       <TableCell colSpan={9} className="text-center py-12">
                         <div className="flex flex-col items-center justify-center">
-                          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                            <FileText className="h-8 w-8 text-gray-400" />
+                          <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
+                            <FileText className="h-8 w-8 text-muted-foreground" />
                           </div>
-                          <p className="text-gray-500 text-lg font-medium">没有找到符合条件的作品</p>
-                          <p className="text-gray-400 text-sm mt-1">尝试调整搜索条件或筛选器</p>
+                          <p className="text-muted-foreground text-lg font-medium">没有找到符合条件的作品</p>
+                          <p className="text-muted-foreground text-sm mt-1">尝试调整搜索条件或筛选器</p>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -1271,7 +1279,7 @@ export default function WorksPage() {
             {/* 分页区域 */}
             {totalPages > 1 && (
               <div className="flex items-center justify-between mt-6 p-4 bg-gradient-to-r from-gray-50 to-blue-50 rounded-xl border border-gray-100">
-                <p className="text-sm text-gray-600 font-medium">
+                <p className="text-sm text-muted-foreground font-medium">
                   📊 共 <span className="text-blue-600 font-bold">{totalWorks}</span> 个作品，
                   第 <span className="text-purple-600 font-bold">{currentPage}</span> 页 / 
                   共 <span className="text-indigo-600 font-bold">{totalPages}</span> 页
@@ -1282,7 +1290,7 @@ export default function WorksPage() {
                     size="sm"
                     onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                     disabled={currentPage === 1}
-                    className="bg-white border-gray-200 shadow-sm hover:bg-gray-50 disabled:opacity-50"
+                    className="bg-card border-border shadow-sm hover:bg-muted disabled:opacity-50"
                   >
                     ⬅️ 上一页
                   </Button>
@@ -1291,7 +1299,7 @@ export default function WorksPage() {
                     size="sm"
                     onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                     disabled={currentPage === totalPages}
-                    className="bg-white border-gray-200 shadow-sm hover:bg-gray-50 disabled:opacity-50"
+                    className="bg-card border-border shadow-sm hover:bg-muted disabled:opacity-50"
                   >
                     下一页 ➡️
                   </Button>
@@ -1302,9 +1310,9 @@ export default function WorksPage() {
         </Card>
 
         {/* 底部状态栏 */}
-        <div className="mt-8 bg-white rounded-xl shadow-sm border p-4">
+        <div className="mt-8 bg-card rounded-xl shadow-sm border p-4">
           <div className="flex items-center justify-between text-sm">
-            <div className="flex items-center space-x-6 text-gray-600">
+            <div className="flex items-center space-x-6 text-muted-foreground">
               <div className="flex items-center">
                 <div className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></div>
                 作品管理系统：正常运行
@@ -1318,7 +1326,7 @@ export default function WorksPage() {
                 便捷的审核与修改平台
               </div>
             </div>
-            <div className="flex items-center text-gray-400">
+            <div className="flex items-center text-muted-foreground">
               <Settings className="h-4 w-4 mr-1" />
               <span>高效的作品管理平台</span>
             </div>
@@ -1350,6 +1358,52 @@ export default function WorksPage() {
         isCreate={isCreateMode}
         onCreateSuccess={handleCreateSuccess}
       />
+
+      {/* 删除作品确认对话框 */}
+      <AlertDialog open={deleteConfirm.open} onOpenChange={(open) => setDeleteConfirm(prev => ({ ...prev, open }))}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>确定要删除这个作品吗？</AlertDialogTitle>
+            <AlertDialogDescription>
+              此操作不可撤销。删除后该作品将从系统中永久移除。
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>取消</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-600 hover:bg-red-700 text-white"
+              onClick={() => {
+                if (deleteConfirm.id !== null) {
+                  handleDeleteWork(deleteConfirm.id);
+                }
+              }}
+            >
+              确定删除
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* 重置分类确认对话框 */}
+      <AlertDialog open={resetCategoryConfirm} onOpenChange={setResetCategoryConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>确定要重置为默认分类配置吗？</AlertDialogTitle>
+            <AlertDialogDescription>
+              这将覆盖当前的自定义配置，恢复为系统默认分类。
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>取消</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-orange-600 hover:bg-orange-700 text-white"
+              onClick={handleResetCategories}
+            >
+              确定重置
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

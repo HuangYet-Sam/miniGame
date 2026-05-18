@@ -200,8 +200,8 @@ export default function SystemConfigPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-gray-900">系统配置</h2>
-          <p className="text-gray-500 mt-1">管理系统级配置和安全设置</p>
+          <h2 className="text-xl font-semibold text-foreground">系统配置</h2>
+          <p className="text-muted-foreground mt-1">管理系统级配置和安全设置</p>
         </div>
         <div className="flex gap-2">
           <Button onClick={loadConfig} variant="outline" disabled={loading}>
@@ -227,17 +227,17 @@ export default function SystemConfigPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* 认证配置 */}
-        <Card className="bg-white border-0 shadow-lg overflow-hidden">
+        <Card className="bg-card border-0 shadow-lg overflow-hidden">
           <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 pb-4">
             <div className="flex items-center">
               <div className="p-2 bg-blue-500 rounded-lg mr-3 shadow-lg">
                 <Monitor className="h-5 w-5 text-white" />
               </div>
               <div>
-                <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">
+                <CardTitle className="text-lg font-bold text-foreground tracking-wide">
                   🔐 认证配置
                 </CardTitle>
-                <CardDescription className="text-sm text-gray-600">
+                <CardDescription className="text-sm text-muted-foreground">
                   用户会话和认证相关设置
                 </CardDescription>
               </div>
@@ -254,7 +254,7 @@ export default function SystemConfigPage() {
                 value={secondsToHours(config.userSessionExpiry)}
                 onChange={(e) => updateConfig('userSessionExpiry', hoursToSeconds(Number(e.target.value)))}
               />
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-muted-foreground">
                 普通用户登录后的有效时间，默认168小时（7天）
               </p>
             </div>
@@ -269,7 +269,7 @@ export default function SystemConfigPage() {
                 value={secondsToHours(config.adminSessionExpiry)}
                 onChange={(e) => updateConfig('adminSessionExpiry', hoursToSeconds(Number(e.target.value)))}
               />
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-muted-foreground">
                 管理员登录后的有效时间，默认24小时
               </p>
             </div>
@@ -277,17 +277,17 @@ export default function SystemConfigPage() {
         </Card>
 
         {/* 文件上传配置 */}
-        <Card className="bg-white border-0 shadow-lg overflow-hidden">
+        <Card className="bg-card border-0 shadow-lg overflow-hidden">
           <CardHeader className="bg-gradient-to-r from-green-50 to-teal-50 pb-4">
             <div className="flex items-center">
               <div className="p-2 bg-green-500 rounded-lg mr-3 shadow-lg">
                 <Server className="h-5 w-5 text-white" />
               </div>
               <div>
-                <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">
+                <CardTitle className="text-lg font-bold text-foreground tracking-wide">
                   📁 文件上传配置
                 </CardTitle>
-                <CardDescription className="text-sm text-gray-600">
+                <CardDescription className="text-sm text-muted-foreground">
                   文件大小和类型限制设置
                 </CardDescription>
               </div>
@@ -333,17 +333,17 @@ export default function SystemConfigPage() {
         </Card>
 
         {/* 功能开关 */}
-        <Card className="bg-white border-0 shadow-lg overflow-hidden">
+        <Card className="bg-card border-0 shadow-lg overflow-hidden">
           <CardHeader className="bg-gradient-to-r from-purple-50 to-pink-50 pb-4">
             <div className="flex items-center">
               <div className="p-2 bg-purple-500 rounded-lg mr-3 shadow-lg">
                 <Shield className="h-5 w-5 text-white" />
               </div>
               <div>
-                <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">
+                <CardTitle className="text-lg font-bold text-foreground tracking-wide">
                   🔧 功能开关
                 </CardTitle>
-                <CardDescription className="text-sm text-gray-600">
+                <CardDescription className="text-sm text-muted-foreground">
                   控制系统核心功能的启用状态
                 </CardDescription>
               </div>
@@ -355,9 +355,9 @@ export default function SystemConfigPage() {
               <div className="flex-1 mr-4">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-lg">📝</span>
-                  <h4 className="font-semibold text-gray-900">用户注册</h4>
+                  <h4 className="font-semibold text-foreground">用户注册</h4>
                 </div>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-muted-foreground">
                   控制新用户注册功能的启用状态，关闭后注册API将被禁用
                 </p>
               </div>
@@ -376,9 +376,9 @@ export default function SystemConfigPage() {
               <div className="flex-1 mr-4">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-lg">📤</span>
-                  <h4 className="font-semibold text-gray-900">作品提交</h4>
+                  <h4 className="font-semibold text-foreground">作品提交</h4>
                 </div>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-muted-foreground">
                   控制整个系统的作品提交功能，关闭后作品上传API将被禁用
                 </p>
               </div>
@@ -397,9 +397,9 @@ export default function SystemConfigPage() {
               <div className="flex-1 mr-4">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-lg">🗳️</span>
-                  <h4 className="font-semibold text-gray-900">投票功能</h4>
+                  <h4 className="font-semibold text-foreground">投票功能</h4>
                 </div>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-muted-foreground">
                   控制整个系统的投票功能，关闭后所有投票API将被禁用。也可在投票管理页面中操作
                 </p>
               </div>
@@ -416,17 +416,17 @@ export default function SystemConfigPage() {
         </Card>
 
         {/* 缓存配置 */}
-        <Card className="bg-white border-0 shadow-lg overflow-hidden">
+        <Card className="bg-card border-0 shadow-lg overflow-hidden">
           <CardHeader className="bg-gradient-to-r from-orange-50 to-red-50 pb-4">
             <div className="flex items-center">
               <div className="p-2 bg-orange-500 rounded-lg mr-3 shadow-lg">
                 <Server className="h-5 w-5 text-white" />
               </div>
               <div>
-                <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">
+                <CardTitle className="text-lg font-bold text-foreground tracking-wide">
                   ⚡ 缓存配置
                 </CardTitle>
-                <CardDescription className="text-sm text-gray-600">
+                <CardDescription className="text-sm text-muted-foreground">
                   系统缓存时间设置
                 </CardDescription>
               </div>
@@ -443,7 +443,7 @@ export default function SystemConfigPage() {
                 value={config.manifestCacheTime}
                 onChange={(e) => updateConfig('manifestCacheTime', Number(e.target.value))}
               />
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-muted-foreground">
                 PWA应用清单的缓存时间，默认3600秒（1小时）
               </p>
             </div>
@@ -458,7 +458,7 @@ export default function SystemConfigPage() {
                 value={config.apiCacheTime}
                 onChange={(e) => updateConfig('apiCacheTime', Number(e.target.value))}
               />
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-muted-foreground">
                 API响应的缓存时间，默认300秒（5分钟）
               </p>
             </div>
@@ -467,7 +467,7 @@ export default function SystemConfigPage() {
       </div>
 
       {/* 缓存管理 */}
-      <Card className="mt-6 bg-white border-0 shadow-lg overflow-hidden">
+      <Card className="mt-6 bg-card border-0 shadow-lg overflow-hidden">
         <CardHeader>
           <CardTitle>缓存管理</CardTitle>
           <CardDescription>清理系统缓存以刷新数据</CardDescription>
@@ -487,7 +487,7 @@ export default function SystemConfigPage() {
               🗑️ 清除全部
             </Button>
           </div>
-          {cacheLoading && <p className="text-sm text-gray-500 mt-2">清理中...</p>}
+          {cacheLoading && <p className="text-sm text-muted-foreground mt-2">清理中...</p>}
         </CardContent>
       </Card>
     </div>

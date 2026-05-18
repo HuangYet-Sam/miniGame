@@ -346,7 +346,7 @@ export default function CategoriesManagementPage() {
       <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
         <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 px-8 py-6 shadow-lg">
           <div className="flex items-center space-x-4">
-            <div className="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
+            <div className="p-3 bg-card/20 rounded-xl backdrop-blur-sm">
               <Tags className="h-8 w-8 text-white" />
             </div>
             <div>
@@ -378,7 +378,7 @@ export default function CategoriesManagementPage() {
       <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 px-8 py-6 shadow-lg">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
-            <div className="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
+            <div className="p-3 bg-card/20 rounded-xl backdrop-blur-sm">
               <Tags className="h-8 w-8 text-white" />
             </div>
             <div>
@@ -389,7 +389,7 @@ export default function CategoriesManagementPage() {
             </div>
           </div>
           <div className="flex items-center space-x-3">
-            <Badge variant="secondary" className="bg-white/20 text-white border-white/30">
+            <Badge variant="secondary" className="bg-card/20 text-white border-white/30">
               <Package className="h-3 w-3 mr-1" />
               共 {categories.length} 个分类
             </Badge>
@@ -404,7 +404,7 @@ export default function CategoriesManagementPage() {
               size="sm"
               onClick={handleRefresh}
               disabled={refreshing}
-              className="bg-white/10 border-white/30 text-white hover:bg-white/20"
+              className="bg-white/10 border-white/30 text-white hover:bg-card/20"
             >
               <RefreshCw
                 className={cn('h-4 w-4 mr-2', refreshing && 'animate-spin')}
@@ -478,7 +478,7 @@ export default function CategoriesManagementPage() {
                       <span className="text-sm font-medium text-blue-700">
                         {category.label}
                       </span>
-                      <span className="text-xs text-gray-400">
+                      <span className="text-xs text-muted-foreground">
                         {category.labelEn}
                       </span>
                     </div>
@@ -489,7 +489,7 @@ export default function CategoriesManagementPage() {
         ) : null}
 
         {/* 提示信息 */}
-        <div className="text-sm text-gray-500 mb-4 flex items-center gap-2">
+        <div className="text-sm text-muted-foreground mb-4 flex items-center gap-2">
           <GripVertical className="h-4 w-4" />
           拖拽分类卡片或使用上下箭头可以调整显示顺序
         </div>
@@ -499,8 +499,8 @@ export default function CategoriesManagementPage() {
           <Card className="border-dashed">
             <CardContent className="flex flex-col items-center justify-center py-12">
               <Tags className="h-12 w-12 text-gray-300 mb-4" />
-              <p className="text-gray-500 text-lg mb-2">暂无分类</p>
-              <p className="text-gray-400 text-sm mb-4">
+              <p className="text-muted-foreground text-lg mb-2">暂无分类</p>
+              <p className="text-muted-foreground text-sm mb-4">
                 点击上方&quot;添加分类&quot;按钮创建第一个分类
               </p>
               <Button onClick={handleOpenAdd} variant="outline" className="gap-2">
@@ -528,10 +528,10 @@ export default function CategoriesManagementPage() {
                   {/* 顶部：拖拽把手 + 序号 */}
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
-                      <GripVertical className="h-4 w-4 text-gray-400" />
+                      <GripVertical className="h-4 w-4 text-muted-foreground" />
                       <Badge
                         variant="outline"
-                        className="text-xs font-mono text-gray-500"
+                        className="text-xs font-mono text-muted-foreground"
                       >
                         #{index + 1}
                       </Badge>
@@ -569,10 +569,10 @@ export default function CategoriesManagementPage() {
                       {category.icon || '📁'}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="font-semibold text-gray-900 truncate">
+                      <div className="font-semibold text-foreground truncate">
                         {category.label || '(未命名)'}
                       </div>
-                      <div className="text-sm text-gray-500 truncate">
+                      <div className="text-sm text-muted-foreground truncate">
                         {category.labelEn || '(No name)'}
                       </div>
                     </div>
@@ -580,14 +580,14 @@ export default function CategoriesManagementPage() {
 
                   {/* 描述 */}
                   {category.description && (
-                    <p className="text-xs text-gray-400 mb-3 line-clamp-2">
+                    <p className="text-xs text-muted-foreground mb-3 line-clamp-2">
                       {category.description}
                     </p>
                   )}
 
                   {/* Key标识 */}
                   <div className="flex items-center gap-2 mb-3">
-                    <code className="text-xs bg-gray-100 px-2 py-0.5 rounded font-mono text-gray-600">
+                    <code className="text-xs bg-gray-100 px-2 py-0.5 rounded font-mono text-muted-foreground">
                       {category.key}
                     </code>
                   </div>
@@ -688,7 +688,7 @@ export default function CategoriesManagementPage() {
                   placeholder="category_key（仅英文、数字、下划线）"
                   disabled={editingCategory.key === 'all'}
                 />
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-muted-foreground">
                   用于系统内部标识，不可与已有标识符重复
                 </p>
               </div>
