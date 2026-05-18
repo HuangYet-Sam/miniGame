@@ -139,6 +139,8 @@ export const useUserManagement = (): UseUserManagementReturn => {
         limit: PAGINATION.DEFAULT_PAGE_SIZE.toString(),
         ...(debouncedSearchTerm && { search: debouncedSearchTerm }),
       })
+      if (sortBy) params.append('sortBy', sortBy);
+      if (sortOrder) params.append('sortOrder', sortOrder);
       
       // 使用网络重试机制
       const data = await retryWithBackoff(async () => {
@@ -228,7 +230,7 @@ export const useUserManagement = (): UseUserManagementReturn => {
       setError('获取用户列表失败，请检查网络连接')
     }
     console.error('fetchUsers error:', error)
-  }), [currentPage, debouncedSearchTerm, isOnline, isSlowConnection, retryWithBackoff, users.length]);
+  }), [currentPage, debouncedSearchTerm, isOnline, isSlowConnection, retryWithBackoff, users.length, sortBy, sortOrder]);
 
   // 获取系统配置
   const fetchSystemConfig = useCallback(withErrorBoundary(async () => {

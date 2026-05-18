@@ -25,13 +25,33 @@ interface UserDetailModalProps {
   user: UserType | null;
 }
 
+interface LoginRecord {
+  ip: string;
+  userAgent: string;
+  timestamp: string;
+}
+
+interface UserDetail {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  status: string;
+  avatar: string;
+  loginHistory: LoginRecord[];
+  worksCount: number;
+  votesCount: number;
+}
+
 const UserDetailModal: React.FC<UserDetailModalProps> = React.memo(({ open, onClose, user }) => {
   const [userWorks, setUserWorks] = useState<UserWork[]>([]);
   const [loading, setLoading] = useState(false);
+  const [userDetail, setUserDetail] = useState<UserDetail | null>(null);
 
   useEffect(() => {
     if (user && open) {
       fetchUserWorks(user.id);
+      fetchUserDetail(user.id);
     }
   }, [user, open]);
 
@@ -47,6 +67,18 @@ const UserDetailModal: React.FC<UserDetailModalProps> = React.memo(({ open, onCl
       console.error('获取用户作品失败:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchUserDetail = async (userId: string) => {
+    try {
+      const response = await fetch(`/api/admin/users/${userId}`);
+      if (response.ok) {
+        const data = await response.json();
+        setUserDetail(data);
+      }
+    } catch (error) {
+      console.error('获取用户详情失败:', error);
     }
   };
 
@@ -225,9 +257,21 @@ const UserDetailModal: React.FC<UserDetailModalProps> = React.memo(({ open, onCl
             </TabsContent>
             
             <TabsContent value="activity" className="space-y-4">
-              <div className="text-center py-8">
-                <Activity className="w-12 h-12 text-gray-400 mx-auto mb-2" />
-                <p className="text-gray-600">活动记录功能开发中...</p>
+              {/* 登录历史 */}
+              <div>
+                <h4 className="text-sm font-medium text-gray-500 mb-2">最近登录记录</h4>
+                {userDetail?.loginHistory?.length > 0 ? (
+                  <div className="space-y-2 max-h-40 overflow-y-auto">
+                    {userDetail.loginHistory.map((record: LoginRecord, idx: number) => (
+                      <div key={idx} className="flex justify-between text-xs text-gray-500 bg-gray-50 p-2 rounded">
+                        <span className="font-mono">{record.ip}</span>
+                        <span>{new Date(record.timestamp).toLocaleString('zh-CN')}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-gray-400">暂无登录记录</p>
+                )}
               </div>
             </TabsContent>
           </Tabs>

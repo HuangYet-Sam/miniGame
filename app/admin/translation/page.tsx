@@ -6,8 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Loader2, RefreshCw, Trash2, BarChart3, Database, Globe } from 'lucide-react';
+import { Loader2, RefreshCw, Trash2, BarChart3, Database, Globe, Shield } from 'lucide-react';
 import { toast } from 'sonner';
+import { PageHeader } from '@/components/admin/PageHeader';
 
 interface TranslationStats {
   cacheStats: {
@@ -25,6 +26,16 @@ interface TranslationStats {
 interface DatabaseStats {
   totalCacheEntries: number;
   cacheHitRate: number;
+  expiredCacheCount?: number;
+  languageStats?: Record<string, number>;
+  recentTranslations?: Array<{
+    sourceText?: string;
+    key?: string;
+    sourceLang: string;
+    targetLang: string;
+    createdAt?: string;
+    timestamp?: string;
+  }>;
   mostTranslatedTexts: Array<{
     sourceText: string;
     hitCount: number;
@@ -124,39 +135,47 @@ export default function TranslationManagePage() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">翻译管理</h1>
-          <p className="text-muted-foreground mt-2">
-            管理自动翻译缓存和查看翻译统计信息
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            onClick={refreshStats}
-            disabled={refreshLoading}
-          >
-            {refreshLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin mr-2" />
-            ) : (
-              <RefreshCw className="h-4 w-4 mr-2" />
-            )}
-            刷新
-          </Button>
-          <Button
-            variant="destructive"
-            onClick={cleanupCache}
-            disabled={cleanupLoading}
-          >
-            {cleanupLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin mr-2" />
-            ) : (
-              <Trash2 className="h-4 w-4 mr-2" />
-            )}
-            清理过期缓存
-          </Button>
+    <div className="space-y-6">
+      {/* 现代化顶部横幅 */}
+      <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 px-8 py-6 shadow-lg -m-6 mb-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-4">
+            <div className="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
+              <Shield className="h-8 w-8 text-white" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-white">翻译管理</h1>
+              <p className="text-blue-100 mt-1">管理系统翻译缓存和统计信息</p>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={refreshStats}
+              disabled={refreshLoading}
+              className="bg-white/10 border-white/30 text-white hover:bg-white/20"
+            >
+              {refreshLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              ) : (
+                <RefreshCw className="h-4 w-4 mr-2" />
+              )}
+              刷新
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={cleanupCache}
+              disabled={cleanupLoading}
+              className="bg-red-500/80 hover:bg-red-600 text-white border-white/30"
+            >
+              {cleanupLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              ) : (
+                <Trash2 className="h-4 w-4 mr-2" />
+              )}
+              清理过期缓存
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -233,6 +252,49 @@ export default function TranslationManagePage() {
               减少重复的API调用。缓存有效期为7天。
             </AlertDescription>
           </Alert>
+
+          {/* 语言分布 */}
+          {dbStats?.languageStats && Object.keys(dbStats.languageStats).length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>语言分布</CardTitle>
+                <CardDescription>各语言翻译缓存数量统计</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {Object.entries(dbStats.languageStats).map(([lang, count]: [string, any]) => (
+                    <div key={lang} className="text-center p-3 bg-gray-50 rounded-lg">
+                      <p className="text-2xl font-bold text-purple-600">{String(count)}</p>
+                      <p className="text-sm text-gray-500">{lang}</p>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* 最近翻译活动 */}
+          {dbStats?.recentTranslations && dbStats.recentTranslations.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>最近翻译活动</CardTitle>
+                <CardDescription>最近执行的翻译请求记录</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2 max-h-60 overflow-y-auto">
+                  {dbStats.recentTranslations.map((item: any, idx: number) => (
+                    <div key={idx} className="flex justify-between items-center text-sm border-b pb-2">
+                      <span className="text-gray-600 truncate max-w-[50%]">{item.sourceText || item.key || '-'}</span>
+                      <div className="flex gap-2 text-gray-400">
+                        <span>{item.sourceLang} → {item.targetLang}</span>
+                        <span>{new Date(item.createdAt || item.timestamp).toLocaleString('zh-CN')}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </TabsContent>
 
         <TabsContent value="models" className="space-y-6">

@@ -45,6 +45,24 @@ export default function SystemConfigPage() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cacheLoading, setCacheLoading] = useState(false);
+
+  const clearCache = async (type: string) => {
+    setCacheLoading(true);
+    try {
+      const res = await fetch('/api/admin/cache/clear', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type })
+      });
+      if (!res.ok) throw new Error('清理失败');
+      toast.success(`${type === 'all' ? '全部' : type}缓存已清理`);
+    } catch (error) {
+      toast.error('缓存清理失败');
+    } finally {
+      setCacheLoading(false);
+    }
+  };
 
   // 加载系统配置
   const loadConfig = async () => {
@@ -382,6 +400,31 @@ export default function SystemConfigPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* 缓存管理 */}
+      <Card className="mt-6 bg-white border-0 shadow-lg overflow-hidden">
+        <CardHeader>
+          <CardTitle>缓存管理</CardTitle>
+          <CardDescription>清理系统缓存以刷新数据</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <Button variant="outline" onClick={() => clearCache('contest')} disabled={cacheLoading}>
+              🏆 活动缓存
+            </Button>
+            <Button variant="outline" onClick={() => clearCache('settings')} disabled={cacheLoading}>
+              ⚙️ 设置缓存
+            </Button>
+            <Button variant="outline" onClick={() => clearCache('translation')} disabled={cacheLoading}>
+              🌐 翻译缓存
+            </Button>
+            <Button variant="destructive" onClick={() => clearCache('all')} disabled={cacheLoading}>
+              🗑️ 清除全部
+            </Button>
+          </div>
+          {cacheLoading && <p className="text-sm text-gray-500 mt-2">清理中...</p>}
+        </CardContent>
+      </Card>
     </div>
   );
 } 

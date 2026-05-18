@@ -58,6 +58,7 @@ export async function GET(request: Request) {
         email: true,
         role: true,
         avatar: true,
+        status: true,
         createdAt: true,
         _count: {
           select: {
@@ -70,6 +71,15 @@ export async function GET(request: Request) {
       take: limit
     });
 
+    // 批量获取用户投票数（避免 N+1）
+    const userIds = users.map(u => u.id);
+    const voteCounts = await prisma.voteRecord.groupBy({
+      by: ['userId'],
+      where: { userId: { in: userIds } },
+      _count: { id: true }
+    });
+    const voteCountMap = new Map(voteCounts.map(v => [v.userId, v._count.id]));
+
     // 格式化返回数据
     const formattedUsers = users.map(user => ({
       id: user.id.toString(), // 转换为字符串以匹配前端类型定义
@@ -79,9 +89,9 @@ export async function GET(request: Request) {
       role: user.role,
       avatar: user.avatar,
       createdAt: user.createdAt.toISOString(),
-      status: 'active', // 默认为活跃状态
+      status: user.status,
       worksCount: user._count.works,
-      votesCount: 0 // 暂时没有投票数据
+      votesCount: voteCountMap.get(user.id) || 0
     }));
 
     // 获取总数

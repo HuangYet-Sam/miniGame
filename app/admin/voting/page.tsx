@@ -137,7 +137,32 @@ export default function VotingPage() {
     abnormalVotes: 0,
     votingRate: 0
   });
-  
+
+  // 深度分析相关状态
+  const [analysisType, setAnalysisType] = useState('overview');
+  const [analysisStartDate, setAnalysisStartDate] = useState('');
+  const [analysisEndDate, setAnalysisEndDate] = useState('');
+  const [analysisData, setAnalysisData] = useState<any>(null);
+  const [analysisLoading, setAnalysisLoading] = useState(false);
+
+  // 异常检测相关状态
+  const [anomalyThreshold, setAnomalyThreshold] = useState(20);
+  const [anomalyTimeWindow, setAnomalyTimeWindow] = useState(60);
+  const [anomalyStartDate, setAnomalyStartDate] = useState('');
+  const [anomalyEndDate, setAnomalyEndDate] = useState('');
+  const [anomalyData, setAnomalyData] = useState<any>(null);
+  const [anomalyLoading, setAnomalyLoading] = useState(false);
+
+  // 工具箱相关状态
+  const [toolLoading, setToolLoading] = useState(false);
+  const [toolResult, setToolResult] = useState<string>('');
+
+  // 数据导出相关状态
+  const [exportFormat, setExportFormat] = useState('json');
+  const [exportStartDate, setExportStartDate] = useState('');
+  const [exportEndDate, setExportEndDate] = useState('');
+  const [exportLoading, setExportLoading] = useState(false);
+
   useEffect(() => {
     if (activeTab === 'settings') {
       fetchVotingSettings();
@@ -196,6 +221,113 @@ export default function VotingPage() {
       console.error('投票统计数据获取错误:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchAnalysis = async () => {
+    setAnalysisLoading(true);
+    try {
+      const params = new URLSearchParams({ type: analysisType });
+      if (analysisStartDate) params.append('startDate', analysisStartDate);
+      if (analysisEndDate) params.append('endDate', analysisEndDate);
+      
+      const res = await fetch(`/api/admin/voting/analysis?${params}`);
+      if (!res.ok) throw new Error('获取分析数据失败');
+      const data = await res.json();
+      setAnalysisData(data);
+    } catch (error) {
+      console.error('分析数据获取错误:', error);
+      toast.error('获取分析数据失败');
+    } finally {
+      setAnalysisLoading(false);
+    }
+  };
+
+  const fetchAnomaly = async () => {
+    setAnomalyLoading(true);
+    try {
+      const params = new URLSearchParams({
+        threshold: String(anomalyThreshold),
+        timeWindow: String(anomalyTimeWindow),
+      });
+      if (anomalyStartDate) params.append('startDate', anomalyStartDate);
+      if (anomalyEndDate) params.append('endDate', anomalyEndDate);
+      
+      const res = await fetch(`/api/admin/voting/anomaly?${params}`);
+      if (!res.ok) throw new Error('获取异常检测数据失败');
+      const data = await res.json();
+      setAnomalyData(data);
+    } catch (error) {
+      console.error('异常检测错误:', error);
+      toast.error('异常检测失败');
+    } finally {
+      setAnomalyLoading(false);
+    }
+  };
+
+  const executeTool = async (action: 'resetVotes' | 'exportVotes' | 'detectAbnormal' | 'updateWorkStatus') => {
+    setToolLoading(true);
+    setToolResult('');
+    try {
+      const res = await fetch('/api/admin/voting/tools', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      });
+      if (!res.ok) throw new Error('工具执行失败');
+      const data = await res.json();
+      toast.success('操作执行成功');
+      setToolResult(JSON.stringify(data, null, 2));
+    } catch (error) {
+      console.error('工具执行错误:', error);
+      toast.error('操作执行失败');
+    } finally {
+      setToolLoading(false);
+    }
+  };
+
+  const convertToCSV = (data: any) => {
+    if (!data || !Array.isArray(data) || data.length === 0) return '';
+    const headers = Object.keys(data[0]);
+    const csvRows = [headers.join(',')];
+    for (const row of data) {
+      const values = headers.map(h => {
+        const val = row[h] ?? '';
+        return typeof val === 'string' && val.includes(',') ? `"${val}"` : val;
+      });
+      csvRows.push(values.join(','));
+    }
+    return csvRows.join('\n');
+  };
+
+  const handleExport = async () => {
+    setExportLoading(true);
+    try {
+      const params = new URLSearchParams({ format: exportFormat });
+      if (exportStartDate) params.append('startDate', exportStartDate);
+      if (exportEndDate) params.append('endDate', exportEndDate);
+      
+      const res = await fetch(`/api/admin/voting/export?${params}`);
+      if (!res.ok) throw new Error('导出失败');
+      
+      const data = await res.json();
+      
+      const blob = new Blob(
+        [exportFormat === 'json' ? JSON.stringify(data, null, 2) : convertToCSV(data)],
+        { type: exportFormat === 'json' ? 'application/json' : 'text/csv' }
+      );
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `voting-export-${new Date().toISOString().split('T')[0]}.${exportFormat}`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('数据导出成功');
+    } catch (error) {
+      console.error('导出错误:', error);
+      toast.error('导出失败');
+    } finally {
+      setExportLoading(false);
     }
   };
 
@@ -348,6 +480,34 @@ export default function VotingPage() {
                 >
                   <BarChart3 className="mr-2 h-4 w-4" />
                   📊 投票统计
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="analysis"
+                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-teal-500 data-[state=active]:text-white"
+                >
+                  <Activity className="mr-2 h-4 w-4" />
+                  📊 深度分析
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="anomaly"
+                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-500 data-[state=active]:to-orange-500 data-[state=active]:text-white"
+                >
+                  <AlertTriangle className="mr-2 h-4 w-4" />
+                  🚨 异常检测
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="tools"
+                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-yellow-500 data-[state=active]:to-amber-500 data-[state=active]:text-white"
+                >
+                  <RefreshCw className="mr-2 h-4 w-4" />
+                  🛠️ 工具箱
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="export"
+                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-indigo-500 data-[state=active]:to-violet-500 data-[state=active]:text-white"
+                >
+                  <Crown className="mr-2 h-4 w-4" />
+                  📥 数据导出
                 </TabsTrigger>
               </TabsList>
               
@@ -878,6 +1038,325 @@ export default function VotingPage() {
                     </CardContent>
                   </Card>
                 </div>
+              </TabsContent>
+
+              {/* Tab 3: 深度分析 */}
+              <TabsContent value="analysis" className="mt-6 pb-6">
+                <div className="space-y-6">
+                  <Card className="bg-white shadow-lg border-0">
+                    <CardHeader className="bg-gradient-to-r from-green-50 to-teal-50 pb-4">
+                      <div className="flex items-center">
+                        <div className="p-2 bg-gradient-to-r from-green-500 to-teal-500 rounded-lg mr-3 shadow-lg">
+                          <Activity className="h-5 w-5 text-white" />
+                        </div>
+                        <div>
+                          <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">📊 深度分析</CardTitle>
+                          <CardDescription className="text-sm text-gray-600">多维度投票数据分析</CardDescription>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="p-6">
+                      <div className="flex gap-4 items-end">
+                        <div>
+                          <Label className="text-sm font-medium text-gray-700">分析类型</Label>
+                          <Select value={analysisType} onValueChange={setAnalysisType}>
+                            <SelectTrigger className="w-40">
+                              <SelectValue placeholder="分析类型" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="overview">概览分析</SelectItem>
+                              <SelectItem value="time">时间分析</SelectItem>
+                              <SelectItem value="user">用户分析</SelectItem>
+                              <SelectItem value="work">作品分析</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium text-gray-700">开始日期</Label>
+                          <Input type="date" value={analysisStartDate} onChange={(e) => setAnalysisStartDate(e.target.value)} className="w-40" />
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium text-gray-700">结束日期</Label>
+                          <Input type="date" value={analysisEndDate} onChange={(e) => setAnalysisEndDate(e.target.value)} className="w-40" />
+                        </div>
+                        <Button onClick={fetchAnalysis} disabled={analysisLoading} className="bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white">
+                          {analysisLoading ? '分析中...' : '开始分析'}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {analysisLoading ? (
+                    <div className="space-y-4">
+                      <Skeleton className="h-[200px] w-full rounded-xl" />
+                      <Skeleton className="h-[150px] w-full rounded-xl" />
+                    </div>
+                  ) : analysisData ? (
+                    <Card className="bg-white shadow-lg border-0">
+                      <CardHeader className="bg-gradient-to-r from-green-50 to-teal-50 pb-4">
+                        <CardTitle className="text-lg font-bold text-gray-900">分析结果</CardTitle>
+                      </CardHeader>
+                      <CardContent className="p-6">
+                        <pre className="text-sm text-gray-600 whitespace-pre-wrap bg-gray-50 p-4 rounded-lg border border-gray-200 overflow-auto max-h-[600px]">
+                          {JSON.stringify(analysisData, null, 2)}
+                        </pre>
+                      </CardContent>
+                    </Card>
+                  ) : (
+                    <Card className="bg-white shadow-lg border-0">
+                      <CardContent className="p-12 text-center text-gray-500">
+                        <Activity className="mx-auto h-12 w-12 mb-4 text-gray-300" />
+                        <p>选择分析类型并点击「开始分析」查看结果</p>
+                      </CardContent>
+                    </Card>
+                  )}
+                </div>
+              </TabsContent>
+
+              {/* Tab 4: 异常检测 */}
+              <TabsContent value="anomaly" className="mt-6 pb-6">
+                <div className="space-y-6">
+                  <Card className="bg-white shadow-lg border-0">
+                    <CardHeader className="bg-gradient-to-r from-red-50 to-orange-50 pb-4">
+                      <div className="flex items-center">
+                        <div className="p-2 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg mr-3 shadow-lg">
+                          <AlertTriangle className="h-5 w-5 text-white" />
+                        </div>
+                        <div>
+                          <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">🚨 异常投票检测</CardTitle>
+                          <CardDescription className="text-sm text-gray-600">检测可疑的投票模式</CardDescription>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="p-6">
+                      <div className="flex gap-4 items-end flex-wrap">
+                        <div>
+                          <Label className="text-sm font-medium text-gray-700">投票次数阈值</Label>
+                          <Input type="number" value={anomalyThreshold} onChange={(e) => setAnomalyThreshold(Number(e.target.value))} className="w-32" />
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium text-gray-700">时间窗口（分钟）</Label>
+                          <Input type="number" value={anomalyTimeWindow} onChange={(e) => setAnomalyTimeWindow(Number(e.target.value))} className="w-32" />
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium text-gray-700">开始日期</Label>
+                          <Input type="date" value={anomalyStartDate} onChange={(e) => setAnomalyStartDate(e.target.value)} className="w-40" />
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium text-gray-700">结束日期</Label>
+                          <Input type="date" value={anomalyEndDate} onChange={(e) => setAnomalyEndDate(e.target.value)} className="w-40" />
+                        </div>
+                        <Button onClick={fetchAnomaly} disabled={anomalyLoading} className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white">
+                          {anomalyLoading ? '检测中...' : '检测异常'}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {anomalyLoading ? (
+                    <div className="space-y-4">
+                      <Skeleton className="h-[200px] w-full rounded-xl" />
+                      <Skeleton className="h-[150px] w-full rounded-xl" />
+                    </div>
+                  ) : anomalyData?.suspiciousIps?.length > 0 ? (
+                    <Card className="bg-white shadow-lg border-0">
+                      <CardHeader className="bg-gradient-to-r from-red-50 to-orange-50 pb-4">
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-lg font-bold text-gray-900">可疑 IP 列表</CardTitle>
+                          <Badge variant="destructive">{anomalyData.suspiciousIps.length} 个可疑</Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="p-6">
+                        <div className="rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+                          <Table>
+                            <TableHeader className="bg-gradient-to-r from-gray-50 to-red-50">
+                              <TableRow>
+                                <TableHead className="font-semibold text-gray-700">IP 地址</TableHead>
+                                <TableHead className="font-semibold text-gray-700">投票次数</TableHead>
+                                <TableHead className="font-semibold text-gray-700">投票作品数</TableHead>
+                                <TableHead className="font-semibold text-gray-700">首次投票</TableHead>
+                                <TableHead className="font-semibold text-gray-700">最后投票</TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {anomalyData.suspiciousIps.map((item: any) => (
+                                <TableRow key={item.ip} className="hover:bg-red-50/50 transition-colors">
+                                  <TableCell className="font-mono font-medium">{item.ip}</TableCell>
+                                  <TableCell><Badge variant="destructive">{item.vote_count}</Badge></TableCell>
+                                  <TableCell>{item.unique_works}</TableCell>
+                                  <TableCell className="text-gray-600">{item.first_vote}</TableCell>
+                                  <TableCell className="text-gray-600">{item.last_vote}</TableCell>
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ) : anomalyData ? (
+                    <Card className="bg-white shadow-lg border-0">
+                      <CardContent className="p-12 text-center text-gray-500">
+                        <AlertTriangle className="mx-auto h-12 w-12 mb-4 text-green-500" />
+                        <p className="text-lg font-medium">未检测到异常投票行为</p>
+                        <p className="text-sm text-gray-400 mt-2">当前参数下所有投票记录均正常</p>
+                      </CardContent>
+                    </Card>
+                  ) : (
+                    <Card className="bg-white shadow-lg border-0">
+                      <CardContent className="p-12 text-center text-gray-500">
+                        <AlertTriangle className="mx-auto h-12 w-12 mb-4 text-gray-300" />
+                        <p>设置检测参数并点击「检测异常」开始扫描</p>
+                      </CardContent>
+                    </Card>
+                  )}
+                </div>
+              </TabsContent>
+
+              {/* Tab 5: 工具箱 */}
+              <TabsContent value="tools" className="mt-6 pb-6">
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* 重算票数 */}
+                    <Card className="bg-white shadow-lg border-0">
+                      <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 pb-4">
+                        <div className="flex items-center">
+                          <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg mr-3 shadow-lg">
+                            <RefreshCw className="h-5 w-5 text-white" />
+                          </div>
+                          <div>
+                            <CardTitle className="text-lg font-bold text-gray-900">重算作品票数</CardTitle>
+                            <CardDescription className="text-sm text-gray-600">重新计算所有作品的投票总数</CardDescription>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="p-6">
+                        <Button
+                          onClick={() => executeTool('resetVotes')}
+                          disabled={toolLoading}
+                          className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white"
+                        >
+                          {toolLoading ? '执行中...' : '执行重算'}
+                        </Button>
+                      </CardContent>
+                    </Card>
+
+                    {/* 检测异常 */}
+                    <Card className="bg-white shadow-lg border-0">
+                      <CardHeader className="bg-gradient-to-r from-orange-50 to-red-50 pb-4">
+                        <div className="flex items-center">
+                          <div className="p-2 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg mr-3 shadow-lg">
+                            <AlertTriangle className="h-5 w-5 text-white" />
+                          </div>
+                          <div>
+                            <CardTitle className="text-lg font-bold text-gray-900">快速异常检测</CardTitle>
+                            <CardDescription className="text-sm text-gray-600">快速扫描异常投票记录</CardDescription>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="p-6">
+                        <Button
+                          onClick={() => executeTool('detectAbnormal')}
+                          disabled={toolLoading}
+                          variant="outline"
+                          className="border-orange-200 text-orange-600 hover:bg-orange-50"
+                        >
+                          {toolLoading ? '扫描中...' : '开始扫描'}
+                        </Button>
+                      </CardContent>
+                    </Card>
+
+                    {/* 更新作品状态 */}
+                    <Card className="bg-white shadow-lg border-0">
+                      <CardHeader className="bg-gradient-to-r from-green-50 to-teal-50 pb-4">
+                        <div className="flex items-center">
+                          <div className="p-2 bg-gradient-to-r from-green-500 to-teal-500 rounded-lg mr-3 shadow-lg">
+                            <Target className="h-5 w-5 text-white" />
+                          </div>
+                          <div>
+                            <CardTitle className="text-lg font-bold text-gray-900">同步作品投票状态</CardTitle>
+                            <CardDescription className="text-sm text-gray-600">将作品的投票状态与设置同步</CardDescription>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="p-6">
+                        <Button
+                          onClick={() => executeTool('updateWorkStatus')}
+                          disabled={toolLoading}
+                          variant="outline"
+                          className="border-green-200 text-green-600 hover:bg-green-50"
+                        >
+                          {toolLoading ? '同步中...' : '执行同步'}
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* 工具执行结果 */}
+                  {toolResult && (
+                    <Card className="bg-white shadow-lg border-0">
+                      <CardHeader className="bg-gradient-to-r from-gray-50 to-blue-50 pb-4">
+                        <CardTitle className="text-lg font-bold text-gray-900">执行结果</CardTitle>
+                      </CardHeader>
+                      <CardContent className="p-6">
+                        <pre className="text-sm text-gray-600 whitespace-pre-wrap bg-gray-50 p-4 rounded-lg border border-gray-200 overflow-auto max-h-[400px]">
+                          {toolResult}
+                        </pre>
+                      </CardContent>
+                    </Card>
+                  )}
+                </div>
+              </TabsContent>
+
+              {/* Tab 6: 数据导出 */}
+              <TabsContent value="export" className="mt-6 pb-6">
+                <Card className="bg-white shadow-lg border-0">
+                  <CardHeader className="bg-gradient-to-r from-indigo-50 to-violet-50 pb-4">
+                    <div className="flex items-center">
+                      <div className="p-2 bg-gradient-to-r from-indigo-500 to-violet-500 rounded-lg mr-3 shadow-lg">
+                        <Crown className="h-5 w-5 text-white" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">📥 投票数据导出</CardTitle>
+                        <CardDescription className="text-sm text-gray-600">导出投票记录为 CSV 或 JSON 格式</CardDescription>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="p-6">
+                    <div className="space-y-4">
+                      <div className="flex gap-4 items-end flex-wrap">
+                        <div>
+                          <Label className="text-sm font-medium text-gray-700">导出格式</Label>
+                          <Select value={exportFormat} onValueChange={setExportFormat}>
+                            <SelectTrigger className="w-32">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="json">JSON</SelectItem>
+                              <SelectItem value="csv">CSV</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium text-gray-700">开始日期</Label>
+                          <Input type="date" value={exportStartDate} onChange={(e) => setExportStartDate(e.target.value)} className="w-40" />
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium text-gray-700">结束日期</Label>
+                          <Input type="date" value={exportEndDate} onChange={(e) => setExportEndDate(e.target.value)} className="w-40" />
+                        </div>
+                        <div className="flex items-end">
+                          <Button
+                            onClick={handleExport}
+                            disabled={exportLoading}
+                            className="bg-gradient-to-r from-indigo-500 to-violet-500 hover:from-indigo-600 hover:to-violet-600 text-white"
+                          >
+                            {exportLoading ? '导出中...' : '📥 导出数据'}
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
               </TabsContent>
             </Tabs>
           </div>

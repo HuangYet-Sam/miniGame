@@ -557,10 +557,15 @@ export default function AdminDashboard() {
         bg: 'bg-gradient-to-br from-gray-500 to-gray-600' 
       };
       
+      // 防止 NaN: 确保change值不包含NaN
+      const safeChange = stat.change && stat.change !== 'NaN%' && !String(stat.change).includes('NaN') 
+        ? stat.change 
+        : '0%';
+
       return {
         title: stat.label,
         value: stat.value,
-        change: stat.change,
+        change: safeChange,
         trend: stat.trend,
         icon: config.icon,
         iconBg: config.bg,

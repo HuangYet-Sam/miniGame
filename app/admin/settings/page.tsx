@@ -240,13 +240,30 @@ export default function SettingsPage() {
   };
 
   // 删除Logo
-  const handleDeleteLogo = () => {
+  const handleDeleteLogo = async () => {
+    // 清除前端预览
     setLogoPreview('');
     setSiteSettings(prev => ({ ...prev, logoUrl: '' }));
-    toast({
-      title: "删除成功",
-      description: "Logo已删除",
-    });
+    
+    // 同步到后端
+    try {
+      await fetch('/api/admin/settings/site', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...siteSettings, logoUrl: '' })
+      });
+      toast({
+        title: "删除成功",
+        description: "Logo已删除",
+      });
+    } catch (error) {
+      console.error('删除Logo失败:', error);
+      toast({
+        title: "删除失败",
+        description: "Logo删除同步到后端失败，请重试",
+        variant: "destructive",
+      });
+    }
   };
 
   // 触发Favicon文件选择
@@ -329,13 +346,30 @@ export default function SettingsPage() {
   };
 
   // 删除Favicon
-  const handleDeleteFavicon = () => {
+  const handleDeleteFavicon = async () => {
+    // 清除前端预览
     setFaviconPreview('');
     setSiteSettings(prev => ({ ...prev, faviconUrl: '' }));
-    toast({
-      title: "删除成功",
-      description: "Favicon已删除",
-    });
+    
+    // 同步到后端
+    try {
+      await fetch('/api/admin/settings/site', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...siteSettings, faviconUrl: '' })
+      });
+      toast({
+        title: "删除成功",
+        description: "Favicon已删除",
+      });
+    } catch (error) {
+      console.error('删除Favicon失败:', error);
+      toast({
+        title: "删除失败",
+        description: "Favicon删除同步到后端失败，请重试",
+        variant: "destructive",
+      });
+    }
   };
   
   return (

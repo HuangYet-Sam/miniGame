@@ -124,10 +124,17 @@ export async function GET(request: NextRequest) {
     // 获取按地区统计的投票数据（简化版，实际可能需要IP地理位置服务）
     const votesByRegion = await getVotesByRegion();
     
+    // 为 topWorks 添加 percentage 字段
+    const topWorksTotalVotes = topWorks.reduce((sum: number, item: any) => sum + item.votes, 0);
+    const topWorksWithPercentage = topWorks.map((item: any) => ({
+      ...item,
+      percentage: topWorksTotalVotes > 0 ? ((item.votes / topWorksTotalVotes) * 100).toFixed(1) + '%' : '0%'
+    }));
+    
     return NextResponse.json({
       totalVotes,
       totalVoters,
-      topWorks,
+      topWorks: topWorksWithPercentage,
       votesByDay,
       votesByHour,
       votesByRegion,
@@ -160,11 +167,16 @@ async function getVotesByDay(startDate: Date | null) {
     ORDER BY date ASC
   `;
   
-  // 格式化结果
-  return (votesPerDay as any[]).map(item => ({
-    date: item.date.toISOString().split('T')[0],
-    votes: Number(item.count)
-  }));
+  // 格式化结果，并计算累计投票数
+  let cumulative = 0;
+  return (votesPerDay as any[]).map(item => {
+    cumulative += Number(item.count);
+    return {
+      date: item.date.toISOString().split('T')[0],
+      votes: Number(item.count),
+      cumulative
+    };
+  });
 }
 
 // 获取按小时统计的投票数据
