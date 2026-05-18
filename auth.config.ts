@@ -17,6 +17,7 @@ export const authConfig = {
     callbackUrl: {
       name: process.env.NODE_ENV === 'production' ? '__Secure-next-auth.callback-url' : 'next-auth.callback-url',
       options: {
+        httpOnly: true,
         sameSite: 'lax',
         path: '/',
         secure: process.env.NODE_ENV === 'production',
@@ -42,7 +43,7 @@ export const authConfig = {
     signOut: "/",
     error: "/login",
   },
-  debug: true,
+  debug: process.env.NODE_ENV === 'development',
   callbacks: {
     authorized({ auth, request }) {
       const isLoggedIn = !!auth?.user;

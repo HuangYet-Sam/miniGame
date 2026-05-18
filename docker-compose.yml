@@ -1,6 +1,7 @@
 version: '3.8'
 
 # Docker Compose file for Next.js app with MySQL database
+# 使用 .env 文件或环境变量替换所有占位符
 
 services:
   # Next.js App Service
@@ -10,12 +11,12 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        DATABASE_URL: "mysql://minigame:HSxy@123@db:3306/minigame_db"
-        NEXTAUTH_SECRET: "d5c7e5f3c9b8a2e4d6c7b8a9e5f3c2d1b4e7a9c6d3f2b5e8a7c4d1f6e3b9a2"
-        NEXTAUTH_URL: "https://minigame.gdhsc.edu.cn"
-        NEXT_PUBLIC_APP_URL: "https://minigame.gdhsc.edu.cn"
-        TENCENT_SECRET_ID: "AKIDBUdbNvIUYP5vhHeppdEbnpeGgw3xeBYi"
-        TENCENT_SECRET_KEY: "0qVyMZlmaBaprgIj00rUzIONLApIapum"
+        DATABASE_URL: "${DATABASE_URL}"
+        NEXTAUTH_SECRET: "${NEXTAUTH_SECRET}"
+        NEXTAUTH_URL: "${NEXTAUTH_URL}"
+        NEXT_PUBLIC_APP_URL: "${NEXT_PUBLIC_APP_URL}"
+        TENCENT_SECRET_ID: "${TENCENT_SECRET_ID}"
+        TENCENT_SECRET_KEY: "${TENCENT_SECRET_KEY}"
     # Restart the container automatically if it fails
     restart: always
     # Map port 3000 on the host to port 3000 in the container
@@ -24,21 +25,19 @@ services:
     # Environment variables for the Next.js app
     environment:
       # Database URL for Prisma to connect to the db service
-      DATABASE_URL: "mysql://minigame:HSxy@123@db:3306/minigame_db"
+      DATABASE_URL: "${DATABASE_URL}"
       
       # NEXTAUTH_URL is crucial for NextAuth to work correctly.
       # This should be the final, public-facing URL of your application.
-      # This should be the final, public-facing URL of your application.
-      NEXTAUTH_URL: "https://minigame.gdhsc.edu.cn" 
+      NEXTAUTH_URL: "${NEXTAUTH_URL}"
       
       # A secret for NextAuth for signing tokens. 
       # Generate a strong, random secret for production.
       # You can generate one with: openssl rand -base64 32
-      NEXTAUTH_SECRET: "d5c7e5f3c9b8a2e4d6c7b8a9e5f3c2d1b4e7a9c6d3f2b5e8a7c4d1f6e3b9a2" 
+      NEXTAUTH_SECRET: "${NEXTAUTH_SECRET}"
 
       # Public URL for the application, useful for client-side code
-      # This should also be the final, public-facing URL.
-      NEXT_PUBLIC_APP_URL: "https://minigame.gdhsc.edu.cn"
+      NEXT_PUBLIC_APP_URL: "${NEXT_PUBLIC_APP_URL}"
 
     # This service depends on the db service. It will start after the db service is ready.
     depends_on:
@@ -46,6 +45,13 @@ services:
     # Connect this service to our custom network
     networks:
       - minigames-net
+    # Health check for container orchestration
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
   # MySQL Database Service
   db:
@@ -55,11 +61,11 @@ services:
     restart: always
     # Environment variables to configure MySQL
     environment:
-      MYSQL_DATABASE: "minigame_db"
-      MYSQL_USER: "minigame"
-      MYSQL_PASSWORD: "HSxy@123"
+      MYSQL_DATABASE: "${MYSQL_DATABASE}"
+      MYSQL_USER: "${MYSQL_USER}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD}"
       # IMPORTANT: Set a strong, unique password for the root user in production
-      MYSQL_ROOT_PASSWORD: "a-very-strong-root-password"
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD}"
     # Map a named volume to the MySQL data directory for data persistence
     # Also mount an initialization scripts directory
     volumes:

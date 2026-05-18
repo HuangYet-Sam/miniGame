@@ -23,6 +23,8 @@ model User {
   votes       VoteRecord[]
   works       Work[]
   workReviews WorkReview[]
+
+  @@index([role, status])
 }
 
 model Work {
@@ -59,6 +61,9 @@ model Work {
   workReviews         WorkReview[]
 
   @@index([userId], map: "Work_userId_fkey")
+  @@index([status, isActive])
+  @@index([category, year])
+  @@index([createdAt])
 }
 
 model Author {
@@ -85,12 +90,15 @@ model VoteRecord {
   workId   Int
   userId   Int?
   voteDate DateTime @default(now())
+  voteDay  String
   user     User?    @relation(fields: [userId], references: [id])
   work     Work     @relation(fields: [workId], references: [id], onDelete: Cascade)
 
-  @@unique([ip, workId, voteDate])
+  @@unique([ip, workId, voteDay])
   @@index([workId], map: "VoteRecord_workId_fkey")
   @@index([userId], map: "VoteRecord_userId_fkey")
+  @@index([ip, voteDay])
+  @@index([workId, voteDay])
 }
 
 model WorkReview {

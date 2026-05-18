@@ -153,33 +153,42 @@ export async function GET(request: NextRequest) {
         orderBy = { createdAt: "desc" };
     }
     
-    // 查询作品
-    const works = await prisma.work.findMany({
-      where,
-      skip,
-      take: limit,
-      orderBy,
-      include: {
-        authors: true,
-        user: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            avatar: true
+    // 查询作品（使用 include 一次性获取关联数据，避免 N+1 查询）
+    const [works, total] = await Promise.all([
+      prisma.work.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy,
+        include: {
+          authors: true,
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              avatar: true
+            }
+          },
+          _count: {
+            select: {
+              voteRecords: true,
+              viewRecords: true,
+              playRecords: true
+            }
           }
-        }
-      },
-    });
+        },
+      }),
+      prisma.work.count({ where }),
+    ])
     
-    // 获取所有作品的投票数排名
+    // 获取当前分页作品的投票数排名（仅查询已通过且激活的作品）
     let voteRankings: Record<number, number> = {};
     if (works.length > 0) {
-      // 如果需要计算排名，查询所有作品的投票数
       const allWorks = await prisma.work.findMany({
         where: {
-          status: "approved", // 只计算已通过审核的作品
-          isActive: true,     // 只计算激活的作品
+          status: "approved",
+          isActive: true,
         },
         select: {
           id: true,
@@ -190,15 +199,17 @@ export async function GET(request: NextRequest) {
         }
       });
       
-      // 计算排名（相同票数的作品排名相同）
       let currentRank = 1;
       let previousVotes: number | null = null;
       
       allWorks.forEach((work, index) => {
         if (previousVotes !== null && work.votes < previousVotes) {
-          currentRank = index + 1; // 更新排名
+          currentRank = index + 1;
         }
-        voteRankings[work.id] = currentRank;
+        // 仅记录当前页作品的排名，减少内存占用
+        if (works.some(w => w.id === work.id)) {
+          voteRankings[work.id] = currentRank;
+        }
         previousVotes = work.votes;
       });
     }
@@ -228,9 +239,6 @@ export async function GET(request: NextRequest) {
         voteRank,
       };
     });
-    
-    // 获取总数量
-    const total = await prisma.work.count({ where });
     
     // 计算是否有更多数据
     const hasMore = skip + works.length < total;

@@ -4,39 +4,16 @@ import { prisma } from '@/lib/prisma'
 import { isFeatureEnabled } from '@/lib/system-config'
 import { auth } from '@/auth'
 
-// 简单的内存限流器
-const rateLimiter = {
-  // 存储IP及其请求时间戳
-  requests: new Map<string, number[]>(),
-  
-  // 清理过期请求记录
-  cleanup() {
-    const now = Date.now()
-    for (const [ip, timestamps] of this.requests.entries()) {
-      const validTimestamps = timestamps.filter(ts => now - ts < 60000) // 保留1分钟内的记录
-      if (validTimestamps.length === 0) {
-        this.requests.delete(ip)
-      } else {
-        this.requests.set(ip, validTimestamps)
-      }
+// 数据库限流器 - 检查最近1分钟内该IP的投票数
+async function isRateLimited(ip: string): Promise<boolean> {
+  const oneMinuteAgo = new Date(Date.now() - 60000)
+  const recentVotes = await prisma.voteRecord.count({
+    where: {
+      ip,
+      voteDate: { gte: oneMinuteAgo }
     }
-  },
-  
-  // 检查是否超出限制 (每IP每分钟最多5次请求)
-  isRateLimited(ip: string): boolean {
-    const now = Date.now()
-    this.cleanup()
-    
-    const timestamps = this.requests.get(ip) || []
-    const recentRequests = timestamps.filter(ts => now - ts < 60000)
-    
-    if (recentRequests.length >= 5) {
-      return true
-    }
-    
-    this.requests.set(ip, [...recentRequests, now])
-    return false
-  }
+  })
+  return recentVotes >= 5
 }
 
 // 获取投票配置
@@ -171,7 +148,7 @@ export async function POST(request: Request) {
     const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown'
     
     // 检查请求限流
-    if (rateLimiter.isRateLimited(ip)) {
+    if (await isRateLimited(ip)) {
       console.log(`IP ${ip} 请求频率过高，已限流`)
       return NextResponse.json(
         { error: '投票过于频繁，请等待1分钟后再试' },
@@ -183,6 +160,7 @@ export async function POST(request: Request) {
     
     const today = new Date()
     today.setHours(0, 0, 0, 0) // 设置为当天的开始时间
+    const todayStr = new Date().toISOString().split('T')[0]
     
     // 获取请求体中的作品ID
     const { workId } = await request.json()
@@ -192,9 +170,7 @@ export async function POST(request: Request) {
     return await prisma.$transaction(async (tx: any) => {
       // 检查该IP/用户今天的投票次数
       const whereCondition: any = {
-        voteDate: {
-          gte: today
-        }
+        voteDay: todayStr
       }
 
       // 如果需要登录，按用户ID统计；否则按IP统计
@@ -256,7 +232,8 @@ export async function POST(request: Request) {
         data: {
           ip,
           workId,
-          userId: userId || undefined
+          userId: userId || undefined,
+          voteDay: todayStr
         }
       })
       

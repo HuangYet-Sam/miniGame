@@ -35,6 +35,7 @@ const MEMORY_CACHE_TTL = 30 * 60 * 1000;
 class TranslationCacheService {
   private memoryCache: MemoryCache = {};
   private memoryCacheSize = 0;
+  private initialized = false;
 
   /**
    * 生成缓存键
@@ -283,6 +284,59 @@ class TranslationCacheService {
       console.log(`Cleaned up ${result.count} expired translation cache records`);
     } catch (error) {
       console.error('清理过期缓存失败:', error);
+    }
+  }
+
+  /**
+   * 预热缓存：从数据库预加载高频翻译到内存
+   */
+  async warmup(): Promise<void> {
+    if (this.initialized) return
+
+    try {
+      const warmupSize = parseInt(
+        process.env.TRANSLATION_CACHE_WARMUP_SIZE || '500',
+        10
+      )
+      const clampedSize = Math.min(Math.max(warmupSize, 0), MAX_MEMORY_CACHE_SIZE)
+
+      // 查询命中次数最高的翻译缓存
+      const topCaches = await prisma.translationCache.findMany({
+        where: {
+          expiresAt: { gt: new Date() },
+        },
+        orderBy: [
+          { hitCount: 'desc' },
+          { lastUsedAt: 'desc' },
+        ],
+        take: clampedSize,
+      })
+
+      let loaded = 0
+      for (const cache of topCaches) {
+        if (this.memoryCacheSize >= MAX_MEMORY_CACHE_SIZE) break
+
+        const cacheKey = `${cache.sourceLocale}-${cache.targetLocale}-${this.hashString(cache.sourceText)}`
+        // 仅在内存中不存在时才预加载
+        if (!this.memoryCache[cacheKey]) {
+          this.memoryCache[cacheKey] = {
+            text: cache.translatedText,
+            timestamp: Date.now(),
+            hitCount: cache.hitCount,
+          }
+          this.memoryCacheSize++
+          loaded++
+        }
+      }
+
+      this.initialized = true
+      console.log(
+        `✅ Translation cache warmup completed: ${loaded}/${topCaches.length} entries loaded (target: ${clampedSize})`
+      )
+    } catch (error) {
+      // 预热失败不阻塞启动
+      console.error('⚠️ Translation cache warmup failed (non-blocking):', error)
+      this.initialized = true // 标记为已初始化，避免反复重试
     }
   }
 

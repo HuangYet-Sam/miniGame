@@ -45,6 +45,35 @@ if (typeof window !== 'undefined') {
   throw new Error('This module should only be used in Node.js runtime');
 }
 
+// 登录失败次数限制
+const loginAttempts = new Map<string, { count: number; lockedUntil: number }>()
+
+function checkLoginAttempts(email: string): { allowed: boolean; remainingMs?: number } {
+  const record = loginAttempts.get(email)
+  if (!record) return { allowed: true }
+  if (record.count >= 5 && Date.now() < record.lockedUntil) {
+    return { allowed: false, remainingMs: record.lockedUntil - Date.now() }
+  }
+  // 锁定已过期，清除旧记录
+  if (record.count >= 5 && Date.now() >= record.lockedUntil) {
+    loginAttempts.delete(email)
+  }
+  return { allowed: true }
+}
+
+function recordLoginFailure(email: string): void {
+  const record = loginAttempts.get(email) || { count: 0, lockedUntil: 0 }
+  record.count += 1
+  if (record.count >= 5) {
+    record.lockedUntil = Date.now() + 15 * 60 * 1000
+  }
+  loginAttempts.set(email, record)
+}
+
+function clearLoginAttempts(email: string): void {
+  loginAttempts.delete(email)
+}
+
 export const config = {
   // 使用Node.js运行时
   runtime: "nodejs"
@@ -70,6 +99,14 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           return null;
         }
         
+        // 检查登录失败次数限制
+        const attemptCheck = checkLoginAttempts(email as string)
+        if (!attemptCheck.allowed) {
+          const remainingMinutes = Math.ceil((attemptCheck.remainingMs || 0) / 60000)
+          process.stderr.write(`[AUTH] Account temporarily locked: ${email}\n`);
+          throw new Error(`登录失败次数过多，请在 ${remainingMinutes} 分钟后重试`)
+        }
+        
         try {
           process.stderr.write(`[AUTH] Looking for user with email: ${email}\n`);
           const user = await prisma.user.findUnique({
@@ -78,6 +115,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           
           if (!user || !user.password) {
             process.stderr.write("[AUTH] User not found or no password\n");
+            recordLoginFailure(email as string)
             return null;
           }
           
@@ -87,6 +125,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           
           if (isValid) {
             process.stderr.write("[AUTH] Password valid, returning user\n");
+            clearLoginAttempts(email as string)
             return {
               id: user.id.toString(),
               email: user.email,
@@ -97,6 +136,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           }
           
           process.stderr.write("[AUTH] Password invalid\n");
+          recordLoginFailure(email as string)
           return null;
         } catch (error) {
           process.stderr.write(`[AUTH] Authentication error: ${error}\n`);

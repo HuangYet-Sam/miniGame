@@ -73,9 +73,12 @@ async function getSiteSettings() {
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   
+  const title = settings?.seoSettings?.metaTitle || DEFAULT_METADATA.title;
+  const description = settings?.seoSettings?.metaDescription || DEFAULT_METADATA.description;
+  
   return {
-    title: settings?.seoSettings?.metaTitle || DEFAULT_METADATA.title,
-    description: settings?.seoSettings?.metaDescription || DEFAULT_METADATA.description,
+    title,
+    description,
     keywords: settings?.seoSettings?.metaKeywords || DEFAULT_METADATA.keywords,
     generator: 'v0.dev',
     icons: {
@@ -86,5 +89,18 @@ export async function generateMetadata(): Promise<Metadata> {
       apple: { url: '/favicon/apple-touch-icon.svg', type: 'image/svg+xml' },
     },
     manifest: '/api/manifest',
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      locale: 'zh_CN',
+      alternateLocale: 'en_US',
+      siteName: settings?.siteName || DEFAULT_SETTINGS.siteName,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+    },
   };
 }

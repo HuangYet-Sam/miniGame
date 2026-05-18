@@ -1,16 +1,17 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   eslint: {
-    ignoreDuringBuilds: true,
+    ignoreDuringBuilds: process.env.SKIP_LINT === 'true',
   },
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: process.env.SKIP_TYPE_CHECK === 'true',
   },
   // Conditionally enable standalone output for Docker builds (BUILD_STANDALONE=true).
   // Disabled for local development on Windows to avoid symlink privilege issues.
   output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
   images: {
     domains: ['minigame.gdhsc.edu.cn'],
+    formats: ['image/webp', 'image/avif'],
   },
   poweredByHeader: false,
   reactStrictMode: false, // 关闭严格模式以减少渲染次数

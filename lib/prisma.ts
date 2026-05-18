@@ -45,6 +45,17 @@ function createPrismaClient() {
   } else {
     console.log('✅ Prisma Client initialized (translation disabled)')
   }
+
+  // 仅在 Node.js Runtime 下启用翻译中间件（兼容 edge runtime 检查）
+  if (process.env.NEXT_RUNTIME !== 'edge') {
+    try {
+      const { createTranslationMiddleware } = require('./auto-translation-middleware')
+      client.$use(createTranslationMiddleware())
+      console.log('✅ Translation middleware enabled (Node.js runtime)')
+    } catch (error) {
+      console.error('❌ Failed to enable translation middleware:', error)
+    }
+  }
   
   return client
 }
@@ -52,3 +63,12 @@ function createPrismaClient() {
 export const prisma = global.prisma ?? createPrismaClient()
 
 if (process.env.NODE_ENV !== 'production') global.prisma = prisma
+
+// 应用初始化时异步预热翻译缓存（仅 Node.js runtime）
+if (process.env.NEXT_RUNTIME !== 'edge') {
+  import('./translation-cache').then(({ translationCache }) => {
+    translationCache.warmup().catch((err) => {
+      console.error('⚠️ Translation cache warmup invocation failed:', err)
+    })
+  })
+}

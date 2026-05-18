@@ -1,5 +1,7 @@
 import { DropResult } from 'react-beautiful-dnd';
 
+export type Locale = 'zh' | 'en'
+
 export interface TimelineEvent {
   id: string;
   title: string;

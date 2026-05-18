@@ -5,6 +5,8 @@ import { v4 as uuidv4 } from "uuid";
 import { mkdir } from "fs/promises";
 import { getFileUploadConfig, isFeatureEnabled } from "@/lib/system-config";
 import { getUserFromRequest } from "@/lib/auth-server";
+import { getSafeFileExtension } from "@/lib/safe-upload";
+import { scanFile, isSuspiciousFile } from "@/lib/virus-scanner";
 
 export async function POST(request: NextRequest) {
   try {
@@ -67,8 +69,8 @@ export async function POST(request: NextRequest) {
         );
       }
     } else if (fileType === "game") {
-      const fileExt = file.name.split(".").pop()?.toLowerCase();
-      if (!fileExt || !uploadConfig.allowedTypes.includes(fileExt)) {
+      const fileExt = getSafeFileExtension(file.name);
+      if (!uploadConfig.allowedTypes.includes(fileExt)) {
         return NextResponse.json(
           { error: "不支持的游戏文件类型，请上传ZIP、RAR、7Z、EXE、DMG或APK文件" },
           { status: 400 }
@@ -84,7 +86,7 @@ export async function POST(request: NextRequest) {
     }
 
     // 获取文件后缀
-    const fileExt = file.name.split(".").pop();
+    const fileExt = getSafeFileExtension(file.name);
     
     // 生成唯一文件名
     const fileName = `${uuidv4()}.${fileExt}`;
@@ -120,6 +122,22 @@ export async function POST(request: NextRequest) {
     
     // 将文件内容转换为Buffer
     const buffer = Buffer.from(await file.arrayBuffer());
+    
+    // 病毒扫描检查
+    if (isSuspiciousFile(file.name, file.type)) {
+      return NextResponse.json(
+        { error: "检测到可疑文件类型，禁止上传" },
+        { status: 400 }
+      );
+    }
+    
+    const scanResult = await scanFile(buffer, file.name);
+    if (!scanResult.isSafe) {
+      return NextResponse.json(
+        { error: `文件安全检查未通过: ${scanResult.message}` },
+        { status: 400 }
+      );
+    }
     
     // 写入文件
     await writeFile(filePath, buffer);

@@ -3,6 +3,7 @@ import { writeFile, mkdir } from "fs/promises";
 import { v4 as uuidv4 } from "uuid";
 import path from "path";
 import { auth } from "@/auth";
+import { getSafeFileExtension } from "@/lib/safe-upload";
 
 export async function POST(request: NextRequest) {
   try {
@@ -70,8 +71,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 获取文件后缀
-    const fileExt = file.name.split(".").pop();
+    // 获取安全的文件后缀（防止路径遍历）
+    const fileExt = getSafeFileExtension(file.name);
     
     // 生成唯一文件名
     const fileName = `${uuidv4()}.${fileExt}`;
