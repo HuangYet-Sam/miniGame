@@ -44,7 +44,7 @@ Mini Game PLUS 是一个专为游戏开发比赛/活动设计的展示平台，�
 
 ## 技术栈
 
-- **前端框架**：Next.js 15.2.4 (React 19)
+- **前端框架**：Next.js 15.2.6 (React 19.2.1)
 - **样式解决方案**：TailwindCSS
 - **UI 组件库**：Radix UI
 - **工具库**：

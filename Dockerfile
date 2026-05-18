@@ -10,7 +10,7 @@ WORKDIR /app
 RUN npm install -g pnpm
 
 # Copy dependency-related files
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml .npmrc ./
 
 # Copy prisma schema
 # Ensure you have a `prisma` directory with `schema.prisma` if you use it
@@ -58,7 +58,7 @@ ENV TENCENT_SECRET_KEY=$TENCENT_SECRET_KEY
 ENV NODE_ENV=production
 
 # Build the Next.js application
-RUN pnpm build
+RUN BUILD_STANDALONE=true pnpm build
 
 
 # Stage 3: Production image

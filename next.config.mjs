@@ -6,10 +6,9 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  // The `output: 'standalone'` option has been removed for local development on Windows
-  // because it requires administrator privileges to create symlinks.
-  // For Docker deployment, you can add it back when building in the container.
-  output: 'standalone',
+  // Conditionally enable standalone output for Docker builds (BUILD_STANDALONE=true).
+  // Disabled for local development on Windows to avoid symlink privilege issues.
+  output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
   images: {
     domains: ['minigame.gdhsc.edu.cn'],
   },
