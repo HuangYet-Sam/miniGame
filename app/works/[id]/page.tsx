@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
+import PlayButton from './PlayButton';
 
 // 获取作品详情
 async function getWork(id: number) {
@@ -125,10 +126,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
         {/* 操作按钮 */}
         <div className="flex flex-wrap gap-4 mt-6">
           {work.demoUrl && (
-            <a href={work.demoUrl} target="_blank" rel="noopener noreferrer"
-              className="px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors">
-              🎮 在线试玩
-            </a>
+            <PlayButton workId={work.id} demoUrl={work.demoUrl} />
           )}
           {work.videoUrl && (
             <a href={work.videoUrl} target="_blank" rel="noopener noreferrer"
