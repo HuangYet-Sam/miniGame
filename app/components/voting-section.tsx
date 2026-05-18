@@ -181,7 +181,11 @@ export default function VotingSection() {
    }, [getCompleteRankings]);
  
  
-     const fetchWorks = useCallback(async (isLoadMore = false, preserveScroll = false) => {
+     // 用 ref 追踪 works 长度，避免 useCallback 依赖 works.length 导致回调重建
+    const worksLengthRef = useRef(works.length);
+    worksLengthRef.current = works.length;
+
+    const fetchWorks = useCallback(async (isLoadMore = false, preserveScroll = false) => {
     if (refreshing || (isLoadMore && isLoadingMore)) return;
     
     // 保存当前滚动位置
@@ -202,7 +206,7 @@ export default function VotingSection() {
       
       // 优化：分页加载逻辑
       const currentLimit = isLoadMore ? 10 : displayCount;
-      const currentOffset = isLoadMore ? works.length : 0;
+      const currentOffset = isLoadMore ? worksLengthRef.current : 0;
       
 
       
@@ -287,7 +291,7 @@ export default function VotingSection() {
         setRefreshing(false)
       }
     }
-  }, [refreshing, isLoadingMore, loading, selectedCategory, debouncedSearchQuery, displayCount, works.length, fetchWithLocale, t, fetchAllWorksForRanking, scrollContainerRef])
+  }, [refreshing, isLoadingMore, loading, selectedCategory, debouncedSearchQuery, displayCount, fetchWithLocale, t, fetchAllWorksForRanking, scrollContainerRef]) // works.length 已通过 worksLengthRef 追踪
   
   useEffect(() => {
     setLoading(true);

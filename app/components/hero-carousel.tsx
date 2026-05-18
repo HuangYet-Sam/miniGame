@@ -214,7 +214,7 @@ export default function HeroCarousel() {
         <div className="container mx-auto px-4 max-w-7xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 sm:gap-4 md:gap-6 lg:gap-0 items-center h-full pt-8 md:pt-10 lg:pt-12 pb-16 sm:pb-20">
             {/* Text Content */}
-            <div className="lg:col-span-7 space-y-3 sm:space-y-6 md:space-y-8 animate-fade-in">
+            <div key={currentSlide} className="lg:col-span-7 space-y-3 sm:space-y-6 md:space-y-8 animate-fade-in">
               <div className="space-y-3 sm:space-y-6">
                 <div className="flex items-center space-x-2 sm:space-x-3">
                   <div className={`w-1.5 sm:w-2 h-1.5 sm:h-2 bg-yellow-400 rounded-full animate-pulse`}></div>

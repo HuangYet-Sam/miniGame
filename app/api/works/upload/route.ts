@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
       const fileExt = getSafeFileExtension(file.name);
       if (!uploadConfig.allowedTypes.includes(fileExt)) {
         return NextResponse.json(
-          { error: "不支持的游戏文件类型，请上传ZIP、RAR、7Z、EXE、DMG或APK文件" },
+          { error: "不支持的游戏文件类型，请上传 ZIP、RAR、7Z、TAR、GZ、EXE、DMG 或 APK 格式的文件" },
           { status: 400 }
         );
       }

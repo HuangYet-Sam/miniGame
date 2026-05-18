@@ -52,30 +52,39 @@ export default function MyVotesPage() {
     }
   };
 
-  const fetchWorksInfo = async (ids: number[]) => {
-    try {
-      // 逐个获取作品信息（使用 works API 批量查询）
-      const worksInfo: Record<number, WorkInfo> = {};
-      
-      await Promise.all(
-        ids.map(async (id) => {
+  // 分批获取作品详情，每批最多10个并发请求，避免 N+1 问题
+  const fetchWorksBatch = async (ids: number[], batchSize = 10): Promise<Record<number, WorkInfo>> => {
+    const results: Record<number, WorkInfo> = {};
+    for (let i = 0; i < ids.length; i += batchSize) {
+      const batch = ids.slice(i, i + batchSize);
+      const responses = await Promise.all(
+        batch.map(async (id) => {
           try {
             const res = await fetch(`/api/works/${id}`);
-            if (res.ok) {
-              const data = await res.json();
-              worksInfo[id] = {
-                id: data.id,
-                title: data.title,
-                image: data.image,
-                votes: data.votes,
-              };
-            }
+            if (!res.ok) return null;
+            return { id, data: await res.json() };
           } catch {
-            // 单个作品获取失败不影响整体
+            return null;
           }
         })
       );
-      
+      responses.forEach((result) => {
+        if (result && result.data) {
+          results[result.id] = {
+            id: result.data.id,
+            title: result.data.title,
+            image: result.data.image,
+            votes: result.data.votes,
+          };
+        }
+      });
+    }
+    return results;
+  };
+
+  const fetchWorksInfo = async (ids: number[]) => {
+    try {
+      const worksInfo = await fetchWorksBatch(ids);
       setWorksMap(worksInfo);
     } catch (error) {
       console.error('获取作品信息失败:', error);

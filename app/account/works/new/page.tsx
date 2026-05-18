@@ -126,6 +126,17 @@ export default function NewWork() {
 
 
 
+  // 使用 ref 追踪 previewVideo 的最新值，用于组件卸载时释放 blob URL
+  const previewVideoRef = useRef<string | null>(null);
+  useEffect(() => {
+    previewVideoRef.current = previewVideo;
+    return () => {
+      if (previewVideoRef.current && previewVideoRef.current.startsWith('blob:')) {
+        URL.revokeObjectURL(previewVideoRef.current);
+      }
+    };
+  }, [previewVideo]);
+
   // 初始化逻辑
   useEffect(() => {
     // 当用户信息加载完成后，初始化团队成员
@@ -279,12 +290,13 @@ export default function NewWork() {
       return;
     }
     
-    // 创建本地预览
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      setPreviewVideo(e.target?.result as string);
-    };
-    reader.readAsDataURL(file);
+    // 创建本地预览（使用 createObjectURL 避免 OOM）
+    // 先释放旧的 blob URL
+    if (previewVideo && previewVideo.startsWith('blob:')) {
+      URL.revokeObjectURL(previewVideo);
+    }
+    const objectUrl = URL.createObjectURL(file);
+    setPreviewVideo(objectUrl);
     
     setIsVideoUploading(true);
     
@@ -413,28 +425,28 @@ export default function NewWork() {
       
       // 检查必填字段
       if (!member.name.trim()) {
-        toast.error(`团队成员 ${i + 1} 的姓名不能为空`);
+        toast.error(`团队成员 ${i + 1} ${t('works.errors.teamMemberNameRequired')}`);
         return;
       }
       
       if (!member.role.trim()) {
-        toast.error(`团队成员 ${i + 1} 的参与角色不能为空`);
+        toast.error(`团队成员 ${i + 1} ${t('works.errors.teamMemberRoleRequired')}`);
         return;
       }
       
       if (!member.teamType.trim()) {
-        toast.error(`团队成员 ${i + 1} 的队伍类型不能为空`);
+        toast.error(`团队成员 ${i + 1} ${t('works.errors.teamMemberTeamTypeRequired')}`);
         return;
       }
       
       // 所有队伍的学院和班级都是必填的
       if (!member.college?.trim()) {
-        toast.error(`团队成员 ${i + 1} 的学院不能为空`);
+        toast.error(`团队成员 ${i + 1} ${t('works.errors.teamMemberCollegeRequired')}`);
         return;
       }
       
       if (!member.className?.trim()) {
-        toast.error(`团队成员 ${i + 1} 的班级不能为空`);
+        toast.error(`团队成员 ${i + 1} ${t('works.errors.teamMemberClassRequired')}`);
         return;
       }
       

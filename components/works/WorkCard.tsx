@@ -143,21 +143,27 @@ const WorkCard: React.FC<WorkCardProps> = ({
       if (!currentStatus) {
         currentStatus = await fetchVoteStatus()
         if (!currentStatus?.canVote) {
-          toast.error('今日投票次数已用完')
+          toast.error(t('workCard.voteLimitReached'))
           return
         }
       } else if (!currentStatus.canVote) {
-        toast.error('今日投票次数已用完')
+        toast.error(t('workCard.voteLimitReached'))
         return
       }
       
-      const data = await fetchWithLocale<{ error?: string }>('/api/vote', {
+      const data = await fetchWithLocale<{ error?: string; success?: boolean }>('/api/vote', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ workId: work.id }),
       })
+      
+      // 检查API返回的错误
+      if (data.error || data.success === false) {
+        toast.error(data.error || t('workCard.voteFailed'))
+        return
+      }
       
       toast.success(t('workCard.voteSuccess'))
       // 更新本地投票数显示
@@ -186,7 +192,7 @@ const WorkCard: React.FC<WorkCardProps> = ({
       if (errorMessage.includes('频繁') || errorMessage.includes('上限') || errorMessage.includes('明天')) {
         toast.error(errorMessage, {
           duration: 5000,
-          description: '感谢您的支持！'
+          description: t('workCard.voteSupportThanks')
         })
       } else {
         toast.error(errorMessage)
@@ -348,7 +354,7 @@ const WorkCard: React.FC<WorkCardProps> = ({
               >
                 <Vote className={`w-3 h-3 mr-1 ${isVoting ? 'animate-bounce' : ''}`} />
                 {isVoting ? t('workCard.voting') : 
-                 (voteStatus && !voteStatus.canVote) ? '已达上限' : t('workCard.vote')}
+                 (voteStatus && !voteStatus.canVote) ? t('workCard.voteLimitReached') : t('workCard.vote')}
               </Button>
 
             </div>

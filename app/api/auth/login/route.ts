@@ -3,8 +3,50 @@ import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
 import { signJwtToken } from '@/lib/jwt';
 
+// 简单的内存限流器（IP 维度）
+const loginAttempts = new Map<string, { count: number; lockedUntil: number }>();
+
+function checkLoginRateLimit(ip: string): { allowed: boolean; message?: string } {
+  const now = Date.now();
+  const attempt = loginAttempts.get(ip);
+
+  if (attempt && attempt.lockedUntil > now) {
+    const remaining = Math.ceil((attempt.lockedUntil - now) / 60000);
+    return { allowed: false, message: `登录尝试过多，请${remaining}分钟后再试` };
+  }
+
+  return { allowed: true };
+}
+
+function recordFailedAttempt(ip: string) {
+  const now = Date.now();
+  const attempt = loginAttempts.get(ip) || { count: 0, lockedUntil: 0 };
+  attempt.count++;
+  if (attempt.count >= 5) {
+    attempt.lockedUntil = now + 15 * 60 * 1000; // 15分钟锁定
+    attempt.count = 0;
+  }
+  loginAttempts.set(ip, attempt);
+}
+
+function clearFailedAttempts(ip: string) {
+  loginAttempts.delete(ip);
+}
+
 export async function POST(request: NextRequest) {
   try {
+    // 获取客户端 IP 并检查速率限制
+    const clientIp = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+      || request.headers.get('x-real-ip')
+      || 'unknown';
+    const rateLimitResult = checkLoginRateLimit(clientIp);
+    if (!rateLimitResult.allowed) {
+      return NextResponse.json(
+        { error: rateLimitResult.message },
+        { status: 429 }
+      );
+    }
+
     const body = await request.json();
     const { email, password } = body;
 
@@ -30,6 +72,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (!user) {
+      recordFailedAttempt(clientIp);
       return NextResponse.json(
         { error: '邮箱或密码错误' },
         { status: 401 }
@@ -39,11 +82,15 @@ export async function POST(request: NextRequest) {
     // 验证密码
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
+      recordFailedAttempt(clientIp);
       return NextResponse.json(
         { error: '邮箱或密码错误' },
         { status: 401 }
       );
     }
+
+    // 登录成功，清除失败记录
+    clearFailedAttempts(clientIp);
 
     // 生成 JWT token
     const token = await signJwtToken({

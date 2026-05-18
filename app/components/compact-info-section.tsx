@@ -183,14 +183,14 @@ export default function CompactInfoSection() {
                   {/* Compact timeline container */}
                   {isTimelineExpanded && (
                     <div className="relative max-w-4xl mx-auto">
-                      {/* Central timeline line */}
-                      <div className="absolute left-1/2 transform -translate-x-1/2 w-0.5 sm:w-1 h-full bg-gradient-to-b from-cyan-400 via-purple-500 to-pink-500 rounded-full shadow-lg hidden sm:block"></div>
+                      {/* Central timeline line - 移动端在左侧，桌面端居中 */}
+                      <div className="absolute left-4 sm:left-1/2 sm:-translate-x-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-cyan-400 via-purple-500 to-pink-500 rounded-full shadow-lg"></div>
                     
                     <div className="space-y-6 sm:space-y-8 lg:space-y-10">
                       {eventInfo?.timeline?.map((phase, index) => (
-                        <div key={index} className={`relative flex items-stretch ${index % 2 === 0 ? 'justify-center sm:flex-row' : 'justify-center sm:flex-row-reverse'} min-h-[80px] sm:min-h-[100px]`}>
-                          {/* Timeline node */}
-                           <div className="absolute left-1/2 transform -translate-x-1/2 z-20 top-1/2 -translate-y-1/2 hidden sm:block">
+                        <div key={index} className={`relative flex items-stretch ${index % 2 === 0 ? 'justify-center sm:flex-row' : 'justify-center sm:flex-row-reverse'} min-h-[80px] sm:min-h-[100px] pl-10 sm:pl-0`}>
+                          {/* Timeline node - 移动端在左侧，桌面端居中 */}
+                           <div className="absolute left-4 sm:left-1/2 -translate-x-1/2 z-20 top-1/2 -translate-y-1/2">
                              <div className="relative">
                                <div
                                  className={`w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 rounded-full shadow-2xl border-2 sm:border-3 border-white/80 transform hover:scale-125 transition-all duration-300 ${

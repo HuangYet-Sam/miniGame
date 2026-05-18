@@ -425,6 +425,8 @@ export const enTranslations = {
     playTitle: 'Play ',
     voteSuccess: 'Vote successful! ',
     voteFailed: 'Vote failed',
+    voteLimitReached: 'Daily vote limit reached',
+    voteSupportThanks: 'Thank you for your support!',
     checkVotingFailed: 'Failed to check voting status:',
     loginRequired: {
       title: 'Login Required',
@@ -919,7 +921,12 @@ export const enTranslations = {
       pleaseUploadVideoFile: "Please upload video file",
       pleaseUploadGameFile: "Please upload game file",
       coverImageRequired: "Please upload work cover image",
-      promoVideoRequired: "Please upload promotional video"
+      promoVideoRequired: "Please upload promotional video",
+      teamMemberNameRequired: "'s name is required",
+      teamMemberRoleRequired: "'s role is required",
+      teamMemberTeamTypeRequired: "'s team type is required",
+      teamMemberCollegeRequired: "'s college is required",
+      teamMemberClassRequired: "'s class is required"
     },
     
   }

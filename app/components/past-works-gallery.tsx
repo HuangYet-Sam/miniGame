@@ -71,7 +71,10 @@ export default function PastWorksGallery() {
       searchParams.set('getYears', 'true') // 添加特殊标记用于获取年份
       searchParams.set('_t', Date.now().toString())
       
-      const response = await fetch(`/api/works?${searchParams.toString()}`, {
+      const data = await fetchWithLocale<{
+        years?: string[];
+        works?: Work[];
+      }>(`/api/works?${searchParams.toString()}`, {
         cache: 'no-cache',
         headers: {
           'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -79,12 +82,6 @@ export default function PastWorksGallery() {
           'Expires': '0'
         }
       })
-      
-      if (!response.ok) {
-        throw new Error(`获取年份失败: ${response.status}`)
-      }
-      
-      const data = await response.json()
       
       // 如果API返回了years字段
       if (data.years && Array.isArray(data.years)) {

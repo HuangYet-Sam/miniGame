@@ -38,7 +38,7 @@ export function useVoteStatus() {
     setLoading(true)
     
     try {
-      const response = await fetchWithLocale('/api/vote/status')
+      const response = await fetchWithLocale<{ success: boolean; data: VoteStatus }>('/api/vote/status')
       if (response.success) {
         globalVoteStatus = response.data
         // 通知所有监听器

@@ -83,7 +83,7 @@ function EditWorkForm() {
   const { getCategoryOptions } = useCategories();
   const categoryOptions = getCategoryOptions().filter(option => option.value !== 'all');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
+  const [isImageUploading, setIsImageUploading] = useState(false);
   const [isVideoUploading, setIsVideoUploading] = useState(false);
   const [isGameUploading, setIsGameUploading] = useState(false);
   const [isLoadingData, setIsLoadingData] = useState(true);
@@ -112,6 +112,17 @@ function EditWorkForm() {
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [previewVideo, setPreviewVideo] = useState<string | null>(null);
+
+  // 使用 ref 追踪 previewVideo 的最新值，用于组件卸载时 cleanup
+  const previewVideoRef = useRef<string | null>(null);
+  useEffect(() => {
+    previewVideoRef.current = previewVideo;
+    return () => {
+      if (previewVideoRef.current && previewVideoRef.current.startsWith('blob:')) {
+        URL.revokeObjectURL(previewVideoRef.current);
+      }
+    };
+  }, [previewVideo]);
 
   useEffect(() => {
     if (!workId) {
@@ -156,7 +167,7 @@ function EditWorkForm() {
         if (work.authors && work.authors.length > 0) {
           setTeamMembers(work.authors.map(a => ({ 
             name: a.name, 
-            role: a.role, 
+            role: (a.role || "").trim(), 
             teamType: (a.teamType || "") as ("internalTeam" | "externalTeam"), 
             college: a.college || null,
             className: a.className || null,
@@ -164,7 +175,7 @@ function EditWorkForm() {
             avatar: a.avatar || "" 
           })));
         } else if (user) {
-          setTeamMembers([{ name: user.name || "", role: " programmer", teamType: "", email: user.email, avatar: user.image || "" }]);
+          setTeamMembers([{ name: user.name || "", role: "programmer", teamType: "", email: user.email, avatar: user.image || "" }]);
         }
 
       } catch (error) {
@@ -236,7 +247,7 @@ function EditWorkForm() {
     };
     reader.readAsDataURL(file);
     
-    setIsUploading(true);
+    setIsImageUploading(true);
     
     try {
       const formData = new FormData();
@@ -262,7 +273,7 @@ function EditWorkForm() {
       toast.error(error instanceof Error ? error.message : t('works.errors.uploadFailed'));
       // 保持当前预览图片，不要重置
     } finally {
-      setIsUploading(false);
+      setIsImageUploading(false);
     }
   };
   
@@ -285,11 +296,13 @@ function EditWorkForm() {
       return;
     }
     
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      setPreviewVideo(e.target?.result as string);
-    };
-    reader.readAsDataURL(file);
+    // 创建本地预览（使用 createObjectURL 避免 OOM）
+    // 先释放旧的 blob URL
+    if (previewVideo && previewVideo.startsWith('blob:')) {
+      URL.revokeObjectURL(previewVideo);
+    }
+    const objectUrl = URL.createObjectURL(file);
+    setPreviewVideo(objectUrl);
     
     setIsVideoUploading(true);
     
@@ -406,28 +419,28 @@ function EditWorkForm() {
       
       // 检查必填字段
       if (!member.name.trim()) {
-        toast.error(`团队成员 ${i + 1} 的姓名不能为空`);
+        toast.error(`团队成员 ${i + 1} ${t('works.errors.teamMemberNameRequired')}`);
         return;
       }
       
       if (!member.role.trim()) {
-        toast.error(`团队成员 ${i + 1} 的参与角色不能为空`);
+        toast.error(`团队成员 ${i + 1} ${t('works.errors.teamMemberRoleRequired')}`);
         return;
       }
       
       if (!member.teamType.trim()) {
-        toast.error(`团队成员 ${i + 1} 的队伍类型不能为空`);
+        toast.error(`团队成员 ${i + 1} ${t('works.errors.teamMemberTeamTypeRequired')}`);
         return;
       }
       
       // 所有队伍的学院和班级都是必填的
       if (!member.college?.trim()) {
-        toast.error(`团队成员 ${i + 1} 的学院不能为空`);
+        toast.error(`团队成员 ${i + 1} ${t('works.errors.teamMemberCollegeRequired')}`);
         return;
       }
       
       if (!member.className?.trim()) {
-        toast.error(`团队成员 ${i + 1} 的班级不能为空`);
+        toast.error(`团队成员 ${i + 1} ${t('works.errors.teamMemberClassRequired')}`);
         return;
       }
       
@@ -742,9 +755,9 @@ function EditWorkForm() {
                     <Button 
                       type="button" 
                       className="mt-4 bg-academy-blue-600 hover:bg-academy-blue-700"
-                      disabled={isUploading}
+                      disabled={isVideoUploading}
                     >
-                      {isUploading ? (
+                      {isVideoUploading ? (
                         <>
                           <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                           {t('works.uploading')}

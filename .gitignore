@@ -33,3 +33,7 @@ public/images/works/uploads/*.jpeg
 public/images/works/uploads/*.webp
 public/images/works/uploads/*.svg
 public/images/works/uploads/*.ico
+# Claude Code / Codebuddy skills
+.agents/
+.codebuddy/
+skills-lock.json

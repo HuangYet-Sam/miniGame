@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, Suspense } from "react"
+import { useState, useEffect, useRef, Suspense } from "react"
 import { ArrowDown } from "lucide-react"
 import HeroCarousel from "./hero-carousel"
 import CompactInfoSection from "./compact-info-section"
@@ -31,6 +31,10 @@ export default function MainHomepage() {
   const { settings: votingSettings, isVotingTime } = useVotingSettings()
   const { isFeatureEnabled } = useSystemConfig(false) // 禁用自动刷新
   const deviceInfo = useDeviceInfo()
+  
+  // 用 ref 保存 deviceInfo，避免作为 useEffect 依赖导致无限循环
+  const deviceInfoRef = useRef(deviceInfo)
+  deviceInfoRef.current = deviceInfo
   
   // 渐进式加载
   const { loadingStates, shouldLoad, registerModule, isLoaded, allLoaded } = useProgressiveLoading(HOMEPAGE_LOADING_CONFIG)
@@ -72,11 +76,12 @@ export default function MainHomepage() {
       if (hasPastWorks) sections.push("gallery")
       sections.push("about")
       
-      // 根据设备类型调整偏移值
+      // 根据设备类型调整偏移值（通过 ref 读取最新值，无需加入依赖数组）
+      const currentDeviceInfo = deviceInfoRef.current
       let offsetValue = 100
-      if (deviceInfo.isMobile) {
-        offsetValue = deviceInfo.orientation === 'landscape' ? 50 : 60
-      } else if (deviceInfo.isTablet) {
+      if (currentDeviceInfo.isMobile) {
+        offsetValue = currentDeviceInfo.orientation === 'landscape' ? 50 : 60
+      } else if (currentDeviceInfo.isTablet) {
         offsetValue = 80
       }
       
@@ -96,6 +101,9 @@ export default function MainHomepage() {
 
     window.addEventListener("scroll", handleScroll)
     return () => window.removeEventListener("scroll", handleScroll)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // fetchWithLocale、isVotingTime、isFeatureEnabled 在组件生命周期内稳定，
+    // deviceInfo 通过 ref 读取，无需列入依赖数组
   }, [showVoting, hasVotingWorks, hasPastWorks])
 
   const scrollToSection = (sectionId: string) => {

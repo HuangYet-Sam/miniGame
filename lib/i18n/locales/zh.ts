@@ -417,6 +417,8 @@ export const zhTranslations = {
     playTitle: '试玩 ',
     voteSuccess: '投票成功！',
     voteFailed: '投票失败',
+    voteLimitReached: '今日投票次数已用完',
+    voteSupportThanks: '感谢您的支持！',
     checkVotingFailed: '检查投票功能状态失败:',
     loginRequired: {
       title: '需要登录',
@@ -772,7 +774,12 @@ export const zhTranslations = {
       pleaseUploadVideoFile: "请上传视频文件",
       pleaseUploadGameFile: "请上传游戏文件",
       coverImageRequired: "请上传作品封面图片",
-      promoVideoRequired: "请上传宣传视频"
+      promoVideoRequired: "请上传宣传视频",
+      teamMemberNameRequired: "的姓名不能为空",
+      teamMemberRoleRequired: "的参与角色不能为空",
+      teamMemberTeamTypeRequired: "的队伍类型不能为空",
+      teamMemberCollegeRequired: "的学院不能为空",
+      teamMemberClassRequired: "的班级不能为空"
     },
     editAfterSubmitNote: "提交后的作品无法编辑",
     submitReviewNote: "提交后的作品无法再进行编辑",

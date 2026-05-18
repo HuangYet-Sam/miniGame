@@ -1,7 +1,15 @@
 import jwt from 'jsonwebtoken';
 import { getJWTExpiryString } from './system-config';
 
-const JWT_SECRET = process.env.NEXTAUTH_SECRET || 'd5c7e5f3c9b8a2e4d6c7b8a9e5f3c2d1b4e7a9c6d3f2b5e8a7c4d1f6e3b9a2';
+const JWT_SECRET = process.env.NEXTAUTH_SECRET;
+if (!JWT_SECRET) {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('NEXTAUTH_SECRET environment variable is required in production');
+  }
+  console.warn('⚠️ NEXTAUTH_SECRET not set, using insecure fallback. DO NOT use in production!');
+}
+// 使用条件 fallback，仅在开发环境
+const effectiveSecret: string = JWT_SECRET || 'dev-only-insecure-fallback-' + process.env.NODE_ENV;
 
 interface TokenPayload {
   id: string;
@@ -18,7 +26,7 @@ export async function signJwtToken(payload: TokenPayload): Promise<string> {
       
       jwt.sign(
         payload,
-        JWT_SECRET,
+        effectiveSecret,
         {
           expiresIn: expiresIn as jwt.SignOptions['expiresIn'],
         },
@@ -37,7 +45,7 @@ export async function signJwtToken(payload: TokenPayload): Promise<string> {
 
 export async function verifyJwtToken(token: string): Promise<TokenPayload> {
   return new Promise((resolve, reject) => {
-    jwt.verify(token, JWT_SECRET, (err: Error | null, decoded?: any) => {
+    jwt.verify(token, effectiveSecret, (err: Error | null, decoded?: any) => {
       if (err) {
         return reject(err);
       }

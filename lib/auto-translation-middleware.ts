@@ -239,8 +239,8 @@ export function getTranslationStats() {
 }
 
 // Prisma 中间件工厂函数
-export function createTranslationMiddleware(): Prisma.Middleware {
-  return async (params: Prisma.MiddlewareParams, next: (params: Prisma.MiddlewareParams) => Promise<any>) => {
+export function createTranslationMiddleware(): (params: any, next: (params: any) => Promise<any>) => Promise<any> {
+  return async (params: any, next: (params: any) => Promise<any>) => {
     const result = await next(params);
     
     // 在数据创建或更新后触发自动翻译

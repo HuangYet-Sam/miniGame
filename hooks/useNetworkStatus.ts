@@ -63,8 +63,8 @@ export const useNetworkStatus = () => {
     const isSlowConnection = 
       connection.effectiveType === 'slow-2g' || 
       connection.effectiveType === '2g' ||
-      (connection.downlink && connection.downlink < 1.5) ||
-      (connection.rtt && connection.rtt > 300)
+      !!(connection.downlink && connection.downlink < 1.5) ||
+      !!(connection.rtt && connection.rtt > 300)
 
     return {
       connectionType: connection.type || 'unknown',
@@ -166,7 +166,7 @@ export const useNetworkStatus = () => {
     baseDelay: number = 1000,
     context?: string
   ): Promise<T> => {
-    let lastError: Error
+    let lastError: Error = new Error('Unknown error')
     const startTime = Date.now()
     
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
