@@ -433,7 +433,7 @@ export default function VotingSection() {
   const getRankIcon = useCallback((rank: number) => {
     if (rank === 1) return <Crown className="w-6 h-6 text-yellow-400" />
     if (rank <= 3) return <Medal className="w-6 h-6 text-orange-400" />
-    return <Star className="w-6 h-6 text-deep-blue-400" />
+    return <Star className="w-6 h-6 text-academy-blue-400" />
   }, [])
 
   const getTrendIcon = useCallback((trend: string) => {

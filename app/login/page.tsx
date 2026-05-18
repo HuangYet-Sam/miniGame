@@ -68,9 +68,19 @@ function LoginContent() {
       )}
 
       {/* 主要内容 */}
-      <div className="container relative z-10 mx-auto px-4 py-16 h-screen flex items-center justify-center">
-        <div className="w-full max-w-md">
-          <LoginForm adminAccessDenied={adminAccessDenied} />
+      <div className="container relative z-10 mx-auto px-4 flex min-h-screen items-center justify-center">
+        <div className="w-full max-w-md animate-fade-in-up">
+          <div className="backdrop-blur-lg bg-white/10 rounded-2xl p-8 shadow-2xl border border-white/20 relative overflow-hidden auth-card-glow">
+            {/* 卡片内部光效 */}
+            <div className="absolute -top-20 -right-20 w-40 h-40 bg-blue-500/20 rounded-full blur-xl animate-pulse"></div>
+            <div className="absolute -bottom-20 -left-20 w-40 h-40 bg-purple-500/20 rounded-full blur-xl animate-pulse"></div>
+            
+            {/* 悬浮元素 */}
+            <div className="absolute top-5 right-5 w-3 h-3 bg-white/30 rounded-full animate-float"></div>
+            <div className="absolute bottom-5 left-5 w-2 h-2 bg-white/30 rounded-full animate-float" style={{ animationDelay: "2s" }}></div>
+            
+            <LoginForm adminAccessDenied={adminAccessDenied} />
+          </div>
         </div>
       </div>
     </div>

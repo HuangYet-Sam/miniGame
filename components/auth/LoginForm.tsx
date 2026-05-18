@@ -55,15 +55,7 @@ export default function LoginForm({ adminAccessDenied = false }: LoginFormProps)
   };
 
   return (
-    <div className="mx-auto w-full max-w-md space-y-6 backdrop-blur-lg bg-white/10 rounded-2xl p-8 shadow-2xl border border-white/20 relative overflow-hidden auth-card-glow">
-      {/* 卡片内部光效 */}
-      <div className="absolute -top-20 -right-20 w-40 h-40 bg-blue-500/20 rounded-full blur-xl animate-pulse"></div>
-      <div className="absolute -bottom-20 -left-20 w-40 h-40 bg-purple-500/20 rounded-full blur-xl animate-pulse"></div>
-      
-      {/* 悬浮元素 */}
-      <div className="absolute top-5 right-5 w-3 h-3 bg-white/30 rounded-full animate-float"></div>
-      <div className="absolute bottom-5 left-5 w-2 h-2 bg-white/30 rounded-full animate-float" style={{ animationDelay: "2s" }}></div>
-      
+    <div className="mx-auto w-full max-w-md space-y-6">
       <div className="space-y-2 text-center">
         <h1 className="text-3xl font-bold text-white">{adminAccessDenied ? t('account.login.adminTitle') : t('account.login.title')}</h1>
         <p className="text-gray-300">

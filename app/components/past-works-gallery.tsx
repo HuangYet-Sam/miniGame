@@ -286,7 +286,7 @@ export default function PastWorksGallery() {
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
-              className="w-full appearance-none bg-white text-soft-gray-900 rounded-lg pl-4 pr-10 py-2 focus:outline-none focus:ring-2 focus:ring-academy-blue-200 border border-soft-gray-200 transition-all duration-200"
+              className="w-full appearance-none bg-card text-foreground rounded-lg pl-4 pr-10 py-2 focus:outline-none focus:ring-2 focus:ring-academy-blue-200 border border-border transition-all duration-200"
             >
               {years.map(year => (
                 <option key={year.value} value={year.value}>{year.label}</option>
@@ -304,7 +304,7 @@ export default function PastWorksGallery() {
               placeholder={t('pastWorks.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-white text-soft-gray-900 placeholder:text-soft-gray-500 rounded-lg pl-10 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-academy-blue-200 border border-soft-gray-200 transition-all duration-200"
+              className="w-full bg-card text-foreground placeholder:text-muted-foreground rounded-lg pl-10 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-academy-blue-200 border border-border transition-all duration-200"
             />
             <Search className="w-4 h-4 text-soft-gray-500 absolute left-3 top-1/2 -translate-y-1/2" />
           </div>

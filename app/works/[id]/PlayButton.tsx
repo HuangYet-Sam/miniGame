@@ -35,7 +35,7 @@ export default function PlayButton({ workId, demoUrl, label = '🎮 在线试玩
     <a
       href={demoUrl}
       onClick={handleClick}
-      className={`px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors inline-flex items-center ${loading ? 'opacity-70 pointer-events-none' : ''}`}
+      className={`px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-medium transition-colors inline-flex items-center shadow-lg shadow-purple-500/20 ${loading ? 'opacity-70 pointer-events-none' : ''}`}
     >
       {loading ? '正在跳转...' : label}
     </a>

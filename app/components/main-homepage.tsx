@@ -42,13 +42,11 @@ export default function MainHomepage() {
             const votingTimeValid = isVotingTime()
       const votingEnabled = await isFeatureEnabled('voting')
       
-      console.log('Voting time check:', votingTimeValid, 'Voting feature enabled:', votingEnabled)
       setShowVoting(votingTimeValid && votingEnabled)
       
             if (votingTimeValid && votingEnabled) {
         try {
           const data = await fetchWithLocale<{ works: any[], total: number }>('/api/works?isActive=1&status=approved&limit=1')
-          console.log('Voting works data:', data.works && data.works.length > 0 ? 'Has works' : 'No works')
           setHasVotingWorks(data.works && data.works.length > 0)
         } catch (error) {
           console.error('Failed to fetch voting works data:', error)

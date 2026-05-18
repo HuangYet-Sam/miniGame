@@ -98,7 +98,7 @@ export default function WorksLayout({
               onClick={handleBackToHome}
               className="inline-flex items-center text-blue-600 hover:text-blue-800 transition-all duration-300 mb-4 bg-transparent border-none cursor-pointer group"
             >
-              <div className="bg-white/40 backdrop-blur-sm p-2 rounded-full shadow-sm group-hover:shadow-md group-hover:bg-white/60 transition-all duration-300 mr-2">
+              <div className="bg-card/80 backdrop-blur-sm p-2 rounded-full shadow-sm group-hover:shadow-md group-hover:bg-card/90 transition-all duration-300 mr-2">
                 <ArrowLeft className="h-4 w-4" />
               </div>
               <span className="font-medium">{t('account.works.backToHome')}</span>
@@ -117,7 +117,7 @@ export default function WorksLayout({
 
           {/* 欢迎信息 */}
           {extendedUser && (
-            <div className="flex flex-col sm:flex-row sm:items-center mb-6 bg-white/60 backdrop-blur-md p-4 sm:p-6 rounded-xl shadow-lg border border-white/80 relative overflow-hidden">
+            <div className="flex flex-col sm:flex-row sm:items-center mb-6 bg-card/80 backdrop-blur-md p-4 sm:p-6 rounded-xl shadow-lg border border-border relative overflow-hidden">
               <div className="absolute -right-8 -bottom-8 w-32 h-32 opacity-5">
                 <img
                   src="/images/game-elements/pixel-stars.svg"
@@ -132,7 +132,7 @@ export default function WorksLayout({
               
               <div className="flex-1">
                 <div className="flex items-center">
-                  <h2 className="font-bold text-lg text-gray-800">
+                  <h2 className="font-bold text-lg text-foreground">
                     {t('account.works.welcomeCreator').replace('创作者', extendedUser.name || "创作者")}
                   </h2>
                   <div className="ml-2 flex items-center text-xs text-amber-600 bg-amber-50/70 px-2 py-0.5 rounded-full">
@@ -140,7 +140,7 @@ export default function WorksLayout({
                     <span>{t('account.works.creator')}</span>
                   </div>
                 </div>
-                <p className="text-sm text-gray-600">{t('account.works.manageWorksDescription')}</p>
+                <p className="text-sm text-muted-foreground">{t('account.works.manageWorksDescription')}</p>
               </div>
             </div>
           )}

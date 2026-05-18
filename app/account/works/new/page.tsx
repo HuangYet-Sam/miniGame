@@ -507,7 +507,7 @@ export default function NewWork() {
       <div className="flex justify-center items-center py-20">
         <div className="flex flex-col items-center">
           <Loader2 className="h-8 w-8 animate-spin text-academy-blue-600 mb-4" />
-          <p className="text-gray-600">
+          <p className="text-muted-foreground">
             {authLoading ? t('works.loading.userInfo') : 
              configLoading ? t('works.loading.checkingSystem') : 
              t('works.loading.preparingForm')}
@@ -531,7 +531,7 @@ export default function NewWork() {
       <div className="flex flex-col justify-center items-center py-20">
         <AlertCircle className="h-12 w-12 text-red-500 mb-4" />
         <h2 className="text-xl font-semibold text-red-600 mb-2">{t('works.loginExpired')}</h2>
-        <p className="text-gray-600 mb-4">{t('works.pleaseLoginToCreate')}</p>
+        <p className="text-muted-foreground mb-4">{t('works.pleaseLoginToCreate')}</p>
         <Button 
           onClick={() => router.push('/login')}
           className="bg-academy-blue-600 hover:bg-academy-blue-700 text-white"
@@ -548,7 +548,7 @@ export default function NewWork() {
       <div className="flex flex-col justify-center items-center py-20">
         <AlertCircle className="h-12 w-12 text-red-500 mb-4" />
         <h2 className="text-xl font-semibold text-red-600 mb-2">{t('works.error.title')}</h2>
-        <p className="text-gray-600 mb-4">{error}</p>
+        <p className="text-muted-foreground mb-4">{error}</p>
         <div className="flex space-x-4">
           <Button 
             onClick={() => setError(null)}
@@ -732,7 +732,7 @@ export default function NewWork() {
               <div className="flex flex-col items-center justify-center border-2 border-dashed border-soft-gray-300 rounded-lg p-6 cursor-pointer hover:border-academy-blue-500 transition-colors">
                 {previewImage ? (
                   <div className="relative w-full">
-                    <div className="aspect-[16/9] rounded-lg overflow-hidden shadow-md bg-gray-100">
+                    <div className="aspect-[16/9] rounded-lg overflow-hidden shadow-md bg-muted">
                       <img 
                         src={previewImage} 
                         alt="封面预览" 
@@ -1163,7 +1163,7 @@ export default function NewWork() {
                 {t('works.editAfterSubmitNote')}
               </p>
             </div>
-            <p className="text-gray-600 text-sm">
+            <p className="text-muted-foreground text-sm">
               {t('works.confirmSubmitQuestion')}
             </p>
           </div>

@@ -72,7 +72,7 @@ export default function AboutSection() {
 
   if (loading) {
     return (
-      <div className="py-24 bg-pure-white relative overflow-hidden">
+      <div className="py-24 bg-background relative overflow-hidden">
         <div className="container mx-auto px-4 max-w-6xl z-10 relative">
           <div className="text-center mb-16">
             <Skeleton className="w-24 h-24 rounded-full mx-auto mb-4" />
@@ -94,7 +94,7 @@ export default function AboutSection() {
   }
   
   return (
-    <div className="py-24 bg-pure-white relative overflow-hidden">
+    <div className="py-24 bg-background relative overflow-hidden">
       {/* 游戏风格装饰元素 - 增强版 */}
       <div className="absolute top-0 left-0 w-full h-full">
         {/* 霓虹网格 - 更现代的渐变 */}
@@ -104,19 +104,19 @@ export default function AboutSection() {
         {/* 霓虹光效 - 更大更明亮 */}
         <div className="absolute top-1/3 right-10 w-96 h-96 bg-purple-400/10 rounded-full blur-[120px] animate-pulse"></div>
         <div className="absolute bottom-1/3 left-20 w-96 h-96 bg-academy-blue-400/15 rounded-full blur-[120px] animate-pulse"></div>
-        <div className="absolute top-2/3 left-1/2 w-64 h-64 bg-deep-blue-400/10 rounded-full blur-[100px] animate-twinkle"></div>
+        <div className="absolute top-2/3 left-1/2 w-64 h-64 bg-academy-blue-400/10 rounded-full blur-[100px] animate-twinkle"></div>
         
         {/* 几何形状装饰 - 添加动画 */}
         <div className="absolute top-20 right-20 w-16 h-16 border-2 border-academy-blue-200/40 rotate-45 opacity-40 animate-float"></div>
         <div className="absolute bottom-20 left-20 w-20 h-20 border-2 border-purple-200/40 rotate-12 opacity-40 animate-float-slow"></div>
-        <div className="absolute top-1/2 right-1/3 w-12 h-12 border border-deep-blue-300/30 rotate-[30deg] opacity-30 animate-float"></div>
+        <div className="absolute top-1/2 right-1/3 w-12 h-12 border border-academy-blue-300/30 rotate-[30deg] opacity-30 animate-float"></div>
         
         {/* 像素点阵 - 更多变化和动画 */}
         <div className="absolute top-1/4 left-1/4 grid grid-cols-4 gap-1 opacity-30 transform rotate-6 animate-float">
           {Array.from({length: 16}).map((_, i) => (
             <div 
               key={i} 
-              className={`w-2 h-2 ${i % 3 === 0 ? 'bg-purple-500/40' : i % 3 === 1 ? 'bg-academy-blue-500/40' : 'bg-deep-blue-400/40'} ${animatePixel ? 'animate-fade-in' : ''}`}
+              className={`w-2 h-2 ${i % 3 === 0 ? 'bg-purple-500/40' : i % 3 === 1 ? 'bg-academy-blue-500/40' : 'bg-academy-blue-400/40'} ${animatePixel ? 'animate-fade-in' : ''}`}
               style={{ animationDelay: `${i * 100}ms` }}
             ></div>
           ))}
@@ -125,7 +125,7 @@ export default function AboutSection() {
           {Array.from({length: 16}).map((_, i) => (
             <div 
               key={i} 
-              className={`w-2 h-2 ${i % 3 === 0 ? 'bg-academy-blue-400/40' : i % 3 === 1 ? 'bg-purple-400/40' : 'bg-deep-blue-500/40'} ${animatePixel ? 'animate-fade-in' : ''}`}
+              className={`w-2 h-2 ${i % 3 === 0 ? 'bg-academy-blue-400/40' : i % 3 === 1 ? 'bg-purple-400/40' : 'bg-academy-blue-500/40'} ${animatePixel ? 'animate-fade-in' : ''}`}
               style={{ animationDelay: `${i * 100 + 500}ms` }}
             ></div>
           ))}
@@ -133,7 +133,7 @@ export default function AboutSection() {
         
         {/* 游戏控制器图标 - 背景装饰 */}
         <div className="absolute top-[15%] right-[10%] opacity-5">
-          <Gamepad2 className="w-40 h-40 text-deep-blue-600" />
+          <Gamepad2 className="w-40 h-40 text-academy-blue-600" />
         </div>
         <div className="absolute bottom-[15%] left-[10%] opacity-5">
           <Trophy className="w-40 h-40 text-purple-600" />
@@ -152,26 +152,26 @@ export default function AboutSection() {
               <div className="w-16 h-16 bg-academy-blue-300/40 rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 animate-pulse" style={{ animationDelay: '1s' }}></div>
               
               {/* 中心图标 */}
-              <div className="relative z-10 bg-gradient-to-br from-deep-blue-500 to-purple-600 rounded-full p-3 shadow-lg">
+              <div className="relative z-10 bg-gradient-to-br from-academy-blue-500 to-purple-600 rounded-full p-3 shadow-lg">
                 <BookOpen className="w-12 h-12 text-white mx-auto relative z-10" />
               </div>
               
               {/* 装饰性像素点 */}
               <div className="absolute -right-2 -top-2 w-4 h-4 bg-purple-500 rounded-sm animate-float"></div>
-              <div className="absolute -left-2 -bottom-2 w-4 h-4 bg-deep-blue-500 rounded-sm animate-float-slow"></div>
+              <div className="absolute -left-2 -bottom-2 w-4 h-4 bg-academy-blue-500 rounded-sm animate-float-slow"></div>
             </div>
             
             {/* 进度条效果 */}
-            <div className="h-2 w-32 bg-gray-200/50 mx-auto rounded-full mt-6 overflow-hidden">
+            <div className="h-2 w-32 bg-border/50 mx-auto rounded-full mt-6 overflow-hidden">
               <div 
-                className="h-full bg-gradient-to-r from-academy-blue-400 via-purple-500 to-deep-blue-500 rounded-full transition-all duration-1000 ease-out"
+                className="h-full bg-gradient-to-r from-academy-blue-400 via-purple-500 to-academy-blue-500 rounded-full transition-all duration-1000 ease-out"
                 style={{ width: `${progress}%` }}
               ></div>
             </div>
           </div>
           
           {/* 游戏风格标题 */}
-          <h2 className="text-4xl lg:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-deep-blue-600 via-purple-600 to-deep-blue-800 mb-4 tracking-tight animate-fade-in-up">
+          <h2 className="text-4xl lg:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-academy-blue-600 via-purple-600 to-academy-blue-800 mb-4 tracking-tight animate-fade-in-up">
             {aboutData.title}
           </h2>
           
@@ -184,9 +184,9 @@ export default function AboutSection() {
         {/* 内容卡片 - 游戏风格布局 */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* 赛事背景 - 主卡片 */}
-          <div className="md:col-span-2 bg-white shadow-xl hover:shadow-2xl border border-soft-gray-100/80 rounded-xl overflow-hidden group transition-all duration-500 hover:translate-y-[-5px]">
+          <div className="md:col-span-2 bg-card shadow-xl hover:shadow-2xl border border-border rounded-xl overflow-hidden group transition-all duration-500 hover:translate-y-[-5px]">
             {/* 标题区域 - 更现代的渐变 */}
-            <div className="bg-gradient-to-r from-deep-blue-600 via-purple-600 to-deep-blue-800 py-4 px-6 relative overflow-hidden">
+            <div className="bg-gradient-to-r from-academy-blue-600 via-purple-600 to-academy-blue-800 py-4 px-6 relative overflow-hidden">
               {/* 背景装饰 - 更多元素 */}
               <div className="absolute right-0 top-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-md"></div>
               <div className="absolute left-0 bottom-0 w-16 h-16 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2 blur-md"></div>
@@ -205,7 +205,7 @@ export default function AboutSection() {
             <div className="p-8 lg:p-10 relative">
               {/* 装饰元素 - 半透明游戏图标 */}
               <div className="absolute top-10 right-10 opacity-10 animate-float-slow">
-                <Gamepad2 className="w-40 h-40 text-deep-blue-400" />
+                <Gamepad2 className="w-40 h-40 text-academy-blue-400" />
               </div>
               
               {/* 像素风格装饰 */}
@@ -216,7 +216,7 @@ export default function AboutSection() {
               </div>
               
               <div className="relative z-10">
-                <p className="text-soft-gray-900 text-lg leading-relaxed mb-6 first-letter:text-5xl first-letter:font-bold first-letter:mr-2 first-letter:float-left first-letter:text-deep-blue-600 animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
+                <p className="text-soft-gray-900 text-lg leading-relaxed mb-6 first-letter:text-5xl first-letter:font-bold first-letter:mr-2 first-letter:float-left first-letter:text-academy-blue-600 animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
                   {aboutData.backgroundDescription}
                 </p>
                 
@@ -241,8 +241,8 @@ export default function AboutSection() {
               
               {/* 装饰元素 - 底部像素风格进度条 */}
               <div className="mt-10 flex justify-center">
-                <div className="h-2 w-32 bg-gray-100 rounded-full overflow-hidden">
-                  <div className="h-full w-full bg-gradient-to-r from-deep-blue-400 via-purple-500 to-deep-blue-600 animate-pulse"></div>
+                <div className="h-2 w-32 bg-muted rounded-full overflow-hidden">
+                  <div className="h-full w-full bg-gradient-to-r from-academy-blue-400 via-purple-500 to-academy-blue-600 animate-pulse"></div>
                 </div>
               </div>
             </div>
@@ -251,8 +251,8 @@ export default function AboutSection() {
           {/* 右侧信息卡片 */}
           <div className="md:col-span-1 space-y-8">
             {/* 比赛目标卡片 */}
-            <Card className="overflow-hidden border-2 border-deep-blue-100 shadow-lg hover:shadow-xl transition-all duration-500 hover:border-deep-blue-200 group">
-              <div className="bg-gradient-to-r from-deep-blue-500 to-deep-blue-700 p-4">
+            <Card className="overflow-hidden border-2 border-academy-blue-100 shadow-lg hover:shadow-xl transition-all duration-500 hover:border-academy-blue-200 group">
+              <div className="bg-gradient-to-r from-academy-blue-500 to-academy-blue-700 p-4">
                 <CardTitle className="text-white flex items-center text-xl">
                   <Target className="w-5 h-5 mr-2 animate-pulse" />
                   {t('about.objectivesTitle')}
@@ -267,7 +267,7 @@ export default function AboutSection() {
               ).map((item: string, index: number) => (
                     <li key={index} className="flex items-start space-x-2 animate-fade-in-up" style={{ animationDelay: `${index * 0.1 + 0.2}s` }}>
                       <div className="mt-1 flex-shrink-0">
-                        <div className="w-2 h-2 bg-deep-blue-500 transform rotate-45"></div>
+                        <div className="w-2 h-2 bg-academy-blue-500 transform rotate-45"></div>
                       </div>
                       <span className="text-soft-gray-700 group-hover:text-soft-gray-900 transition-colors duration-300">{item}</span>
                     </li>
@@ -278,7 +278,7 @@ export default function AboutSection() {
             
             {/* 教学意义卡片 - 替代原参赛方向卡片 */}
             <Card className="overflow-hidden border-2 border-academy-blue-100 shadow-lg hover:shadow-xl transition-all duration-500 hover:border-academy-blue-200 group">
-              <div className="bg-gradient-to-r from-academy-blue-500 to-deep-blue-600 p-4">
+              <div className="bg-gradient-to-r from-academy-blue-500 to-academy-blue-600 p-4">
                 <CardTitle className="text-white flex items-center text-xl">
                   <Lightbulb className="w-5 h-5 mr-2 animate-pulse" />
                    {t('about.educationalValuesTitle')}
@@ -312,7 +312,7 @@ export default function AboutSection() {
             {Array.from({length: 7}).map((_, i) => (
               <div 
                 key={i} 
-                className={`w-1 h-1 ${i % 2 === 0 ? 'bg-deep-blue-400' : 'bg-purple-400'} animate-pulse`}
+                className={`w-1 h-1 ${i % 2 === 0 ? 'bg-academy-blue-400' : 'bg-purple-400'} animate-pulse`}
                 style={{ animationDelay: `${i * 0.2}s` }}
               ></div>
             ))}

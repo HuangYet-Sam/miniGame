@@ -60,15 +60,15 @@ export default function CountdownTimer({
   // If component is not mounted yet, return a static placeholder UI
   if (!isMounted) {
     return (
-      <Card className="bg-gradient-to-br from-deep-blue-50 to-pure-white border border-deep-blue-200 shadow-lg overflow-hidden">
+      <Card className="bg-gradient-to-br from-academy-blue-50 to-pure-white border border-academy-blue-200 shadow-lg overflow-hidden">
         <CardContent className="p-6">
           <div className="flex items-center space-x-3 mb-4">
-            <div className="w-10 h-10 bg-deep-blue-600 rounded-full flex items-center justify-center">
+            <div className="w-10 h-10 bg-academy-blue-600 rounded-full flex items-center justify-center">
               <Clock className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h3 className="font-bold text-deep-blue-800 text-lg">{title || t("countdown.title")}</h3>
-              <p className="text-deep-blue-600 text-sm">{subtitle || t("countdown.subtitle")}</p>
+              <h3 className="font-bold text-academy-blue-800 text-lg">{title || t("countdown.title")}</h3>
+              <p className="text-academy-blue-600 text-sm">{subtitle || t("countdown.subtitle")}</p>
             </div>
           </div>
 
@@ -80,17 +80,17 @@ export default function CountdownTimer({
               { value: "--", label: t("countdown.seconds") },
             ].map((item, index) => (
               <div key={index} className="text-center">
-                <div className="bg-deep-blue-600 text-white text-2xl font-bold rounded-lg py-3 px-2 relative overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-b from-deep-blue-500 to-transparent opacity-50"></div>
+                <div className="bg-academy-blue-600 text-white text-2xl font-bold rounded-lg py-3 px-2 relative overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-b from-academy-blue-500 to-transparent opacity-50"></div>
                   <div className="relative z-10">{item.value}</div>
-                  <div className="absolute inset-x-0 top-1/2 h-px bg-deep-blue-400/30"></div>
+                  <div className="absolute inset-x-0 top-1/2 h-px bg-academy-blue-400/30"></div>
                 </div>
-                <div className="text-deep-blue-600 text-xs mt-1">{item.label}</div>
+                <div className="text-academy-blue-600 text-xs mt-1">{item.label}</div>
               </div>
             ))}
           </div>
 
-          <div className="flex items-center justify-between text-xs text-deep-blue-600">
+          <div className="flex items-center justify-between text-xs text-academy-blue-600">
             <div className="flex items-center">
               <Calendar className="w-4 h-4 mr-1" />
               <span>{t("countdown.deadline")} {new Date(targetDate).toLocaleString(undefined, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
@@ -102,15 +102,15 @@ export default function CountdownTimer({
   }
 
   return (
-    <Card className="bg-gradient-to-br from-deep-blue-50 to-pure-white border border-deep-blue-200 shadow-lg overflow-hidden">
+    <Card className="bg-gradient-to-br from-academy-blue-50 to-pure-white border border-academy-blue-200 shadow-lg overflow-hidden">
       <CardContent className="p-6">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-deep-blue-600 rounded-full flex items-center justify-center">
+          <div className="w-10 h-10 bg-academy-blue-600 rounded-full flex items-center justify-center">
             <Clock className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h3 className="font-bold text-deep-blue-800 text-lg">{title || t("countdown.title")}</h3>
-            <p className="text-deep-blue-600 text-sm">{subtitle || t("countdown.subtitle")}</p>
+            <h3 className="font-bold text-academy-blue-800 text-lg">{title || t("countdown.title")}</h3>
+            <p className="text-academy-blue-600 text-sm">{subtitle || t("countdown.subtitle")}</p>
           </div>
         </div>
 
@@ -122,17 +122,17 @@ export default function CountdownTimer({
             { value: timeLeft.seconds, label: t("countdown.seconds") },
           ].map((item, index) => (
             <div key={index} className="text-center">
-              <div className="bg-deep-blue-600 text-white text-2xl font-bold rounded-lg py-3 px-2 relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-b from-deep-blue-500 to-transparent opacity-50"></div>
+              <div className="bg-academy-blue-600 text-white text-2xl font-bold rounded-lg py-3 px-2 relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-b from-academy-blue-500 to-transparent opacity-50"></div>
                 <div className="relative z-10">{String(item.value).padStart(2, "0")}</div>
-                <div className="absolute inset-x-0 top-1/2 h-px bg-deep-blue-400/30"></div>
+                <div className="absolute inset-x-0 top-1/2 h-px bg-academy-blue-400/30"></div>
               </div>
-              <div className="text-deep-blue-600 text-xs mt-1">{item.label}</div>
+              <div className="text-academy-blue-600 text-xs mt-1">{item.label}</div>
             </div>
           ))}
         </div>
 
-        <div className="flex items-center justify-between text-xs text-deep-blue-600">
+        <div className="flex items-center justify-between text-xs text-academy-blue-600">
           <div className="flex items-center">
             <Calendar className="w-4 h-4 mr-1" />
             <span>{t("countdown.deadline")} {new Date(targetDate).toLocaleString(undefined, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>

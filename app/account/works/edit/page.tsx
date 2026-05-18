@@ -631,7 +631,7 @@ function EditWorkForm() {
               <div className="flex flex-col items-center justify-center border-2 border-dashed border-soft-gray-300 rounded-lg p-6 cursor-pointer hover:border-academy-blue-500 transition-colors">
                 {previewImage ? (
                   <div className="relative w-full">
-                    <div className="aspect-[16/9] rounded-lg overflow-hidden shadow-md bg-gray-100">
+                    <div className="aspect-[16/9] rounded-lg overflow-hidden shadow-md bg-muted">
                       <img 
                         src={previewImage} 
                         alt="封面预览" 
@@ -1062,7 +1062,7 @@ function EditWorkForm() {
                 {t('works.submitReviewNote')}
               </p>
             </div>
-            <p className="text-gray-600 text-sm">
+            <p className="text-muted-foreground text-sm">
               {t('works.confirmSubmitQuestion')}
             </p>
           </div>

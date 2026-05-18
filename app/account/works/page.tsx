@@ -75,12 +75,12 @@ export default function WorksPage() {
     },
     "draft": { 
       icon: <Pencil className="w-4 h-4" />, 
-      color: "bg-gray-100 text-gray-800 border-gray-200", 
+      color: "bg-muted text-foreground border-border", 
       label: t('account.works.status.draft') 
     },
     "inactive": { 
       icon: <AlertCircle className="w-4 h-4" />, 
-      color: "bg-gray-100 text-gray-800 border-gray-200", 
+      color: "bg-muted text-foreground border-border", 
       label: t('account.works.status.inactive') 
     }
   };
@@ -224,8 +224,8 @@ export default function WorksPage() {
       <div className="bg-blue-50 p-6 rounded-full mb-4">
         <Gamepad2 className="h-12 w-12 text-blue-500" />
       </div>
-      <h3 className="text-lg font-semibold text-gray-900 mb-2">{t('account.works.empty.title')}</h3>
-      <p className="text-gray-500 max-w-md mb-6">
+      <h3 className="text-lg font-semibold text-foreground mb-2">{t('account.works.empty.title')}</h3>
+      <p className="text-muted-foreground max-w-md mb-6">
         {t('account.works.empty.description')}
       </p>
       <Button onClick={handleCreateWork} className="flex items-center gap-2">
@@ -241,10 +241,10 @@ export default function WorksPage() {
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 animate-pulse">
           {[1, 2, 3].map(i => (
-            <div key={i} className="bg-white/60 backdrop-blur-md rounded-xl h-32"></div>
+            <div key={i} className="bg-card/80 backdrop-blur-md rounded-xl h-32"></div>
           ))}
         </div>
-        <div className="bg-white/60 backdrop-blur-md rounded-xl h-96"></div>
+        <div className="bg-card/80 backdrop-blur-md rounded-xl h-96"></div>
       </div>
     );
   }
@@ -253,7 +253,7 @@ export default function WorksPage() {
     <div className="container mx-auto px-4 py-6">
       {/* 数据统计卡片 */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 mb-8">
-        <Card className="bg-white/60 backdrop-blur-md border border-white/80 shadow-sm hover:shadow-md transition-all duration-300">
+        <Card className="bg-card/80 backdrop-blur-md border border-border shadow-sm hover:shadow-md transition-all duration-300">
           <CardHeader className="pb-2">
             <CardTitle className="text-lg flex items-center gap-2">
               <Eye className="h-5 w-5 text-blue-500" />
@@ -262,11 +262,11 @@ export default function WorksPage() {
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">{stats.totalViews.toLocaleString()}</div>
-            <p className="text-sm text-gray-500 mt-1">{t('account.works.stats.totalViewsDesc')}</p>
+            <p className="text-sm text-muted-foreground mt-1">{t('account.works.stats.totalViewsDesc')}</p>
           </CardContent>
         </Card>
         
-        <Card className="bg-white/60 backdrop-blur-md border border-white/80 shadow-sm hover:shadow-md transition-all duration-300">
+        <Card className="bg-card/80 backdrop-blur-md border border-border shadow-sm hover:shadow-md transition-all duration-300">
           <CardHeader className="pb-2">
             <CardTitle className="text-lg flex items-center gap-2">
               <Vote className="h-5 w-5 text-purple-500" />
@@ -275,7 +275,7 @@ export default function WorksPage() {
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">{stats.totalVotes.toLocaleString()}</div>
-            <p className="text-sm text-gray-500 mt-1">{t('account.works.stats.totalVotesDesc')}</p>
+            <p className="text-sm text-muted-foreground mt-1">{t('account.works.stats.totalVotesDesc')}</p>
             {stats.topRankedWork && (
               <div className="mt-2 pt-2 border-t border-gray-100">
                 <div className="flex items-center text-sm">
@@ -283,21 +283,21 @@ export default function WorksPage() {
                     stats.topRankedWork.voteRank === 1 
                       ? "bg-yellow-100 text-yellow-800" 
                       : stats.topRankedWork.voteRank === 2 
-                      ? "bg-gray-100 text-gray-800"
+                      ? "bg-muted text-foreground"
                       : stats.topRankedWork.voteRank === 3
                       ? "bg-amber-100 text-amber-800"
                       : "bg-blue-50 text-blue-800"
                   }`}>
                     {stats.topRankedWork.voteRank ? `第${stats.topRankedWork.voteRank}名` : t('account.works.stats.unranked')}
                   </div>
-                  <span className="text-gray-600 truncate">{stats.topRankedWork.title}</span>
+                  <span className="text-muted-foreground truncate">{stats.topRankedWork.title}</span>
                 </div>
               </div>
             )}
           </CardContent>
         </Card>
         
-        <Card className="bg-white/60 backdrop-blur-md border border-white/80 shadow-sm hover:shadow-md transition-all duration-300">
+        <Card className="bg-card/80 backdrop-blur-md border border-border shadow-sm hover:shadow-md transition-all duration-300">
           <CardHeader className="pb-2">
             <CardTitle className="text-lg flex items-center gap-2">
               <Play className="h-5 w-5 text-green-500" />
@@ -306,20 +306,20 @@ export default function WorksPage() {
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">{stats.totalPlays.toLocaleString()}</div>
-            <p className="text-sm text-gray-500 mt-1">{t('account.works.stats.totalPlaysDesc')}</p>
+            <p className="text-sm text-muted-foreground mt-1">{t('account.works.stats.totalPlaysDesc')}</p>
           </CardContent>
         </Card>
       </div>
 
       {/* 作品管理区域 */}
-      <div className="bg-white/60 backdrop-blur-md rounded-xl border border-white/80 shadow-md overflow-hidden mb-8">
+      <div className="bg-card/80 backdrop-blur-md rounded-xl border border-border shadow-md overflow-hidden mb-8">
         <div className="p-4 sm:p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
+            <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
               <Gamepad2 className="h-5 w-5 text-blue-600" />
               {t('account.works.title')}
             </h2>
-            <p className="text-sm text-gray-500 mt-1">{t('account.works.description')}</p>
+            <p className="text-sm text-muted-foreground mt-1">{t('account.works.description')}</p>
           </div>
           <Button onClick={handleCreateWork} className="shrink-0">
             <PlusCircle className="h-4 w-4 mr-2" />
@@ -329,7 +329,7 @@ export default function WorksPage() {
 
         {/* 作品列表与标签页 */}
         <Tabs defaultValue="all" className="px-4 sm:px-6 pb-6">
-          <TabsList className="mb-4 bg-gray-100/50">
+          <TabsList className="mb-4 bg-muted/50">
             <TabsTrigger value="all" className="data-[state=active]:bg-white">{t('account.works.tabs.all')}</TabsTrigger>
             <TabsTrigger value="pending" className="data-[state=active]:bg-white">
               {t('account.works.tabs.pending')}
@@ -369,8 +369,8 @@ export default function WorksPage() {
                     />
                   ))}
                   {works.filter(w => w.status === 'pending').length === 0 && (
-                    <div className="text-center py-8 text-gray-500">
-                      <AlertCircle className="h-12 w-12 mx-auto mb-2 text-gray-400" />
+                    <div className="text-center py-8 text-muted-foreground">
+                      <AlertCircle className="h-12 w-12 mx-auto mb-2 text-muted-foreground" />
                       <p>{t('account.works.empty.noPending')}</p>
                     </div>
                   )}
@@ -388,8 +388,8 @@ export default function WorksPage() {
                     />
                   ))}
                   {works.filter(w => w.status === 'approved').length === 0 && (
-                    <div className="text-center py-8 text-gray-500">
-                      <CheckCircle2 className="h-12 w-12 mx-auto mb-2 text-gray-400" />
+                    <div className="text-center py-8 text-muted-foreground">
+                      <CheckCircle2 className="h-12 w-12 mx-auto mb-2 text-muted-foreground" />
                       <p>{t('account.works.empty.noApproved')}</p>
                     </div>
                   )}
@@ -407,8 +407,8 @@ export default function WorksPage() {
                     />
                   ))}
                   {works.filter(w => w.status === 'rejected').length === 0 && (
-                    <div className="text-center py-8 text-gray-500">
-                      <XCircle className="h-12 w-12 mx-auto mb-2 text-gray-400" />
+                    <div className="text-center py-8 text-muted-foreground">
+                      <XCircle className="h-12 w-12 mx-auto mb-2 text-muted-foreground" />
                       <p>{t('account.works.empty.noRejected')}</p>
                     </div>
                   )}
@@ -432,10 +432,10 @@ export default function WorksPage() {
             </DialogDescription>
           </DialogHeader>
           <div className="py-6">
-            <div className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 text-center">
-              <Upload className="h-10 w-10 text-gray-400 mb-2" />
-              <p className="text-sm font-medium text-gray-900">{t('account.works.dialogs.create.clickToStart')}</p>
-              <p className="text-xs text-gray-500 mt-1">{t('account.works.dialogs.create.guidanceText')}</p>
+            <div className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-border rounded-lg bg-muted text-center">
+              <Upload className="h-10 w-10 text-muted-foreground mb-2" />
+              <p className="text-sm font-medium text-foreground">{t('account.works.dialogs.create.clickToStart')}</p>
+              <p className="text-xs text-muted-foreground mt-1">{t('account.works.dialogs.create.guidanceText')}</p>
             </div>
           </div>
           <DialogFooter>
@@ -482,7 +482,7 @@ export default function WorksPage() {
                 </p>
               )}
             </div>
-            <p className="text-gray-700">
+            <p className="text-foreground">
               {t('account.works.dialogs.delete.confirm')}
             </p>
           </div>
@@ -529,12 +529,12 @@ const WorkItem: React.FC<WorkItemProps> = ({ work, onEdit, onDelete }) => {
     },
     "draft": { 
       icon: <Pencil className="w-4 h-4" />, 
-      color: "bg-gray-100 text-gray-800 border-gray-200", 
+      color: "bg-muted text-foreground border-border", 
       label: t('account.works.status.draft') 
     },
     "inactive": { 
       icon: <AlertCircle className="w-4 h-4" />, 
-      color: "bg-gray-100 text-gray-800 border-gray-200", 
+      color: "bg-muted text-foreground border-border", 
       label: t('account.works.status.inactive') 
     }
   };
@@ -601,7 +601,7 @@ const WorkItem: React.FC<WorkItemProps> = ({ work, onEdit, onDelete }) => {
                 work.voteRank === 1 
                   ? "bg-gradient-to-r from-yellow-400 to-yellow-500 text-yellow-900" 
                   : work.voteRank === 2 
-                  ? "bg-gradient-to-r from-gray-300 to-gray-400 text-gray-800"
+                  ? "bg-gradient-to-r from-gray-300 to-gray-400 text-foreground"
                   : "bg-gradient-to-r from-amber-600 to-amber-700 text-amber-100"
               } text-xs px-2 py-0.5 rounded-full font-semibold shadow-sm`}>
                 <Vote className="w-3 h-3 mr-1" />
@@ -616,13 +616,13 @@ const WorkItem: React.FC<WorkItemProps> = ({ work, onEdit, onDelete }) => {
           <div className="flex items-start justify-between mb-2">
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-gray-900">{work.title}</h3>
+                <h3 className="font-bold text-foreground">{work.title}</h3>
                 {work.voteRank && work.voteRank <= 10 && (
                   <div className={`flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
                     work.voteRank === 1 
                       ? "bg-yellow-100 text-yellow-800 border border-yellow-200" 
                       : work.voteRank === 2 
-                      ? "bg-red-100 text-gray-700 border border-gray-200"
+                      ? "bg-red-100 text-foreground border border-border"
                       : work.voteRank === 3
                       ? "bg-amber-100 text-amber-800 border border-amber-200"
                       : "bg-blue-50 text-blue-700 border border-blue-100"
@@ -632,19 +632,19 @@ const WorkItem: React.FC<WorkItemProps> = ({ work, onEdit, onDelete }) => {
                   </div>
                 )}
               </div>
-              <div className="text-sm text-gray-500">{work.category} · {work.year}</div>
+              <div className="text-sm text-muted-foreground">{work.category} · {work.year}</div>
             </div>
             <div>
               {getStatusBadge(work.status)}
             </div>
           </div>
           
-          <p className="text-sm text-gray-600 mb-4 flex-grow line-clamp-2">{work.description}</p>
+          <p className="text-sm text-muted-foreground mb-4 flex-grow line-clamp-2">{work.description}</p>
           
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center space-x-4 text-sm text-gray-500">
+            <div className="flex items-center space-x-4 text-sm text-muted-foreground">
               <div className="flex items-center">
-                <Eye className="w-4 h-4 mr-1 text-gray-400" />
+                <Eye className="w-4 h-4 mr-1 text-muted-foreground" />
                 {work.views.toLocaleString()}
               </div>
               <div className="flex items-center">

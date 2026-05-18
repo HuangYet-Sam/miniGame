@@ -72,15 +72,15 @@ export default function RegisterForm() {
   return (
     <div className="mx-auto w-full max-w-md space-y-6">
       <div className="space-y-2 text-center">
-        <h1 className="text-3xl font-bold">{t('account.register.title')}</h1>
-        <p className="text-gray-500 dark:text-gray-400">
+        <h1 className="text-3xl font-bold text-white">{t('account.register.title')}</h1>
+        <p className="text-gray-300">
           {t('account.register.description')}
         </p>
       </div>
       <div className="space-y-4">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">{t('account.register.form.name')}</Label>
+            <Label htmlFor="name" className="text-white">{t('account.register.form.name')}</Label>
             <Input
               id="name"
               type="text"
@@ -89,10 +89,11 @@ export default function RegisterForm() {
               onChange={(e) => setName(e.target.value)}
               required
               autoComplete="name"
+              className="bg-white/20 border-white/10 text-white placeholder:text-gray-300"
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="email">{t('account.register.form.email')}</Label>
+            <Label htmlFor="email" className="text-white">{t('account.register.form.email')}</Label>
             <Input
               id="email"
               type="email"
@@ -101,10 +102,11 @@ export default function RegisterForm() {
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
+              className="bg-white/20 border-white/10 text-white placeholder:text-gray-300"
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">{t('account.register.form.password')}</Label>
+            <Label htmlFor="password" className="text-white">{t('account.register.form.password')}</Label>
             <Input
               id="password"
               type="password"
@@ -113,10 +115,11 @@ export default function RegisterForm() {
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="new-password"
+              className="bg-white/20 border-white/10 text-white placeholder:text-gray-300"
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="confirmPassword">{t('account.register.form.confirmPassword')}</Label>
+            <Label htmlFor="confirmPassword" className="text-white">{t('account.register.form.confirmPassword')}</Label>
             <Input
               id="confirmPassword"
               type="password"
@@ -125,9 +128,10 @@ export default function RegisterForm() {
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
               autoComplete="new-password"
+              className="bg-white/20 border-white/10 text-white placeholder:text-gray-300"
             />
           </div>
-          <Button type="submit" className="w-full" disabled={isLoading}>
+          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700" disabled={isLoading}>
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -138,11 +142,11 @@ export default function RegisterForm() {
             )}
           </Button>
         </form>
-        <div className="text-center text-sm">
+        <div className="text-center text-sm text-gray-300">
           {t('account.register.links.hasAccount')}{" "}
           <Link
             href="/login"
-            className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200"
+            className="text-blue-300 hover:text-blue-200"
           >
             {t('account.register.links.login')}
           </Link>

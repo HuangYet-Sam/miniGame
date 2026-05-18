@@ -40,7 +40,6 @@ export default function ProfilePage() {
     }
     
     if (user) {
-      console.log("用户信息:", user);
       
       // 使用NextAuth会话中的用户信息
       setProfileData({

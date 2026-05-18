@@ -8,16 +8,25 @@ import { Button } from '@/components/ui/button';
 import { ThumbsUp, ArrowLeft, Calendar } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
+import Image from 'next/image';
 
 interface MyVotesResponse {
   votedWorkIds: number[];
   todayVotes: number;
 }
 
+interface WorkInfo {
+  id: number;
+  title: string;
+  image: string | null;
+  votes: number;
+}
+
 export default function MyVotesPage() {
   const [loading, setLoading] = useState(true);
   const [todayVotes, setTodayVotes] = useState(0);
   const [votedWorkIds, setVotedWorkIds] = useState<number[]>([]);
+  const [worksMap, setWorksMap] = useState<Record<number, WorkInfo>>({});
 
   useEffect(() => {
     fetchMyVotes();
@@ -31,10 +40,45 @@ export default function MyVotesPage() {
       const data: MyVotesResponse = await res.json();
       setTodayVotes(data.todayVotes);
       setVotedWorkIds(data.votedWorkIds);
+
+      // 批量获取作品详情
+      if (data.votedWorkIds.length > 0) {
+        fetchWorksInfo(data.votedWorkIds);
+      }
     } catch (error) {
       toast.error('获取投票记录失败');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchWorksInfo = async (ids: number[]) => {
+    try {
+      // 逐个获取作品信息（使用 works API 批量查询）
+      const worksInfo: Record<number, WorkInfo> = {};
+      
+      await Promise.all(
+        ids.map(async (id) => {
+          try {
+            const res = await fetch(`/api/works/${id}`);
+            if (res.ok) {
+              const data = await res.json();
+              worksInfo[id] = {
+                id: data.id,
+                title: data.title,
+                image: data.image,
+                votes: data.votes,
+              };
+            }
+          } catch {
+            // 单个作品获取失败不影响整体
+          }
+        })
+      );
+      
+      setWorksMap(worksInfo);
+    } catch (error) {
+      console.error('获取作品信息失败:', error);
     }
   };
 
@@ -93,25 +137,52 @@ export default function MyVotesPage() {
           </Card>
         ) : (
           <div className="space-y-4">
-            {votedWorkIds.map(id => (
-              <Card key={id} className="bg-gray-800/50 border-gray-700 hover:border-purple-500/50 transition-colors">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-300">作品 #{id}</span>
-                    <div className="flex items-center gap-3">
-                      <Badge variant="outline" className="text-green-400 border-green-500/50">
-                        ✅ 已投票
-                      </Badge>
-                      <Link href={`/works/${id}`}>
-                        <Button variant="outline" size="sm" className="text-purple-400 border-purple-500/50 hover:bg-purple-600/20">
-                          查看作品
-                        </Button>
-                      </Link>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+            {votedWorkIds.map(id => {
+              const work = worksMap[id];
+              return (
+                <Link key={id} href={`/works/${id}`} className="block">
+                  <Card className="bg-gray-800/50 border-gray-700 hover:border-purple-500/50 transition-all hover:shadow-lg hover:shadow-purple-500/10">
+                    <CardContent className="p-4">
+                      <div className="flex items-center gap-4">
+                        {/* 封面图 */}
+                        <div className="w-20 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-gray-700">
+                          {work?.image ? (
+                            <img
+                              src={work.image}
+                              alt={work.title}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-gray-500 text-xs">
+                              🎮
+                            </div>
+                          )}
+                        </div>
+                        
+                        {/* 作品信息 */}
+                        <div className="flex-1 min-w-0">
+                          <h3 className="text-white font-medium truncate">
+                            {work?.title || `作品 #${id}`}
+                          </h3>
+                          <div className="flex items-center gap-2 mt-1">
+                            {work?.votes !== undefined && (
+                              <span className="text-gray-400 text-sm">❤️ {work.votes} 票</span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* 状态 */}
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                          <Badge variant="outline" className="text-green-400 border-green-500/50">
+                            ✅ 已投票
+                          </Badge>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </Link>
+              );
+            })}
           </div>
         )}
       </div>

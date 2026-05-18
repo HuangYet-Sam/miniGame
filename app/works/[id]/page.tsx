@@ -124,25 +124,25 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
         )}
 
         {/* 操作按钮 */}
-        <div className="flex flex-wrap gap-4 mt-6">
+        <div className="flex flex-wrap gap-3 mt-6">
           {work.demoUrl && (
             <PlayButton workId={work.id} demoUrl={work.demoUrl} />
           )}
           {work.videoUrl && (
             <a href={work.videoUrl} target="_blank" rel="noopener noreferrer"
-              className="px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-medium transition-colors">
+              className="px-5 py-2.5 bg-purple-600/80 hover:bg-purple-600 text-white rounded-lg text-sm font-medium transition-colors inline-flex items-center">
               🎬 观看视频
             </a>
           )}
           {work.downloadUrl && (
             <a href={work.downloadUrl} target="_blank" rel="noopener noreferrer"
-              className="px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-medium transition-colors">
+              className="px-5 py-2.5 bg-gray-700/60 hover:bg-gray-600 text-gray-200 rounded-lg text-sm font-medium transition-colors inline-flex items-center border border-gray-600/50">
               📥 下载游戏
             </a>
           )}
           {work.cloudUrl && (
             <a href={work.cloudUrl} target="_blank" rel="noopener noreferrer"
-              className="px-6 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-medium transition-colors">
+              className="px-5 py-2.5 bg-gray-700/60 hover:bg-gray-600 text-gray-200 rounded-lg text-sm font-medium transition-colors inline-flex items-center border border-gray-600/50">
               ☁️ {work.cloudType || '云盘'}下载
             </a>
           )}

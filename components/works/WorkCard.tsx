@@ -270,7 +270,7 @@ const WorkCard: React.FC<WorkCardProps> = ({
   return (
     <div
       className="
-        bg-white border border-soft-gray-200 shadow-lg hover:shadow-xl 
+        bg-card border border-border shadow-lg hover:shadow-xl 
         transition-all duration-300 cursor-pointer group overflow-hidden rounded-xl
         /* 移动端：固定高度以适应滑动容器 */
         h-full flex flex-col

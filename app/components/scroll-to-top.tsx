@@ -32,7 +32,7 @@ export default function ScrollToTop({ className = "" }: ScrollToTopProps) {
   }
 
   // Merge passed className with default styles
-  const buttonClassName = `fixed bottom-6 left-6 z-50 w-12 h-12 rounded-full bg-deep-blue-600 hover:bg-deep-blue-700 shadow-lg transition-all duration-300 ${
+  const buttonClassName = `fixed bottom-6 left-6 z-50 w-12 h-12 rounded-full bg-academy-blue-600 hover:bg-academy-blue-700 shadow-lg transition-all duration-300 ${
     isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10 pointer-events-none"
   } ${className}`;
 

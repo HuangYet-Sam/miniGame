@@ -66,7 +66,7 @@ export default function Navigation({ activeSection, onNavigate, showVoting = tru
             {/* Logo */}
             <div className="flex items-center space-x-1 sm:space-x-3 group min-w-0 flex-1 max-w-[60%] sm:max-w-none sm:flex-initial">
               <div className="relative transition-transform duration-300 group-hover:scale-105 flex-shrink-0">
-                <div className="w-8 h-8 sm:w-12 sm:h-12 bg-gradient-to-br from-deep-blue-600 to-deep-blue-800 rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-deep-blue-600/40">
+                <div className="w-8 h-8 sm:w-12 sm:h-12 bg-gradient-to-br from-academy-blue-600 to-academy-blue-800 rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-academy-blue-600/40">
                   <Gamepad2 className="w-5 h-5 sm:w-7 sm:h-7 text-pure-white group-hover:animate-pulse" />
                 </div>
                 <div className="absolute -top-1 -right-1 w-2 h-2 sm:w-4 sm:h-4 bg-yellow-400 rounded-full flex items-center justify-center">
@@ -74,7 +74,7 @@ export default function Navigation({ activeSection, onNavigate, showVoting = tru
                 </div>
               </div>
               <div className="min-w-0 flex-1">
-                <h1 className="text-sm sm:text-base md:text-xl lg:text-2xl font-bold bg-gradient-to-r from-deep-blue-600 to-deep-blue-800 bg-clip-text text-transparent transition-all duration-300 whitespace-nowrap overflow-hidden text-ellipsis leading-tight">
+                <h1 className="text-sm sm:text-base md:text-xl lg:text-2xl font-bold bg-gradient-to-r from-academy-blue-600 to-academy-blue-800 bg-clip-text text-transparent transition-all duration-300 whitespace-nowrap overflow-hidden text-ellipsis leading-tight">
                 {settings?.siteName || (
                   <>
                     {isClient && currentYear ? currentYear.slice(0, 3) : '202'}
@@ -99,11 +99,11 @@ export default function Navigation({ activeSection, onNavigate, showVoting = tru
                     onClick={() => handleNavigation(item.id)}
                     className={`flex items-center space-x-2 px-3 sm:px-4 lg:px-6 py-2 lg:py-3 rounded-xl transition-all duration-300 relative overflow-hidden group touch-target-larger ${
                       activeSection === item.id
-                        ? "bg-deep-blue-600 text-pure-white shadow-lg"
-                        : "text-soft-gray-700 hover:text-deep-blue-600 hover:bg-soft-gray-50"
+                        ? "bg-academy-blue-600 text-pure-white shadow-lg"
+                        : "text-soft-gray-700 hover:text-academy-blue-600 hover:bg-soft-gray-50"
                     }`}
                   >
-                    <div className="absolute inset-0 bg-gradient-to-r from-deep-blue-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div className="absolute inset-0 bg-gradient-to-r from-academy-blue-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                     <IconComponent
                       className={`w-5 h-5 relative z-10 transition-transform duration-300 ${activeSection === item.id ? "" : "group-hover:scale-110"}`}
                     />
@@ -118,9 +118,9 @@ export default function Navigation({ activeSection, onNavigate, showVoting = tru
               {/* Language Switch Button */}
               <button
                 onClick={toggleLanguage}
-                className="flex items-center space-x-2 px-3 sm:px-4 lg:px-6 py-2 lg:py-3 rounded-xl transition-all duration-300 relative overflow-hidden group text-soft-gray-700 hover:text-deep-blue-600 hover:bg-soft-gray-50 touch-target-larger"
+                className="flex items-center space-x-2 px-3 sm:px-4 lg:px-6 py-2 lg:py-3 rounded-xl transition-all duration-300 relative overflow-hidden group text-soft-gray-700 hover:text-academy-blue-600 hover:bg-soft-gray-50 touch-target-larger"
               >
-                <div className="absolute inset-0 bg-gradient-to-r from-deep-blue-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="absolute inset-0 bg-gradient-to-r from-academy-blue-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 <Globe className="w-5 h-5 relative z-10 transition-transform duration-300 group-hover:scale-110" />
                 <span className="font-semibold relative z-10">{t("nav.language")}</span>
               </button>
@@ -183,8 +183,8 @@ export default function Navigation({ activeSection, onNavigate, showVoting = tru
                       }}
                       className={`flex flex-col items-center justify-center space-y-1 px-3 py-4 rounded-xl transition-all duration-300 active:translate-y-0.5 touch-target-larger min-h-[60px] ${
                         activeSection === item.id
-                          ? "bg-deep-blue-600 text-pure-white shadow-lg"
-                          : "text-soft-gray-700 hover:text-deep-blue-600 hover:bg-soft-gray-50"
+                          ? "bg-academy-blue-600 text-pure-white shadow-lg"
+                          : "text-soft-gray-700 hover:text-academy-blue-600 hover:bg-soft-gray-50"
                       }`}
                     >
                       <IconComponent className="w-6 h-6" />
@@ -199,7 +199,7 @@ export default function Navigation({ activeSection, onNavigate, showVoting = tru
                     toggleLanguage()
                     setIsMobileMenuOpen(false)
                   }}
-                  className="flex flex-col items-center justify-center space-y-1 px-3 py-4 rounded-xl transition-all duration-300 active:translate-y-0.5 text-soft-gray-700 hover:text-deep-blue-600 hover:bg-soft-gray-50 touch-target-larger min-h-[60px]"
+                  className="flex flex-col items-center justify-center space-y-1 px-3 py-4 rounded-xl transition-all duration-300 active:translate-y-0.5 text-soft-gray-700 hover:text-academy-blue-600 hover:bg-soft-gray-50 touch-target-larger min-h-[60px]"
                 >
                   <Globe className="w-6 h-6" />
                   <span className="font-medium text-sm">{t("nav.language")}</span>
