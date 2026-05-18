@@ -235,7 +235,7 @@ export default function SystemConfigPage() {
               </div>
               <div>
                 <CardTitle className="text-lg font-bold text-foreground tracking-wide">
-                  🔐 认证配置
+                  认证配置
                 </CardTitle>
                 <CardDescription className="text-sm text-muted-foreground">
                   用户会话和认证相关设置
@@ -341,7 +341,7 @@ export default function SystemConfigPage() {
               </div>
               <div>
                 <CardTitle className="text-lg font-bold text-foreground tracking-wide">
-                  🔧 功能开关
+                  功能开关
                 </CardTitle>
                 <CardDescription className="text-sm text-muted-foreground">
                   控制系统核心功能的启用状态
@@ -354,7 +354,7 @@ export default function SystemConfigPage() {
             <div className="flex items-center justify-between p-4 bg-blue-50 border border-blue-200 rounded-lg">
               <div className="flex-1 mr-4">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-lg">📝</span>
+                  <span className="text-lg"><FileText className="h-5 w-5" /></span>
                   <h4 className="font-semibold text-foreground">用户注册</h4>
                 </div>
                 <p className="text-sm text-muted-foreground">
@@ -481,7 +481,7 @@ export default function SystemConfigPage() {
               ⚙️ 设置缓存
             </Button>
             <Button variant="outline" onClick={() => clearCache('translation')} disabled={cacheLoading}>
-              🌐 翻译缓存
+翻译缓存
             </Button>
             <Button variant="destructive" onClick={() => clearCache('all')} disabled={cacheLoading}>
               🗑️ 清除全部

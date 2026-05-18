@@ -475,7 +475,7 @@ export default function WorksPage() {
     const allCategories = ['all', ...categoryStats.map(stat => stat.category)];
     return allCategories.map(category => ({
       value: category,
-      label: category === 'all' ? '✨ 全部分类' : `🎮 ${getCategoryName(category)}`,
+      label: category === 'all' ? '全部分类' : getCategoryName(category),
       count: category === 'all' ? workStats.total : categoryStats.find(s => s.category === category)?._count || 0
     }));
   };
@@ -573,7 +573,7 @@ export default function WorksPage() {
   };
   
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
+    <div className="min-h-screen bg-background">
       {/* 现代化顶部横幅 */}
       <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 px-8 py-6 shadow-lg">
         <div className="flex items-center justify-between">
@@ -795,7 +795,7 @@ export default function WorksPage() {
             {!systemConfig.enableWorkSubmission && (
               <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                 <p className="text-sm text-yellow-800">
-                  ⚠️ 系统级作品提交功能已关闭，用户无法通过前端页面提交新作品
+                  ⚠ 系统级作品提交功能已关闭，用户无法通过前端页面提交新作品
                 </p>
               </div>
             )}
@@ -985,7 +985,7 @@ export default function WorksPage() {
                 </div>
                 <div>
                   <CardTitle className="text-lg font-bold text-foreground tracking-wide">
-                    🎮 作品列表管理
+                    作品列表管理
                   </CardTitle>
                   <CardDescription className="text-sm text-muted-foreground">
                     便捷的审核与修改操作平台
@@ -1052,7 +1052,7 @@ export default function WorksPage() {
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
-                    placeholder="🔍 搜索作品标题或作者..."
+                    placeholder="搜索作品标题或作者..."
                     className="pl-10 bg-card border-border shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
@@ -1092,10 +1092,10 @@ export default function WorksPage() {
                       <SelectValue placeholder="排序方式" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="createdAt">📅 提交时间</SelectItem>
-                      <SelectItem value="title">📝 作品标题</SelectItem>
-                      <SelectItem value="views">👁️ 浏览量</SelectItem>
-                      <SelectItem value="plays">🎮 游玩次数</SelectItem>
+                      <SelectItem value="createdAt">提交时间</SelectItem>
+                      <SelectItem value="title">作品标题</SelectItem>
+                      <SelectItem value="views">浏览量</SelectItem>
+                      <SelectItem value="plays">游玩次数</SelectItem>
                     </SelectContent>
                   </Select>
                   
@@ -1104,7 +1104,7 @@ export default function WorksPage() {
                     onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
                     className="bg-card border-border shadow-sm hover:bg-muted"
                   >
-                    {sortOrder === 'asc' ? '⬆️ 升序' : '⬇️ 降序'}
+                    {sortOrder === 'asc' ? '升序' : '降序'}
                   </Button>
                 </div>
               </div>
@@ -1207,14 +1207,14 @@ export default function WorksPage() {
                         <TableCell>
                           <div className="flex items-center space-x-1 text-sm">
                             <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-medium">
-                              👁️ {work.views || 0}
+                              {work.views || 0}
                             </span>
                             <span className="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">
-                              🎮 {work.plays || 0}
+                              {work.plays || 0}
                             </span>
                             {work.isActive && work.status === 'approved' && (
                               <span className="bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-xs font-medium">
-                                🗳️ 投票中
+                                投票中
                               </span>
                             )}
                           </div>
@@ -1280,7 +1280,7 @@ export default function WorksPage() {
             {totalPages > 1 && (
               <div className="flex items-center justify-between mt-6 p-4 bg-gradient-to-r from-gray-50 to-blue-50 rounded-xl border border-gray-100">
                 <p className="text-sm text-muted-foreground font-medium">
-                  📊 共 <span className="text-blue-600 font-bold">{totalWorks}</span> 个作品，
+                  共 <span className="text-blue-600 font-bold">{totalWorks}</span> 个作品，
                   第 <span className="text-purple-600 font-bold">{currentPage}</span> 页 / 
                   共 <span className="text-indigo-600 font-bold">{totalPages}</span> 页
                 </p>
@@ -1292,7 +1292,7 @@ export default function WorksPage() {
                     disabled={currentPage === 1}
                     className="bg-card border-border shadow-sm hover:bg-muted disabled:opacity-50"
                   >
-                    ⬅️ 上一页
+                    上一页
                   </Button>
                   <Button
                     variant="outline"
@@ -1301,7 +1301,7 @@ export default function WorksPage() {
                     disabled={currentPage === totalPages}
                     className="bg-card border-border shadow-sm hover:bg-muted disabled:opacity-50"
                   >
-                    下一页 ➡️
+                    下一页
                   </Button>
                 </div>
               </div>

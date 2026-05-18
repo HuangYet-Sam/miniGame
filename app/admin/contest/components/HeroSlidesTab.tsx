@@ -221,7 +221,7 @@ export default function HeroSlidesTab({
             </div>
             <div>
               <CardTitle className="text-lg font-bold text-foreground tracking-wide">
-                🎨 HeroCarousel 轮播配置
+HeroCarousel 轮播配置
               </CardTitle>
               <CardDescription className="text-sm text-muted-foreground">
                 配置首页主要轮播内容，包括标题、描述、图片等信息
@@ -695,7 +695,7 @@ export default function HeroSlidesTab({
                 </div>
                 <div>
                   <CardTitle className="text-lg font-bold text-foreground tracking-wide">
-                    📊 统计数据配置
+统计数据配置
                   </CardTitle>
                   <CardDescription className="text-sm text-muted-foreground">
                     配置轮播中显示的统计信息和数据展示

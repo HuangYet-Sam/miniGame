@@ -43,8 +43,8 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
+import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { toast } from 'sonner';
 import { useToast } from '@/hooks/use-toast';
 import StatCard from '@/components/admin/StatCard';
 
@@ -442,7 +442,7 @@ export default function ContestPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
+      <div className="min-h-screen bg-background">
         {/* 现代化顶部横幅 */}
         <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 px-8 py-6 shadow-lg">
           <div className="flex items-center justify-between">
@@ -468,15 +468,15 @@ export default function ContestPage() {
           {/* 统计概览卡片骨架 */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             {[...Array(4)].map((_, i) => (
-              <Card key={i} className="animate-pulse bg-card border-0 shadow-lg">
+              <Card key={i} className="bg-card border-0 shadow-lg">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
-                      <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                      <div className="h-8 bg-gray-200 rounded w-1/2 mb-2"></div>
-                      <div className="h-3 bg-gray-200 rounded w-2/3"></div>
+                      <Skeleton className="h-4 w-3/4 mb-2" />
+                      <Skeleton className="h-8 w-1/2 mb-2" />
+                      <Skeleton className="h-3 w-2/3" />
                     </div>
-                    <div className="w-16 h-16 bg-gray-200 rounded-xl"></div>
+                    <Skeleton className="w-16 h-16 rounded-xl" />
                   </div>
                 </CardContent>
               </Card>
@@ -485,14 +485,14 @@ export default function ContestPage() {
 
           {/* 主要内容骨架 */}
           <Card className="bg-card shadow-lg border-0">
-            <CardHeader className="bg-gradient-to-r from-purple-50 to-indigo-50">
-              <div className="h-6 bg-gray-200 rounded w-1/3 mb-2"></div>
-              <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+            <CardHeader className="bg-muted/50">
+              <Skeleton className="h-6 w-1/3 mb-2" />
+              <Skeleton className="h-4 w-1/2" />
             </CardHeader>
             <CardContent className="p-6">
               <div className="space-y-4">
                 {[...Array(3)].map((_, i) => (
-                  <div key={i} className="h-20 bg-gray-200 rounded"></div>
+                  <Skeleton key={i} className="h-20 w-full rounded-lg" />
                 ))}
               </div>
             </CardContent>
@@ -503,7 +503,7 @@ export default function ContestPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
+    <div className="min-h-screen bg-background">
       {/* 现代化顶部横幅 */}
       <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 px-8 py-6 shadow-lg">
         <div className="flex items-center justify-between">

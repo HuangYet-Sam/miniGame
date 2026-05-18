@@ -343,7 +343,7 @@ export default function CategoriesManagementPage() {
   // ========== 加载状态 ==========
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
+      <div className="min-h-screen bg-background">
         <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 px-8 py-6 shadow-lg">
           <div className="flex items-center space-x-4">
             <div className="p-3 bg-card/20 rounded-xl backdrop-blur-sm">
@@ -373,7 +373,7 @@ export default function CategoriesManagementPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
+    <div className="min-h-screen bg-background">
       {/* 顶部横幅 */}
       <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 px-8 py-6 shadow-lg">
         <div className="flex items-center justify-between">

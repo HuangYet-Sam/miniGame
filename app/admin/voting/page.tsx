@@ -387,7 +387,7 @@ export default function VotingPage() {
   ];
   
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
+    <div className="min-h-screen bg-background">
       {/* 现代化顶部横幅 */}
       <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 px-8 py-6 shadow-lg">
         <div className="flex items-center justify-between">
@@ -422,58 +422,77 @@ export default function VotingPage() {
       <div className="p-6">
         {/* 统计概览卡片 */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          {statsOverview.map((stat, index) => (
-            <StatCard key={index} {...stat} />
-          ))}
+          {loading ? (
+            <>
+              {[...Array(4)].map((_, i) => (
+                <Card key={i} className="bg-card border-0 shadow-lg animate-pulse">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <Skeleton className="h-4 w-3/4 mb-2" />
+                        <Skeleton className="h-8 w-1/2 mb-2" />
+                        <Skeleton className="h-3 w-2/3" />
+                      </div>
+                      <Skeleton className="w-16 h-16 rounded-xl" />
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </>
+          ) : (
+            statsOverview.map((stat, index) => (
+              <StatCard key={index} {...stat} />
+            ))
+          )}
         </div>
 
         {/* 主要内容区域 */}
         <div className="bg-card rounded-xl shadow-lg border-0 overflow-hidden">
           {/* 标签页导航 */}
-          <div className="bg-gradient-to-r from-purple-50 to-indigo-50 px-6 pt-6">
+          <div className="bg-muted/50 px-6 pt-6">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="bg-card/80 shadow-sm border border-border">
                 <TabsTrigger 
                   value="settings" 
-                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-indigo-500 data-[state=active]:text-white"
+                  className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
                 >
                   <Settings className="mr-2 h-4 w-4" />
-                  🔧 投票设置
+                  投票设置
                 </TabsTrigger>
                 <TabsTrigger 
                   value="stats"
-                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-cyan-500 data-[state=active]:text-white"
+                  className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
                 >
                   <BarChart3 className="mr-2 h-4 w-4" />
-                  📊 投票统计
+                  投票统计
                 </TabsTrigger>
                 <TabsTrigger 
                   value="analysis"
-                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-teal-500 data-[state=active]:text-white"
+                  className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
                 >
                   <Activity className="mr-2 h-4 w-4" />
-                  📊 深度分析
+                  深度分析
                 </TabsTrigger>
                 <TabsTrigger 
                   value="anomaly"
-                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-500 data-[state=active]:to-orange-500 data-[state=active]:text-white"
+                  className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
                 >
                   <AlertTriangle className="mr-2 h-4 w-4" />
-                  🚨 异常检测
+                  异常检测
                 </TabsTrigger>
                 <TabsTrigger 
                   value="tools"
-                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-yellow-500 data-[state=active]:to-amber-500 data-[state=active]:text-white"
+                  className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
                 >
                   <RefreshCw className="mr-2 h-4 w-4" />
-                  🛠️ 工具箱
+                  工具箱
                 </TabsTrigger>
                 <TabsTrigger 
                   value="export"
-                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-indigo-500 data-[state=active]:to-violet-500 data-[state=active]:text-white"
+                  className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
                 >
                   <Crown className="mr-2 h-4 w-4" />
-                  📥 数据导出
+                  数据导出
                 </TabsTrigger>
               </TabsList>
               
@@ -486,7 +505,7 @@ export default function VotingPage() {
                       </div>
                       <div>
                         <CardTitle className="text-lg font-bold text-foreground tracking-wide">
-                          ⚙️ 投票系统配置
+                          投票系统配置
                         </CardTitle>
                         <CardDescription className="text-sm text-muted-foreground">
                           配置投票规则、时间和权限设置
@@ -508,7 +527,7 @@ export default function VotingPage() {
                                 <Label htmlFor="voting-enabled" className="text-lg font-semibold text-foreground">启用投票功能</Label>
                               </div>
                               <p className="text-sm text-muted-foreground">
-                                🎯 控制整个系统的投票功能，关闭后所有投票API将被禁用
+                                控制整个系统的投票功能，关闭后所有投票API将被禁用
                               </p>
                             </div>
                             <Switch
@@ -537,7 +556,7 @@ export default function VotingPage() {
                         <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-6 border border-green-100">
                           <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center">
                             <Clock className="h-5 w-5 text-green-600 mr-2" />
-                            ⏰ 投票时间设置
+                            投票时间设置
                           </h3>
                           <div className="grid gap-6 md:grid-cols-2">
                             <div className="space-y-3">
@@ -582,7 +601,7 @@ export default function VotingPage() {
                         <div className="bg-gradient-to-r from-orange-50 to-red-50 rounded-xl p-6 border border-orange-100">
                           <h3 className="text-lg font-semibold text-foreground mb-6 flex items-center">
                             <Zap className="h-5 w-5 text-orange-600 mr-2" />
-                            🎲 投票规则配置
+                            投票规则配置
                           </h3>
                           
                           <div className="space-y-6">
@@ -602,7 +621,7 @@ export default function VotingPage() {
                             
                             <div className="flex items-center justify-between p-4 bg-card rounded-lg border border-border shadow-sm">
                               <div className="space-y-1">
-                                <Label htmlFor="require-login" className="text-sm font-medium text-foreground">🔐 要求登录才能投票</Label>
+                                <Label htmlFor="require-login" className="text-sm font-medium text-foreground">要求登录才能投票</Label>
                                 <p className="text-xs text-muted-foreground">
                                   开启后只有登录用户才能参与投票
                                 </p>
@@ -619,7 +638,7 @@ export default function VotingPage() {
                             
                             <div className="flex items-center justify-between p-4 bg-card rounded-lg border border-border shadow-sm">
                               <div className="space-y-1">
-                                <Label htmlFor="allow-multiple" className="text-sm font-medium text-foreground">🔄 允许多次投票</Label>
+                                <Label htmlFor="allow-multiple" className="text-sm font-medium text-foreground">允许多次投票</Label>
                                 <p className="text-xs text-muted-foreground">
                                   开启后用户可以给同一作品投多票
                                 </p>
@@ -636,7 +655,7 @@ export default function VotingPage() {
                             
                             <div className="flex items-center justify-between p-4 bg-card rounded-lg border border-border shadow-sm">
                               <div className="space-y-1">
-                                <Label htmlFor="show-results" className="text-sm font-medium text-foreground">📊 实时显示投票结果</Label>
+                                <Label htmlFor="show-results" className="text-sm font-medium text-foreground">实时显示投票结果</Label>
                                 <p className="text-xs text-muted-foreground">
                                   开启后用户可以看到实时投票统计
                                 </p>
@@ -660,7 +679,7 @@ export default function VotingPage() {
                             className="bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white shadow-lg px-8 py-3"
                           >
                             <Save className="mr-2 h-4 w-4" />
-                            💾 保存设置
+                            保存设置
                           </Button>
                         </div>
                       </>
@@ -681,7 +700,7 @@ export default function VotingPage() {
                           </div>
                           <div>
                             <CardTitle className="text-lg font-bold text-foreground tracking-wide">
-                              🎯 作品得票分布
+                              作品得票分布
                             </CardTitle>
                             <CardDescription className="text-sm text-muted-foreground">
                               各作品获得的投票比例分析
@@ -800,7 +819,7 @@ export default function VotingPage() {
                           </div>
                           <div>
                             <CardTitle className="text-lg font-bold text-foreground tracking-wide flex items-center">
-                              <span className="mr-2">📈</span> 投票趋势分析
+                              <span className="mr-2">投票趋势分析</span>
                               <Badge variant="outline" className="ml-2 bg-blue-50 text-blue-700 border-blue-200 text-xs">实时</Badge>
                             </CardTitle>
                             <CardDescription className="text-sm text-muted-foreground">
@@ -920,7 +939,7 @@ export default function VotingPage() {
                           </div>
                           <div>
                             <CardTitle className="text-lg font-bold text-foreground tracking-wide">
-                              🏆 作品投票排行榜
+                              作品投票排行榜
                             </CardTitle>
                             <CardDescription className="text-sm text-muted-foreground">
                               按照得票数量排序的作品列表
@@ -940,12 +959,12 @@ export default function VotingPage() {
                         <Table>
                           <TableHeader className="bg-gradient-to-r from-gray-50 to-blue-50">
                             <TableRow className="border-border">
-                              <TableHead className="font-semibold text-foreground">🏆 排名</TableHead>
-                              <TableHead className="font-semibold text-foreground">🆔 ID</TableHead>
-                              <TableHead className="font-semibold text-foreground">🎮 作品名称</TableHead>
-                              <TableHead className="font-semibold text-foreground">👤 作者</TableHead>
-                              <TableHead className="font-semibold text-foreground">👍 得票数</TableHead>
-                              <TableHead className="font-semibold text-foreground">📊 占比</TableHead>
+                              <TableHead className="font-semibold text-foreground">排名</TableHead>
+                              <TableHead className="font-semibold text-foreground">ID</TableHead>
+                              <TableHead className="font-semibold text-foreground">作品名称</TableHead>
+                              <TableHead className="font-semibold text-foreground">作者</TableHead>
+                              <TableHead className="font-semibold text-foreground">得票数</TableHead>
+                              <TableHead className="font-semibold text-foreground">占比</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody className="bg-card">
@@ -1016,7 +1035,7 @@ export default function VotingPage() {
                           <Activity className="h-5 w-5 text-white" />
                         </div>
                         <div>
-                          <CardTitle className="text-lg font-bold text-foreground tracking-wide">📊 深度分析</CardTitle>
+                          <CardTitle className="text-lg font-bold text-foreground tracking-wide">深度分析</CardTitle>
                           <CardDescription className="text-sm text-muted-foreground">多维度投票数据分析</CardDescription>
                         </div>
                       </div>
@@ -1089,7 +1108,7 @@ export default function VotingPage() {
                           <AlertTriangle className="h-5 w-5 text-white" />
                         </div>
                         <div>
-                          <CardTitle className="text-lg font-bold text-foreground tracking-wide">🚨 异常投票检测</CardTitle>
+                          <CardTitle className="text-lg font-bold text-foreground tracking-wide">异常投票检测</CardTitle>
                           <CardDescription className="text-sm text-muted-foreground">检测可疑的投票模式</CardDescription>
                         </div>
                       </div>
@@ -1282,7 +1301,7 @@ export default function VotingPage() {
                         <Crown className="h-5 w-5 text-white" />
                       </div>
                       <div>
-                        <CardTitle className="text-lg font-bold text-foreground tracking-wide">📥 投票数据导出</CardTitle>
+                        <CardTitle className="text-lg font-bold text-foreground tracking-wide">投票数据导出</CardTitle>
                         <CardDescription className="text-sm text-muted-foreground">导出投票记录为 CSV 或 JSON 格式</CardDescription>
                       </div>
                     </div>
@@ -1316,7 +1335,7 @@ export default function VotingPage() {
                             disabled={exportLoading}
                             className="bg-gradient-to-r from-indigo-500 to-violet-500 hover:from-indigo-600 hover:to-violet-600 text-white"
                           >
-                            {exportLoading ? '导出中...' : '📥 导出数据'}
+                            {exportLoading ? '导出中...' : '导出数据'}
                           </Button>
                         </div>
                       </div>

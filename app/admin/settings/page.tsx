@@ -322,8 +322,8 @@ export default function SettingsPage() {
         <div className="mb-8">
           <div className="flex justify-between items-center mb-6">
             <div>
-              <h2 className="text-xl font-semibold text-foreground">📊 配置概览</h2>
-              <p className="text-muted-foreground mt-1">系统关键配置状态一览</p>
+              <h2 className="text-xl font-semibold text-foreground">配置概览</h2>
+              <p className="text-muted-foreground mt-1">系统关键配置完成度统计</p>
             </div>
           </div>
           
@@ -332,9 +332,13 @@ export default function SettingsPage() {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-muted-foreground mb-1">🌐 网站配置</p>
-                    <p className="text-2xl font-bold text-foreground mb-1">已配置</p>
-                    <p className="text-xs text-muted-foreground">网站基本信息已设置</p>
+                    <p className="text-sm font-medium text-muted-foreground mb-1">网站配置</p>
+                    <p className="text-2xl font-bold text-foreground mb-1">
+                      {siteSettings.siteName ? '已配置' : '未配置'}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {siteSettings.siteName ? siteSettings.siteName : '请设置网站名称'}
+                    </p>
                   </div>
                   <div className="p-4 rounded-xl shadow-md bg-gradient-to-br from-blue-500 to-blue-600">
                     <Globe className="h-6 w-6 text-white" />
@@ -347,9 +351,17 @@ export default function SettingsPage() {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
-                  <p className="text-sm font-medium text-muted-foreground mb-1">📱 社交媒体</p>
-                  <p className="text-2xl font-bold text-foreground mb-1">已配置</p>
-                  <p className="text-xs text-muted-foreground">社交平台链接已设置</p>
+                  <p className="text-sm font-medium text-muted-foreground mb-1">社交媒体</p>
+                  <p className="text-2xl font-bold text-foreground mb-1">
+                    {[
+                      siteSettings.socialLinks.weixin,
+                      siteSettings.socialLinks.weibo,
+                      siteSettings.socialLinks.bilibili
+                    ].filter(Boolean).length} / 3
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    已配置社交平台链接
+                  </p>
                   </div>
                   <div className="p-4 rounded-xl shadow-md bg-gradient-to-br from-green-500 to-green-600">
                   <Smartphone className="h-6 w-6 text-white" />
@@ -362,9 +374,17 @@ export default function SettingsPage() {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
-                  <p className="text-sm font-medium text-muted-foreground mb-1">🔍 SEO优化</p>
-                  <p className="text-2xl font-bold text-foreground mb-1">已优化</p>
-                  <p className="text-xs text-muted-foreground">搜索引擎优化已设置</p>
+                  <p className="text-sm font-medium text-muted-foreground mb-1">SEO优化</p>
+                  <p className="text-2xl font-bold text-foreground mb-1">
+                    {[
+                      siteSettings.seoSettings.metaTitle,
+                      siteSettings.seoSettings.metaDescription,
+                      siteSettings.seoSettings.metaKeywords
+                    ].filter(Boolean).length} / 3
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    已配置搜索引擎优化项
+                  </p>
                   </div>
                   <div className="p-4 rounded-xl shadow-md bg-gradient-to-br from-purple-500 to-purple-600">
                     <Activity className="h-6 w-6 text-white" />
@@ -385,7 +405,7 @@ export default function SettingsPage() {
                   </div>
                   <div>
                     <CardTitle className="text-lg font-bold text-foreground tracking-wide">
-                      🌐 网站基本设置
+                      网站基本设置
                     </CardTitle>
                     <CardDescription className="text-sm text-muted-foreground">
                       配置网站的基本信息和显示内容
@@ -402,7 +422,7 @@ export default function SettingsPage() {
                       <div className="space-y-2">
                         <Label htmlFor="site-name" className="text-sm font-semibold text-foreground flex items-center">
                           <Monitor className="h-4 w-4 mr-2 text-blue-500" />
-                          🏷️ 网站名称
+                          网站名称
                         </Label>
                           <Input
                             id="site-name"
@@ -416,7 +436,7 @@ export default function SettingsPage() {
                   <div className="space-y-2">
                     <Label htmlFor="contact-email" className="text-sm font-semibold text-foreground flex items-center">
                       <Mail className="h-4 w-4 mr-2 text-green-500" />
-                      📧 联系邮箱
+                      联系邮箱
                     </Label>
                     <Input
                       id="contact-email"
@@ -432,7 +452,7 @@ export default function SettingsPage() {
                       <div className="space-y-2">
                         <Label htmlFor="site-description" className="text-sm font-semibold text-foreground flex items-center">
                     <Image className="h-4 w-4 mr-2 text-purple-500" />
-                          📝 网站描述
+                          网站描述
                         </Label>
                         <Textarea
                           id="site-description"
@@ -447,7 +467,7 @@ export default function SettingsPage() {
                       <div className="space-y-2">
                         <Label htmlFor="contact-phone" className="text-sm font-semibold text-foreground flex items-center">
                           <Smartphone className="h-4 w-4 mr-2 text-orange-500" />
-                      📞 联系电话
+                      联系电话
                         </Label>
                           <Input
                             id="contact-phone"
@@ -461,7 +481,7 @@ export default function SettingsPage() {
                     <div className="space-y-2">
                       <Label htmlFor="contact-address" className="text-sm font-semibold text-foreground flex items-center">
                         <MapPin className="h-4 w-4 mr-2 text-red-500" />
-                        📍 联系地址
+                        联系地址
                       </Label>
                       <Input
                         id="contact-address"
@@ -475,7 +495,7 @@ export default function SettingsPage() {
                     <div className="space-y-2">
                       <Label htmlFor="logo-upload" className="text-sm font-semibold text-foreground flex items-center">
                         <Upload className="h-4 w-4 mr-2 text-pink-500" />
-                        🖼️ 网站Logo
+                        网站Logo
                       </Label>
                       <div className="border-2 border-dashed border-border rounded-lg p-4 hover:border-pink-500 transition-colors">
                         {logoPreview ? (
@@ -561,7 +581,7 @@ export default function SettingsPage() {
                     <div className="space-y-2">
                       <Label htmlFor="favicon-upload" className="text-sm font-semibold text-foreground flex items-center">
                         <Image className="h-4 w-4 mr-2 text-indigo-500" />
-                        🔖 网站Favicon
+                        网站Favicon
                       </Label>
                       <div className="border-2 border-dashed border-border rounded-lg p-4 hover:border-indigo-500 transition-colors">
                         {faviconPreview ? (
@@ -648,7 +668,7 @@ export default function SettingsPage() {
                 <div className="space-y-2">
                   <Label htmlFor="footer-text" className="text-sm font-semibold text-foreground flex items-center">
                     <User className="h-4 w-4 mr-2 text-indigo-500" />
-                    👥 页脚文本
+                    页脚文本
                   </Label>
                   <Input
                     id="footer-text"
@@ -672,7 +692,7 @@ export default function SettingsPage() {
                   </div>
                   <div>
                     <CardTitle className="text-lg font-bold text-foreground tracking-wide">
-                  📱 社交媒体设置
+                  社交媒体设置
                     </CardTitle>
                     <CardDescription className="text-sm text-muted-foreground">
                   配置社交平台的链接和账号信息
@@ -687,7 +707,7 @@ export default function SettingsPage() {
                   <div className="grid gap-6 md:grid-cols-3">
                     <div className="space-y-2">
                   <Label htmlFor="weixin" className="text-sm font-semibold text-foreground">
-                    💬 微信公众号
+                    微信公众号
                       </Label>
                         <Input
                           id="weixin"
@@ -703,7 +723,7 @@ export default function SettingsPage() {
                     
                     <div className="space-y-2">
                   <Label htmlFor="weibo" className="text-sm font-semibold text-foreground">
-                    🐦 微博账号
+                    微博账号
                       </Label>
                         <Input
                           id="weibo"
@@ -719,7 +739,7 @@ export default function SettingsPage() {
                     
                     <div className="space-y-2">
                   <Label htmlFor="bilibili" className="text-sm font-semibold text-foreground">
-                    📺 哔哩哔哩
+                    哔哩哔哩
                       </Label>
                         <Input
                           id="bilibili"
@@ -746,7 +766,7 @@ export default function SettingsPage() {
                   </div>
                   <div>
                     <CardTitle className="text-lg font-bold text-foreground tracking-wide">
-                      👣 页脚设置
+                      页脚设置
                     </CardTitle>
                     <CardDescription className="text-sm text-muted-foreground">
                   配置网站页脚显示的信息
@@ -762,7 +782,7 @@ export default function SettingsPage() {
                 <div className="space-y-2">
                   <Label htmlFor="footer-description" className="text-sm font-semibold text-foreground flex items-center">
                     <User className="h-4 w-4 mr-2 text-amber-500" />
-                    📝 页脚描述
+                    页脚描述
                   </Label>
                   <Textarea
                     id="footer-description"
@@ -777,7 +797,7 @@ export default function SettingsPage() {
                   <div className="space-y-2">
                     <Label htmlFor="footer-copyright" className="text-sm font-semibold text-foreground flex items-center">
                       <Shield className="h-4 w-4 mr-2 text-amber-500" />
-                      ©️ 版权信息
+                      版权信息
                     </Label>
                     <Input
                       id="footer-copyright"
@@ -791,7 +811,7 @@ export default function SettingsPage() {
                   <div className="space-y-2">
                     <Label htmlFor="icp" className="text-sm font-semibold text-foreground flex items-center">
                       <Shield className="h-4 w-4 mr-2 text-amber-500" />
-                      🔒 ICP备案号
+                      ICP备案号
                     </Label>
                     <Input
                       id="icp"
@@ -807,7 +827,7 @@ export default function SettingsPage() {
                   <div className="space-y-2">
                     <Label htmlFor="organizer-name" className="text-sm font-semibold text-foreground flex items-center">
                       <GraduationCap className="h-4 w-4 mr-2 text-amber-500" />
-                      🏫 主办单位名称
+                      主办单位名称
                     </Label>
                     <Input
                       id="organizer-name"
@@ -821,7 +841,7 @@ export default function SettingsPage() {
                   <div className="space-y-2">
                     <Label htmlFor="organizer-website" className="text-sm font-semibold text-foreground flex items-center">
                       <Globe className="h-4 w-4 mr-2 text-amber-500" />
-                      🌐 主办单位网站
+                      主办单位网站
                     </Label>
                     <Input
                       id="organizer-website"
@@ -846,7 +866,7 @@ export default function SettingsPage() {
                   </div>
                   <div>
                     <CardTitle className="text-lg font-bold text-foreground tracking-wide">
-                      🔍 SEO优化设置
+                      SEO优化设置
                     </CardTitle>
                     <CardDescription className="text-sm text-muted-foreground">
                   配置搜索引擎优化相关信息
@@ -861,7 +881,7 @@ export default function SettingsPage() {
               <>
                     <div className="space-y-2">
                   <Label htmlFor="meta-title" className="text-sm font-semibold text-foreground">
-                    🏷️ Meta标题
+                    Meta标题
                       </Label>
                         <Input
                           id="meta-title"
@@ -877,7 +897,7 @@ export default function SettingsPage() {
                     
                     <div className="space-y-2">
                   <Label htmlFor="meta-description" className="text-sm font-semibold text-foreground">
-                    📝 Meta描述
+                    Meta描述
                       </Label>
                       <Textarea
                         id="meta-description"
@@ -893,7 +913,7 @@ export default function SettingsPage() {
                     
                     <div className="space-y-2">
                   <Label htmlFor="meta-keywords" className="text-sm font-semibold text-foreground">
-                    🔑 Meta关键词
+                    Meta关键词
                       </Label>
                         <Input
                           id="meta-keywords"

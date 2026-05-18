@@ -39,7 +39,7 @@ export default function SettingsLayout({ children }: SettingsLayoutProps) {
               <Settings className="h-8 w-8 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">⚙️ 系统设置管理</h1>
+              <h1 className="text-2xl font-bold text-white">系统设置管理</h1>
               <p className="text-blue-100 mt-1">System Settings Management</p>
             </div>
           </div>
