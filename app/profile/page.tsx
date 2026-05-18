@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { toast } from "sonner"
-import { Loader2, User, Lock, Mail, Save, Upload, Gamepad2, Trophy, Shield, Zap } from "lucide-react"
+import { Loader2, User, Lock, Mail, Save, Upload, Gamepad2, Trophy, Shield, Zap, ThumbsUp } from "lucide-react"
 
 export default function ProfilePage() {
   const { user, loading } = useAuth()
@@ -394,6 +394,17 @@ export default function ProfilePage() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* 快捷操作 */}
+      <div className="mt-6 flex flex-wrap gap-3">
+        <a
+          href="/account/votes"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-600/20 border border-purple-500/30 text-purple-300 hover:bg-purple-600/30 hover:text-purple-200 transition-colors"
+        >
+          <ThumbsUp className="w-4 h-4" />
+          我的投票记录
+        </a>
+      </div>
     </div>
   )
 }

@@ -44,10 +44,16 @@ export async function requireAdmin() {
  */
 export async function getUserFromRequest(request: NextRequest) {
   try {
+    // 从环境变量获取 secret，与 auth.ts 保持一致
+    const secret = process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET;
+    if (!secret) {
+      console.warn('[auth-server] Warning: NEXTAUTH_SECRET not set, using fallback. Please set the environment variable.');
+    }
+
     // 从请求中获取JWT token，使用正确的cookie名称
     const token = await getToken({ 
       req: request,
-      secret: "d5c7e5f3c9b8a2e4d6c7b8a9e5f3c2d1b4e7a9c6d3f2b5e8a7c4d1f6e3b9a2",
+      secret: secret || 'fallback-secret-for-development-only',
       cookieName: process.env.NODE_ENV === 'production' ? '__Secure-next-auth.session-token' : 'next-auth.session-token'
     });
     
