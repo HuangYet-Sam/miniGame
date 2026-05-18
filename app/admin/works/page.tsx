@@ -1263,11 +1263,11 @@ export default function WorksPage() {
                     <TableRow>
                       <TableCell colSpan={9} className="text-center py-12">
                         <div className="flex flex-col items-center justify-center">
-                          <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
+                          <div className="p-4 bg-muted rounded-full mb-4">
                             <FileText className="h-8 w-8 text-muted-foreground" />
                           </div>
-                          <p className="text-muted-foreground text-lg font-medium">没有找到符合条件的作品</p>
-                          <p className="text-muted-foreground text-sm mt-1">尝试调整搜索条件或筛选器</p>
+                          <h3 className="text-lg font-semibold text-foreground mb-1">暂无作品</h3>
+                          <p className="text-sm text-muted-foreground">等待用户提交作品</p>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -1308,31 +1308,6 @@ export default function WorksPage() {
             )}
           </CardContent>
         </Card>
-
-        {/* 底部状态栏 */}
-        <div className="mt-8 bg-card rounded-xl shadow-sm border p-4">
-          <div className="flex items-center justify-between text-sm">
-            <div className="flex items-center space-x-6 text-muted-foreground">
-              <div className="flex items-center">
-                <div className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></div>
-                作品管理系统：正常运行
-              </div>
-              <div className="flex items-center">
-                <RefreshCw className="h-4 w-4 mr-1" />
-                最后更新：--
-              </div>
-              <div className="flex items-center">
-                <Activity className="h-4 w-4 mr-1" />
-                便捷的审核与修改平台
-              </div>
-            </div>
-            <div className="flex items-center text-muted-foreground">
-              <Settings className="h-4 w-4 mr-1" />
-              <span>高效的作品管理平台</span>
-            </div>
-          </div>
-        </div>
-      </div>
 
       {/* 批量审核弹窗 */}
       <BatchReviewModal

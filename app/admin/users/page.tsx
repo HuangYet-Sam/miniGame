@@ -679,11 +679,11 @@ export default function UsersPage() {
                     <TableRow>
                       <TableCell colSpan={8} className="text-center py-12">
                         <div className="flex flex-col items-center justify-center">
-                          <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
+                          <div className="p-4 bg-muted rounded-full mb-4">
                             <Users className="h-8 w-8 text-muted-foreground" />
                           </div>
-                          <p className="text-muted-foreground text-lg font-medium">没有找到符合条件的用户</p>
-                          <p className="text-muted-foreground text-sm mt-1">尝试调整搜索条件或筛选器</p>
+                          <h3 className="text-lg font-semibold text-foreground mb-1">暂无用户</h3>
+                          <p className="text-sm text-muted-foreground">尚未有用户注册</p>
                         </div>
                       </TableCell>
                     </TableRow>

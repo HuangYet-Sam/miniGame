@@ -20,19 +20,29 @@ import { useCategories } from '@/hooks/useCategories';
 import StatCard from '@/components/admin/StatCard';
 
 const COLORS = {
-  primary: '#3B82F6',    // 蓝色
-  orange: '#F97316',     // 橙色  
-  green: '#10B981',      // 绿色
-  purple: '#8B5CF6',     // 紫色
-  pink: '#EC4899',       // 粉色
-  indigo: '#6366F1',     // 靛蓝
-  yellow: '#F59E0B',     // 黄色
-  red: '#EF4444',        // 红色
-  emerald: '#059669',    // 翠绿
-  rose: '#F43F5E'        // 玫瑰红
+  primary: '#3B82F6',    // 蓝色 - Tailwind blue-500
+  orange: '#F97316',     // 橙色 - Tailwind orange-500
+  green: '#10B981',      // 绿色 - Tailwind emerald-500
+  purple: '#8B5CF6',     // 紫色 - Tailwind violet-500
+  pink: '#EC4899',       // 粉色 - Tailwind pink-500
+  indigo: '#6366F1',     // 靛蓝 - Tailwind indigo-500
+  yellow: '#F59E0B',     // 黄色 - Tailwind amber-500
+  red: '#EF4444',        // 红色 - Tailwind red-500
+  emerald: '#059669',    // 翠绿 - Tailwind emerald-600
+  rose: '#F43F5E'        // 玫瑰红 - Tailwind rose-500
 };
 
-const CHART_COLORS = ['#3B82F6', '#F97316', '#10B981', '#8B5CF6', '#EC4899', '#6366F1', '#F59E0B', '#EF4444'];
+// 主题化图表颜色序列 - 使用 Tailwind CSS 标准色系
+const CHART_COLORS = [
+  '#3B82F6', // blue-500
+  '#8B5CF6', // violet-500
+  '#06B6D4', // cyan-500
+  '#F59E0B', // amber-500
+  '#10B981', // emerald-500
+  '#EC4899', // pink-500
+  '#F97316', // orange-500
+  '#EF4444', // red-500
+];
 
 
 
@@ -958,29 +968,6 @@ export default function AdminDashboard() {
           </Card>
         </div>
 
-        {/* 底部状态栏 */}
-        <div className="mt-8 bg-card rounded-xl shadow-sm border p-4">
-          <div className="flex items-center justify-between text-sm">
-            <div className="flex items-center space-x-6 text-muted-foreground">
-              <div className="flex items-center">
-                <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
-                系统状态：正常运行
-              </div>
-              <div className="flex items-center">
-                <Clock className="h-4 w-4 mr-1" />
-                最后更新：{new Date().toLocaleString('zh-CN')}
-              </div>
-              <div className="flex items-center">
-                <Activity className="h-4 w-4 mr-1" />
-                数据延迟：&lt;30秒
-              </div>
-            </div>
-            <div className="flex items-center text-muted-foreground">
-              <Zap className="h-4 w-4 mr-1" />
-              <span>AI驱动的智能分析平台</span>
-        </div>
-          </div>
-        </div>
       </div>
     </div>
   );
