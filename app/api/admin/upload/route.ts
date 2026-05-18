@@ -96,6 +96,9 @@ export async function POST(request: NextRequest) {
     } else if (fileType === "favicon") {
       uploadDir = path.join(publicDir, "images", "site", "favicons");
       fileUrl = `/images/site/favicons/${fileName}`;
+    } else if (fileType === "contest") {
+      uploadDir = path.join(publicDir, "images", "contest");
+      fileUrl = `/images/contest/${fileName}`;
     } else {
       uploadDir = path.join(publicDir, "images", "admin", "uploads");
       fileUrl = `/images/admin/uploads/${fileName}`;

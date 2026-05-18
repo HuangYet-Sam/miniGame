@@ -460,18 +460,26 @@ function JudgeAvatarSelector({
       return;
     }
 
-    // 创建预览URL
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const result = e.target?.result as string;
-      onAvatarChange(result);
-      setShowSelector(false);
-      toast({
-        title: "上传成功",
-        description: "头像已更新",
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('fileType', 'contest');
+    fetch('/api/admin/upload', { method: 'POST', body: formData })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          onAvatarChange(data.fileUrl);
+          setShowSelector(false);
+          toast({
+            title: "上传成功",
+            description: "头像已更新",
+          });
+        } else {
+          toast({ title: "上传失败", description: data.error || "请重试", variant: "destructive" });
+        }
+      })
+      .catch(() => {
+        toast({ title: "上传失败", description: "网络错误，请重试", variant: "destructive" });
       });
-    };
-    reader.readAsDataURL(file);
   };
 
   return (
@@ -1584,17 +1592,25 @@ export default function ContestPage() {
                                             return;
                                           }
 
-                                          // 创建预览URL
-                                          const reader = new FileReader();
-                                          reader.onload = (e) => {
-                                            const result = e.target?.result as string;
-                                            updateSlide(selectedSlide, 'image', result);
-                                            toast({
-                                              title: "图片上传成功",
-                                              description: "轮播海报图片已更新",
+                                          const formData = new FormData();
+                                          formData.append('file', file);
+                                          formData.append('fileType', 'contest');
+                                          fetch('/api/admin/upload', { method: 'POST', body: formData })
+                                            .then(res => res.json())
+                                            .then(data => {
+                                              if (data.success) {
+                                                updateSlide(selectedSlide, 'image', data.fileUrl);
+                                                toast({
+                                                  title: "图片上传成功",
+                                                  description: "轮播海报图片已更新",
+                                                });
+                                              } else {
+                                                toast({ title: "上传失败", description: data.error || "请重试", variant: "destructive" });
+                                              }
+                                            })
+                                            .catch(() => {
+                                              toast({ title: "上传失败", description: "网络错误，请重试", variant: "destructive" });
                                             });
-                                          };
-                                          reader.readAsDataURL(file);
                                         }
                                       };
                                       input.click();

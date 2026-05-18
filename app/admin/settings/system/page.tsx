@@ -20,10 +20,10 @@ interface SystemConfig {
   maxVideoSize: number;
   maxGameSize: number;
   
-  // 系统安全配置 - 已移至对应功能页面
-  // enableRegistration: boolean;
-  // enableVoting: boolean;
-  // enableWorkSubmission: boolean;
+  // 功能开关
+  enableRegistration: boolean;
+  enableVoting: boolean;
+  enableWorkSubmission: boolean;
   
   // 缓存配置
   manifestCacheTime: number;
@@ -36,6 +36,9 @@ const DEFAULT_CONFIG: SystemConfig = {
   maxImageSize: 5 * 1024 * 1024, // 5MB
   maxVideoSize: 50 * 1024 * 1024, // 50MB
   maxGameSize: 500 * 1024 * 1024, // 500MB
+  enableRegistration: true,
+  enableVoting: true,
+  enableWorkSubmission: true,
   manifestCacheTime: 3600, // 1小时
   apiCacheTime: 300, // 5分钟
 };
@@ -133,7 +136,38 @@ export default function SystemConfigPage() {
 
   // 更新配置项
   const updateConfig = (key: keyof SystemConfig, value: any) => {
-    setConfig(prev => ({ ...prev, [key]: value }));
+    setConfig(prev => prev ? { ...prev, [key]: value } : prev);
+  };
+
+  // 保存单个功能开关（立即保存到后端）
+  const saveFeatureToggle = async (key: 'enableRegistration' | 'enableVoting' | 'enableWorkSubmission', value: boolean) => {
+    try {
+      const response = await fetch('/api/admin/settings/system', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ [key]: value }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+
+      if (data.success) {
+        toast.success(`功能开关已${value ? '开启' : '关闭'}`);
+      } else {
+        throw new Error(data.error || '保存失败');
+      }
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : '未知错误';
+      toast.error('保存功能开关失败: ' + errorMessage);
+      // 回滚状态
+      setConfig(prev => prev ? { ...prev, [key]: !value } : prev);
+      console.error('保存功能开关失败:', err);
+    }
   };
 
   // 将字节转换为MB
@@ -298,7 +332,7 @@ export default function SystemConfigPage() {
           </CardContent>
         </Card>
 
-        {/* 功能开关说明 */}
+        {/* 功能开关 */}
         <Card className="bg-white border-0 shadow-lg overflow-hidden">
           <CardHeader className="bg-gradient-to-r from-purple-50 to-pink-50 pb-4">
             <div className="flex items-center">
@@ -307,45 +341,76 @@ export default function SystemConfigPage() {
               </div>
               <div>
                 <CardTitle className="text-lg font-bold text-gray-900 tracking-wide">
-                  🔧 功能开关管理
+                  🔧 功能开关
                 </CardTitle>
                 <CardDescription className="text-sm text-gray-600">
-                  功能开关已移至对应的管理页面
+                  控制系统核心功能的启用状态
                 </CardDescription>
               </div>
             </div>
           </CardHeader>
-          <CardContent className="p-6 space-y-4">
-            <div className="space-y-4">
-              <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <h4 className="font-semibold text-blue-900 mb-2">📝 用户注册开关</h4>
-                <p className="text-sm text-blue-700 mb-2">
+          <CardContent className="p-6 space-y-6">
+            {/* 用户注册开关 */}
+            <div className="flex items-center justify-between p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <div className="flex-1 mr-4">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-lg">📝</span>
+                  <h4 className="font-semibold text-gray-900">用户注册</h4>
+                </div>
+                <p className="text-sm text-gray-600">
                   控制新用户注册功能的启用状态，关闭后注册API将被禁用
                 </p>
-                <p className="text-sm text-blue-600">
-                  📍 位置：用户管理页面 → 系统级注册功能
-                </p>
               </div>
-              
-              <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-                <h4 className="font-semibold text-green-900 mb-2">🗳️ 投票功能开关</h4>
-                <p className="text-sm text-green-700 mb-2">
-                  控制整个系统的投票功能，关闭后所有投票API将被禁用
-                </p>
-                <p className="text-sm text-green-600">
-                  📍 位置：投票管理页面 → 启用投票功能
-                </p>
-              </div>
-              
-              <div className="p-4 bg-orange-50 border border-orange-200 rounded-lg">
-                <h4 className="font-semibold text-orange-900 mb-2">📤 作品提交开关</h4>
-                <p className="text-sm text-orange-700 mb-2">
+              <Switch
+                checked={config.enableRegistration}
+                onCheckedChange={(checked) => {
+                  setConfig(prev => prev ? { ...prev, enableRegistration: checked } : prev);
+                  saveFeatureToggle('enableRegistration', checked);
+                }}
+                className="data-[state=checked]:bg-gradient-to-r data-[state=checked]:from-blue-500 data-[state=checked]:to-indigo-500"
+              />
+            </div>
+
+            {/* 作品提交开关 */}
+            <div className="flex items-center justify-between p-4 bg-orange-50 border border-orange-200 rounded-lg">
+              <div className="flex-1 mr-4">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-lg">📤</span>
+                  <h4 className="font-semibold text-gray-900">作品提交</h4>
+                </div>
+                <p className="text-sm text-gray-600">
                   控制整个系统的作品提交功能，关闭后作品上传API将被禁用
                 </p>
-                <p className="text-sm text-orange-600">
-                  📍 位置：作品管理页面 → 系统级作品提交功能
+              </div>
+              <Switch
+                checked={config.enableWorkSubmission}
+                onCheckedChange={(checked) => {
+                  setConfig(prev => prev ? { ...prev, enableWorkSubmission: checked } : prev);
+                  saveFeatureToggle('enableWorkSubmission', checked);
+                }}
+                className="data-[state=checked]:bg-gradient-to-r data-[state=checked]:from-orange-500 data-[state=checked]:to-amber-500"
+              />
+            </div>
+
+            {/* 投票功能开关 */}
+            <div className="flex items-center justify-between p-4 bg-green-50 border border-green-200 rounded-lg">
+              <div className="flex-1 mr-4">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-lg">🗳️</span>
+                  <h4 className="font-semibold text-gray-900">投票功能</h4>
+                </div>
+                <p className="text-sm text-gray-600">
+                  控制整个系统的投票功能，关闭后所有投票API将被禁用。也可在投票管理页面中操作
                 </p>
               </div>
+              <Switch
+                checked={config.enableVoting}
+                onCheckedChange={(checked) => {
+                  setConfig(prev => prev ? { ...prev, enableVoting: checked } : prev);
+                  saveFeatureToggle('enableVoting', checked);
+                }}
+                className="data-[state=checked]:bg-gradient-to-r data-[state=checked]:from-green-500 data-[state=checked]:to-emerald-500"
+              />
             </div>
           </CardContent>
         </Card>

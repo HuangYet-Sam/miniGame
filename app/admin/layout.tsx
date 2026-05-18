@@ -19,7 +19,8 @@ import {
   Trophy,
   Home,
   User,
-  Shield
+  Shield,
+  Tags
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from 'next-themes';
@@ -120,6 +121,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const navigation = [
     { name: '仪表盘', href: '/admin', icon: LayoutDashboard },
     { name: '作品管理', href: '/admin/works', icon: FileSpreadsheet },
+    { name: '分类管理', href: '/admin/categories', icon: Tags },
     { name: '用户管理', href: '/admin/users', icon: Users },
     { name: '投票管理', href: '/admin/voting', icon: Vote },
     { name: '活动管理', href: '/admin/contest', icon: Trophy },
