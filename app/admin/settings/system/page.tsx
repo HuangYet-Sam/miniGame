@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { toast } from 'sonner';
-import { Loader2, Save, RefreshCw, Monitor, Server, Shield } from 'lucide-react';
+import { Loader2, Save, RefreshCw, Monitor, Server, Shield, FileText } from 'lucide-react';
 
 interface SystemConfig {
   // 认证配置

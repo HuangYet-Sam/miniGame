@@ -1308,6 +1308,7 @@ export default function WorksPage() {
             )}
           </CardContent>
         </Card>
+      </div>
 
       {/* 批量审核弹窗 */}
       <BatchReviewModal

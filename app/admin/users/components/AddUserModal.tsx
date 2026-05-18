@@ -7,7 +7,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Progress } from '@/components/ui/progress';
 import { Eye, EyeOff, AlertCircle, Info } from 'lucide-react';
-import { User } from '../hooks/useUserManagement';
 import { 
   validatePassword, 
   getPasswordStrengthColor, 
@@ -17,7 +16,7 @@ import {
 interface AddUserModalProps {
   open: boolean;
   onClose: () => void;
-  onAddUser: (userData: Omit<User, 'id' | 'registeredAt' | 'worksCount'>) => Promise<void>;
+  onAddUser: (userData: { username: string; email: string; password: string; role: string; status: string; avatar: string }) => Promise<void>;
 }
 
 const AddUserModal: React.FC<AddUserModalProps> = React.memo(({ open, onClose, onAddUser }) => {

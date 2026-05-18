@@ -95,9 +95,20 @@ export const useUserManagement = (): UseUserManagementReturn => {
   const { isOnline, isSlowConnection, retryWithBackoff } = useNetworkStatus();
   const [currentPage, setCurrentPage] = useState(1);
   const [systemConfig, setSystemConfig] = useState<SystemConfig>({
-    allowRegistration: true,
-    maxUsersPerPage: USERS_PER_PAGE,
-    defaultUserRole: 'user'
+    maxUsers: USERS_PER_PAGE,
+    defaultRole: 'user' as UserRole,
+    passwordPolicy: {
+      minLength: 8,
+      requireUppercase: true,
+      requireLowercase: true,
+      requireNumbers: true,
+      requireSpecialChars: false,
+      maxAge: 90
+    },
+    sessionTimeout: 30,
+    enableRegistration: true,
+    enableEmailVerification: false,
+    allowRegistration: true
   });
   
   // 确认对话框状态
@@ -116,13 +127,7 @@ export const useUserManagement = (): UseUserManagementReturn => {
   // 获取用户列表
   const fetchUsers = useCallback(withErrorBoundary(async () => {
     // 埋点：页面访问
-    analytics.trackPageView('/admin/users', {
-      searchTerm: debouncedSearchTerm,
-      roleFilter,
-      statusFilter,
-      currentPage,
-      isSlowConnection
-    });
+    analytics.trackPageView('/admin/users');
     
     if (!isOnline) {
       setError('网络连接已断开，请检查网络设置')
@@ -155,19 +160,14 @@ export const useUserManagement = (): UseUserManagementReturn => {
       
       // 埋点：搜索和筛选
       if (debouncedSearchTerm) {
-        analytics.trackSearch(debouncedSearchTerm, data.users?.length || 0, {
-          roleFilter,
-          statusFilter,
-          currentPage
-        });
+        analytics.trackSearch(debouncedSearchTerm, data.users?.length || 0);
       }
       
-      if (roleFilter !== 'all' || statusFilter !== 'all') {
-        analytics.trackFilter({
-          roleFilter,
-          statusFilter,
-          resultCount: data.users?.length || 0
-        });
+      if (roleFilter !== 'all') {
+        analytics.trackFilter('role', roleFilter, data.users?.length || 0);
+      }
+      if (statusFilter !== 'all') {
+        analytics.trackFilter('status', statusFilter, data.users?.length || 0);
       }
       
       // 慢网络提示
@@ -261,7 +261,7 @@ export const useUserManagement = (): UseUserManagementReturn => {
       });
 
       // 埋点：系统配置更改
-      analytics.trackSystem(UserActionType.CONFIG_CHANGE, {
+      analytics.trackUserManagement(UserActionType.SYSTEM_CONFIG_UPDATE, {
         previousConfig: systemConfig,
         newConfig: config,
         changedFields: Object.keys(config).filter(key => 
@@ -298,11 +298,11 @@ export const useUserManagement = (): UseUserManagementReturn => {
       });
 
       setUsers(prev => prev.map(user => 
-        user.id === userId ? { ...user, role: newRole } : user
+        user.id === userId ? { ...user, role: newRole as UserRole } : user
       ));
       
       // 埋点：用户角色更改
-      analytics.trackUserManagement(UserActionType.ROLE_CHANGE, {
+      analytics.trackUserManagement(UserActionType.USER_ROLE_CHANGE, {
         userId,
         newRole,
         previousRole: users.find(u => u.id === userId)?.role
@@ -336,11 +336,11 @@ export const useUserManagement = (): UseUserManagementReturn => {
       });
 
       setUsers(prev => prev.map(user => 
-        user.id === userId ? { ...user, status: newStatus } : user
+        user.id === userId ? { ...user, status: newStatus as UserStatus } : user
       ));
       
       // 埋点：用户状态更改
-      analytics.trackUserManagement(UserActionType.STATUS_CHANGE, {
+      analytics.trackUserManagement(UserActionType.USER_STATUS_CHANGE, {
         userId,
         newStatus,
         previousStatus: users.find(u => u.id === userId)?.status
@@ -412,7 +412,7 @@ export const useUserManagement = (): UseUserManagementReturn => {
       });
       
       // 埋点：密码重置
-      analytics.trackUserManagement(UserActionType.PASSWORD_RESET, {
+      analytics.trackUserManagement(UserActionType.USER_PASSWORD_RESET, {
         userId,
         username: users.find(u => u.id === userId)?.username
       });

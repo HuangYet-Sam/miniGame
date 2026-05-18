@@ -6,7 +6,7 @@ import bcrypt from "bcryptjs";
 // 重置用户密码
 export async function PUT(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     // 验证管理员权限
@@ -25,7 +25,8 @@ export async function PUT(
       );
     }
 
-    const userId = parseInt(params.id);
+    const { id } = await params;
+    const userId = parseInt(id);
     if (isNaN(userId)) {
       return NextResponse.json(
         { error: "无效的用户ID" },

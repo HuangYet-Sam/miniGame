@@ -5,7 +5,7 @@ import { auth } from "@/auth";
 // 更改用户状态
 export async function PUT(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     // 验证管理员权限
@@ -25,7 +25,8 @@ export async function PUT(
       );
     }
 
-    const userId = parseInt(params.id);
+    const { id } = await params;
+    const userId = parseInt(id);
     const { status } = await request.json();
 
     // 验证状态值

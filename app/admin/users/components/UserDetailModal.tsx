@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { User, Calendar, Mail, Shield, Activity, FileText, Clock } from 'lucide-react';
-import { User as UserType } from '../hooks/useUserManagement';
+import { User as UserType } from '@/types/user';
 
 interface UserWork {
   id: string;
@@ -260,9 +260,9 @@ const UserDetailModal: React.FC<UserDetailModalProps> = React.memo(({ open, onCl
               {/* 登录历史 */}
               <div>
                 <h4 className="text-sm font-medium text-muted-foreground mb-2">最近登录记录</h4>
-                {userDetail?.loginHistory?.length > 0 ? (
+                {(userDetail?.loginHistory?.length ?? 0) > 0 ? (
                   <div className="space-y-2 max-h-40 overflow-y-auto">
-                    {userDetail.loginHistory.map((record: LoginRecord, idx: number) => (
+                    {userDetail!.loginHistory!.map((record: LoginRecord, idx: number) => (
                       <div key={idx} className="flex justify-between text-xs text-muted-foreground bg-muted p-2 rounded">
                         <span className="font-mono">{record.ip}</span>
                         <span>{new Date(record.timestamp).toLocaleString('zh-CN')}</span>

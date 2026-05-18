@@ -519,5 +519,4 @@ class AnalyticsService {
 export const analytics = new AnalyticsService();
 
 // 导出类型和枚举
-export type { AnalyticsEvent };
 export { AnalyticsService };

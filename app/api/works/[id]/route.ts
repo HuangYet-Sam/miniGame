@@ -7,13 +7,14 @@ import { auth } from '@/auth';
 // GET /api/works/[id]
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   // 获取当前语言
   const { searchParams } = new URL(request.url);
   const locale = (searchParams.get("locale") || "zh") as Locale;
 
-  const workId = parseInt(params.id, 10);
+  const { id } = await params;
+  const workId = parseInt(id, 10);
 
   if (isNaN(workId)) {
     return NextResponse.json({ error: '无效的作品ID' }, { status: 400 });
@@ -96,9 +97,10 @@ export async function GET(
 // PUT /api/works/[id]
 export async function PUT(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const workId = parseInt(params.id, 10);
+  const { id } = await params;
+  const workId = parseInt(id, 10);
   if (isNaN(workId)) {
     return NextResponse.json({ error: '无效的作品ID' }, { status: 400 });
   }
@@ -189,9 +191,10 @@ export async function PUT(
 // DELETE /api/works/[id]
 export async function DELETE(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const workId = parseInt(params.id, 10);
+  const { id } = await params;
+  const workId = parseInt(id, 10);
   if (isNaN(workId)) {
     return NextResponse.json({ error: '无效的作品ID' }, { status: 400 });
   }

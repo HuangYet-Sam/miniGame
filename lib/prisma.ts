@@ -46,16 +46,8 @@ function createPrismaClient() {
     console.log('✅ Prisma Client initialized (translation disabled)')
   }
 
-  // 仅在 Node.js Runtime 下启用翻译中间件（兼容 edge runtime 检查）
-  if (process.env.NEXT_RUNTIME !== 'edge') {
-    try {
-      const { createTranslationMiddleware } = require('./auto-translation-middleware')
-      client.$use(createTranslationMiddleware())
-      console.log('✅ Translation middleware enabled (Node.js runtime)')
-    } catch (error) {
-      console.error('❌ Failed to enable translation middleware:', error)
-    }
-  }
+  // 翻译中间件已通过 prisma-translation-extension.ts 以 $extends 方式启用
+  // Prisma v5+ 不再支持 $use，此处已迁移
   
   return client
 }

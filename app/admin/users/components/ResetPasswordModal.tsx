@@ -42,7 +42,7 @@ const ResetPasswordModal: React.FC<ResetPasswordModalProps> = React.memo(({
     requireSpecialChars: true,
     forbidCommonPasswords: true,
     forbidPersonalInfo: true
-  }, [user?.username]);
+  }, user?.username ? [user.username] : []);
   
   const passwordSuggestions = generatePasswordSuggestions();
 
@@ -96,9 +96,9 @@ const ResetPasswordModal: React.FC<ResetPasswordModalProps> = React.memo(({
   };
 
   const getPasswordStrength = (password: string) => {
-    const errors = validatePassword(password);
-    if (errors.length === 0) return { level: 'strong', text: '强', color: 'text-green-600' };
-    if (errors.length <= 2) return { level: 'medium', text: '中', color: 'text-yellow-600' };
+    const result = validatePassword(password);
+    if (result.strength === 'strong') return { level: 'strong', text: '强', color: 'text-green-600' };
+    if (result.strength === 'medium') return { level: 'medium', text: '中', color: 'text-yellow-600' };
     return { level: 'weak', text: '弱', color: 'text-red-600' };
   };
 

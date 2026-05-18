@@ -76,7 +76,7 @@ export const apiRequest = async <T = any>(
   const finalConfig = { ...DEFAULT_CONFIG, ...config }
   const { timeout, retries, retryDelay, showErrorToast, showSuccessToast, successMessage } = finalConfig
   
-  let lastError: Error
+  let lastError: Error = new ApiError('Unknown error', 0, 'UNKNOWN_ERROR')
   
   for (let attempt = 0; attempt <= retries!; attempt++) {
     const { controller, cleanup } = createTimeoutController(timeout!)

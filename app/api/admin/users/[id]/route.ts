@@ -11,7 +11,7 @@ interface LoginHistoryItem {
 // 获取用户详情
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     // 验证管理员权限
@@ -23,7 +23,8 @@ export async function GET(
       );
     }
 
-    const userId = parseInt(params.id);
+    const { id } = await params;
+    const userId = parseInt(id);
     
     // 查询用户详情
     const user = await prisma.user.findUnique({
@@ -111,7 +112,7 @@ export async function GET(
 // 更新用户信息
 export async function PUT(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     // 验证管理员权限
@@ -123,7 +124,8 @@ export async function PUT(
       );
     }
 
-    const userId = parseInt(params.id);
+    const { id } = await params;
+    const userId = parseInt(id);
     const { name, email, role } = await request.json();
 
     // 验证必要字段
@@ -199,7 +201,7 @@ export async function PUT(
 // 更新用户状态或角色
 export async function PATCH(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     // 验证管理员权限
@@ -211,7 +213,8 @@ export async function PATCH(
       );
     }
 
-    const userId = parseInt(params.id);
+    const { id } = await params;
+    const userId = parseInt(id);
     const { role, status, password } = await request.json();
 
     // 检查用户是否存在
@@ -284,7 +287,7 @@ export async function PATCH(
 // 删除用户
 export async function DELETE(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     // 验证管理员权限
@@ -296,7 +299,8 @@ export async function DELETE(
       );
     }
 
-    const userId = parseInt(params.id);
+    const { id } = await params;
+    const userId = parseInt(id);
 
     // 检查用户是否存在
     const existingUser = await prisma.user.findUnique({
