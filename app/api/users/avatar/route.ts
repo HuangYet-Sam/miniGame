@@ -3,43 +3,20 @@ import { prisma } from '@/lib/prisma';
 import { writeFile } from 'fs/promises';
 import { join } from 'path';
 import { v4 as uuidv4 } from 'uuid';
-
-// 从请求中获取用户信息
-async function getUserFromRequest(request: NextRequest) {
-  // 从Authorization头获取用户信息
-  const authHeader = request.headers.get('Authorization');
-  
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return null;
-  }
-  
-  const token = authHeader.split(' ')[1];
-  
-  try {
-    // 这里简单处理，实际应该验证token
-    const userData = JSON.parse(atob(token));
-    
-    if (!userData.email) {
-      return null;
-    }
-    
-    return userData;
-  } catch (e) {
-    return null;
-  }
-}
+import { auth } from '@/auth';
 
 // 上传头像
 export async function POST(request: NextRequest) {
   try {
-    const userData = await getUserFromRequest(request);
-    
-    if (!userData) {
+    // 权限验证：检查用户是否已登录
+    const session = await auth();
+    if (!session?.user?.id) {
       return NextResponse.json(
         { error: '未授权访问' },
         { status: 401 }
       );
     }
+    const userId = parseInt(session.user.id);
     
     const formData = await request.formData();
     const file = formData.get('avatar') as File | null;
@@ -86,7 +63,7 @@ export async function POST(request: NextRequest) {
     
     // 更新用户头像
     const updatedUser = await prisma.user.update({
-      where: { email: userData.email },
+      where: { id: userId },
       data: {
         avatar: avatarUrl
       },

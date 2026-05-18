@@ -1,10 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@/auth';
 import { ContestService } from '@/lib/contest-service';
 import { autoTranslateData } from '@/lib/auto-translation-middleware';
 
 // GET - 获取活动配置
 export async function GET() {
   try {
+    const session = await auth();
+    if (!session?.user) {
+      return NextResponse.json(
+        { success: false, error: '未授权访问' },
+        { status: 401 }
+      );
+    }
+    if (session.user.role !== 'admin') {
+      return NextResponse.json(
+        { success: false, error: '需要管理员权限' },
+        { status: 403 }
+      );
+    }
     const config = await ContestService.getAllConfigs();
     return NextResponse.json({
       success: true,
@@ -22,6 +36,19 @@ export async function GET() {
 // POST - 保存活动配置
 export async function POST(request: NextRequest) {
   try {
+    const session = await auth();
+    if (!session?.user) {
+      return NextResponse.json(
+        { success: false, error: '未授权访问' },
+        { status: 401 }
+      );
+    }
+    if (session.user.role !== 'admin') {
+      return NextResponse.json(
+        { success: false, error: '需要管理员权限' },
+        { status: 403 }
+      );
+    }
     const body = await request.json();
     const { heroSlides, eventInfo, judges, aboutSection, organizersSection, createdBy } = body;
 

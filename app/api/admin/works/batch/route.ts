@@ -14,6 +14,13 @@ export async function POST(request: Request) {
       );
     }
 
+    if (session.user.role !== "admin") {
+      return NextResponse.json(
+        { error: "需要管理员权限" },
+        { status: 403 }
+      );
+    }
+
     const { action, workIds, data } = await request.json();
 
     if (!Array.isArray(workIds) || workIds.length === 0) {
@@ -198,6 +205,13 @@ export async function GET(request: Request) {
       return NextResponse.json(
         { error: "未授权访问" },
         { status: 401 }
+      );
+    }
+
+    if (session.user.role !== "admin") {
+      return NextResponse.json(
+        { error: "需要管理员权限" },
+        { status: 403 }
       );
     }
 

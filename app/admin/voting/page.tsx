@@ -66,6 +66,7 @@ import { DataCard } from '@/components/admin/DataCard';
 import { TableSkeleton } from '@/components/admin/TableSkeleton';
 import { FormSkeleton } from '@/components/admin/FormSkeleton';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
 interface VotingSettings {
   startDate: string;
@@ -225,10 +226,10 @@ export default function VotingPage() {
       
       if (!res.ok) throw new Error('保存投票设置失败');
       
-      alert('投票设置已保存');
+      toast.success('投票设置已保存');
     } catch (error) {
       console.error('保存投票设置错误:', error);
-      alert('保存失败，请重试');
+      toast.error('保存失败，请重试');
     }
   };
   
@@ -246,10 +247,10 @@ export default function VotingPage() {
       
       if (!res.ok) throw new Error('保存系统配置失败');
       
-      alert('系统配置已保存');
+      toast.success('系统配置已保存');
     } catch (error) {
       console.error('保存系统配置错误:', error);
-      alert('保存失败，请重试');
+      toast.error('保存失败，请重试');
     }
   };
   

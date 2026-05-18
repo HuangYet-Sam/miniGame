@@ -123,7 +123,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     { name: '用户管理', href: '/admin/users', icon: Users },
     { name: '投票管理', href: '/admin/voting', icon: Vote },
     { name: '活动管理', href: '/admin/contest', icon: Trophy },
-    //{ name: '翻译管理', href: '/admin/translation', icon: Shield },
+    { name: '翻译管理', href: '/admin/translation', icon: Shield },
     { name: '系统设置', href: '/admin/settings', icon: Settings },
   ];
   

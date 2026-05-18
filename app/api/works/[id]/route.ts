@@ -2,8 +2,7 @@ import { NextResponse, NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { translateObjects } from '@/lib/translation-service';
 import type { Locale } from '@/lib/i18n';
-// import { getServerSession } from "next-auth/next";
-// import { authOptions } from "@/lib/auth"; // Cannot find this
+import { auth } from '@/auth';
 
 // GET /api/works/[id]
 export async function GET(
@@ -13,10 +12,6 @@ export async function GET(
   // 获取当前语言
   const { searchParams } = new URL(request.url);
   const locale = (searchParams.get("locale") || "zh") as Locale;
-  // const session = await getServerSession(authOptions);
-  // if (!session || !session.user?.id) {
-  //   return NextResponse.json({ error: '未授权' }, { status: 401 });
-  // }
 
   const workId = parseInt(params.id, 10);
 
@@ -103,17 +98,18 @@ export async function PUT(
   request: Request,
   { params }: { params: { id: string } }
 ) {
-  // const session = await getServerSession(authOptions);
-  // if (!session || !session.user?.id) {
-  //   return NextResponse.json({ error: '未授权' }, { status: 401 });
-  // }
-
   const workId = parseInt(params.id, 10);
   if (isNaN(workId)) {
     return NextResponse.json({ error: '无效的作品ID' }, { status: 400 });
   }
 
   try {
+    // 权限验证：检查用户是否已登录
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: '未授权' }, { status: 401 });
+    }
+
     const workToUpdate = await prisma.work.findUnique({
       where: { id: workId },
       include: { authors: true },
@@ -123,10 +119,12 @@ export async function PUT(
       return NextResponse.json({ error: '作品不存在' }, { status: 404 });
     }
 
-    // const isOwner = workToUpdate.authors.some(author => author.userId === parseInt(session.user.id));
-    // if (!isOwner) {
-    //   return NextResponse.json({ error: '您没有权限修改此作品' }, { status: 403 });
-    // }
+    // 权限验证：检查是否是作品作者或管理员
+    const isOwner = workToUpdate.authors.some(author => author.userId === parseInt(session.user.id!));
+    const isAdmin = session.user.role === 'admin';
+    if (!isOwner && !isAdmin) {
+      return NextResponse.json({ error: '您没有权限修改此作品' }, { status: 403 });
+    }
 
     const body = await request.json();
     const { title, description, category, tech, demoUrl, videoUrl, downloadUrl, cloudUrl, cloudType, image, authors, status, thirdPartyResources, aiResources } = body;
@@ -193,17 +191,18 @@ export async function DELETE(
   request: Request,
   { params }: { params: { id: string } }
 ) {
-  // const session = await getServerSession(authOptions);
-  // if (!session || !session.user?.id) {
-  //   return NextResponse.json({ error: '未授权' }, { status: 401 });
-  // }
-
   const workId = parseInt(params.id, 10);
   if (isNaN(workId)) {
     return NextResponse.json({ error: '无效的作品ID' }, { status: 400 });
   }
 
   try {
+    // 权限验证
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: '未授权' }, { status: 401 });
+    }
+
     const workToDelete = await prisma.work.findUnique({
       where: { id: workId },
       include: { authors: true },
@@ -213,10 +212,12 @@ export async function DELETE(
       return NextResponse.json({ error: '作品不存在' }, { status: 404 });
     }
 
-    // const isOwner = workToDelete.authors.some(author => author.userId === parseInt(session.user.id));
-    // if (!isOwner) {
-    //   return NextResponse.json({ error: '您没有权限删除此作品' }, { status: 403 });
-    // }
+    // 权限验证：检查是否是作品作者或管理员
+    const isOwner = workToDelete.authors.some(author => author.userId === parseInt(session.user.id!));
+    const isAdmin = session.user.role === 'admin';
+    if (!isOwner && !isAdmin) {
+      return NextResponse.json({ error: '您没有权限删除此作品' }, { status: 403 });
+    }
 
     await prisma.work.delete({
       where: { id: workId },

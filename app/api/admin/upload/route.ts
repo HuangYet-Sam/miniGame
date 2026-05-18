@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from "uuid";
 import path from "path";
 import { auth } from "@/auth";
 import { getSafeFileExtension } from "@/lib/safe-upload";
+import { scanFile, isSuspiciousFile } from "@/lib/virus-scanner";
 
 export async function POST(request: NextRequest) {
   try {
@@ -13,6 +14,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: "未授权访问" },
         { status: 401 }
+      );
+    }
+
+    if (session.user.role !== "admin") {
+      return NextResponse.json(
+        { error: "需要管理员权限" },
+        { status: 403 }
       );
     }
 
@@ -107,6 +115,22 @@ export async function POST(request: NextRequest) {
     
     // 将文件内容转换为Buffer
     const buffer = Buffer.from(await file.arrayBuffer());
+    
+    // 病毒/安全扫描检查
+    if (isSuspiciousFile(fileName, file.type)) {
+      return NextResponse.json(
+        { error: '检测到可疑文件类型' },
+        { status: 400 }
+      );
+    }
+
+    const scanResult = await scanFile(buffer, fileName);
+    if (!scanResult.isSafe) {
+      return NextResponse.json(
+        { error: `文件安全检查失败: ${scanResult.message}` },
+        { status: 400 }
+      );
+    }
     
     // 写入文件
     await writeFile(filePath, buffer);

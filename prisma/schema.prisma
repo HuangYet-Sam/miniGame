@@ -94,7 +94,6 @@ model VoteRecord {
   user     User?    @relation(fields: [userId], references: [id])
   work     Work     @relation(fields: [workId], references: [id], onDelete: Cascade)
 
-  @@unique([ip, workId, voteDay])
   @@index([workId], map: "VoteRecord_workId_fkey")
   @@index([userId], map: "VoteRecord_userId_fkey")
   @@index([ip, voteDay])

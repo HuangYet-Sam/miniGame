@@ -17,6 +17,13 @@ export async function GET(
       );
     }
 
+    if (session.user.role !== "admin") {
+      return NextResponse.json(
+        { error: "需要管理员权限" },
+        { status: 403 }
+      );
+    }
+
     const resolvedParams = await params;
     const userId = parseInt(resolvedParams.id);
     

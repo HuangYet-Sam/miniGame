@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { verifyJwtToken } from '@/lib/jwt';
+import { auth } from '@/auth';
 
 // 默认头像配置
 const DEFAULT_AVATARS = [
@@ -17,59 +17,21 @@ function getRandomDefaultAvatar() {
   return DEFAULT_AVATARS[randomIndex];
 }
 
-// 从请求中获取用户信息
-async function getUserFromRequest(request: NextRequest) {
-  // 从Authorization头获取用户信息
-  const authHeader = request.headers.get('Authorization');
-  
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    console.log('缺少或无效的Authorization头');
-    return null;
-  }
-  
-  const token = authHeader.split(' ')[1];
-  console.log('收到token:', token.substring(0, 10) + '...');
-  
-  try {
-    // 使用JWT验证token
-    const userData = await verifyJwtToken(token);
-    console.log('验证token成功:', userData);
-    
-    if (!userData.email) {
-      console.log('token中缺少email字段');
-      return null;
-    }
-    
-    return userData;
-  } catch (e) {
-    console.error('Token验证失败:', e);
-    // 尝试使用简单解码作为备选方案
-    try {
-      console.log('尝试使用简单解码作为备选');
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      console.log('简单解码结果:', payload);
-      return payload;
-    } catch (decodeError) {
-      console.error('简单解码也失败:', decodeError);
-      return null;
-    }
-  }
-}
-
 // 获取当前用户资料
 export async function GET(request: NextRequest) {
   try {
-    const userData = await getUserFromRequest(request);
-    
-    if (!userData) {
+    // 权限验证：检查用户是否已登录
+    const session = await auth();
+    if (!session?.user?.id) {
       return NextResponse.json(
         { error: '未授权访问' },
         { status: 401 }
       );
     }
+    const userId = parseInt(session.user.id);
     
     const user = await prisma.user.findUnique({
-      where: { email: userData.email },
+      where: { id: userId },
       select: {
         id: true,
         name: true,
@@ -115,21 +77,22 @@ export async function GET(request: NextRequest) {
 // 更新用户资料
 export async function PUT(request: NextRequest) {
   try {
-    const userData = await getUserFromRequest(request);
-    
-    if (!userData) {
+    // 权限验证：检查用户是否已登录
+    const session = await auth();
+    if (!session?.user?.id) {
       return NextResponse.json(
         { error: '未授权访问' },
         { status: 401 }
       );
     }
+    const userId = parseInt(session.user.id);
     
     const body = await request.json();
     const { name, avatar } = body;
     
     // 更新用户资料
     const updatedUser = await prisma.user.update({
-      where: { email: userData.email },
+      where: { id: userId },
       data: {
         name,
         avatar: avatar || getRandomDefaultAvatar() // 如果没有提供头像，使用默认头像

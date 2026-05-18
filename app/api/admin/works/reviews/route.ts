@@ -14,6 +14,13 @@ export async function GET(request: Request) {
       );
     }
 
+    if (session.user.role !== "admin") {
+      return NextResponse.json(
+        { error: "需要管理员权限" },
+        { status: 403 }
+      );
+    }
+
     // 获取查询参数
     const { searchParams } = new URL(request.url);
     const page = parseInt(searchParams.get("page") || "1");
@@ -159,6 +166,13 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "未授权访问" },
         { status: 401 }
+      );
+    }
+
+    if (session.user.role !== "admin") {
+      return NextResponse.json(
+        { error: "需要管理员权限" },
+        { status: 403 }
       );
     }
 

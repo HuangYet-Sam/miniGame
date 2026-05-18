@@ -1,43 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { hash, compare } from 'bcrypt';
-
-// 从请求中获取用户信息
-async function getUserFromRequest(request: NextRequest) {
-  // 从Authorization头获取用户信息
-  const authHeader = request.headers.get('Authorization');
-  
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return null;
-  }
-  
-  const token = authHeader.split(' ')[1];
-  
-  try {
-    // 这里简单处理，实际应该验证token
-    const userData = JSON.parse(atob(token));
-    
-    if (!userData.email) {
-      return null;
-    }
-    
-    return userData;
-  } catch (e) {
-    return null;
-  }
-}
+import { auth } from '@/auth';
 
 // 更新用户密码
 export async function PUT(request: NextRequest) {
   try {
-    const userData = await getUserFromRequest(request);
-    
-    if (!userData) {
+    // 权限验证：检查用户是否已登录
+    const session = await auth();
+    if (!session?.user?.id) {
       return NextResponse.json(
         { error: '未授权访问' },
         { status: 401 }
       );
     }
+    const userId = parseInt(session.user.id);
     
     const body = await request.json();
     const { currentPassword, newPassword } = body;
@@ -51,7 +28,7 @@ export async function PUT(request: NextRequest) {
     
     // 获取用户当前密码哈希值
     const user = await prisma.user.findUnique({
-      where: { email: userData.email },
+      where: { id: userId },
       select: {
         id: true,
         password: true

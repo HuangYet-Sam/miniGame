@@ -14,6 +14,13 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    if (session.user.role !== 'admin') {
+      return NextResponse.json(
+        { error: '需要管理员权限' },
+        { status: 403 }
+      );
+    }
+
     // 获取总缓存条目数
     const totalCacheEntries = await prisma.translationCache.count();
 
@@ -150,6 +157,13 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json(
         { error: '未授权访问' },
         { status: 401 }
+      );
+    }
+
+    if (session.user.role !== 'admin') {
+      return NextResponse.json(
+        { error: '需要管理员权限' },
+        { status: 403 }
       );
     }
 

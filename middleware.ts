@@ -5,6 +5,7 @@ export const config = {
   matcher: [
     // 需要保护的路由
     '/account/:path*',
+    '/profile/:path*',
     // 管理员路由
     '/admin/:path*',
   ],
@@ -27,7 +28,7 @@ export async function middleware(request: NextRequest) {
   }
   
   // 如果是账户相关路径
-  if (pathname.startsWith('/account')) {
+  if (pathname.startsWith('/account') || pathname.startsWith('/profile')) {
     const session = await auth();
     if (session?.user) {
       return NextResponse.next();
