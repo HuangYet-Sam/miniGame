@@ -3,6 +3,8 @@ import { headers } from 'next/headers'
 import { prisma } from '@/lib/prisma'
 import { isFeatureEnabled } from '@/lib/system-config'
 import { auth } from '@/auth'
+import { errorMessages } from '@/lib/i18n/error-messages'
+import type { Locale } from '@/lib/i18n'
 
 // 数据库限流器 - 检查最近1分钟内该IP的投票数
 async function isRateLimited(ip: string): Promise<boolean> {
@@ -102,11 +104,16 @@ async function getVotingSettings() {
 
 export async function POST(request: Request) {
   try {
+    // 获取语言环境
+    const url = new URL(request.url)
+    const locale = (url.searchParams.get('locale') || 'zh') as Locale
+    const messages = errorMessages[locale]
+
     // 检查投票功能是否开启
     const votingEnabled = await isFeatureEnabled('voting');
     if (!votingEnabled) {
       return NextResponse.json(
-        { error: '投票功能暂时关闭' },
+        { error: messages.vote.votingDisabled },
         { status: 403 }
       );
     }
@@ -119,13 +126,13 @@ export async function POST(request: Request) {
     const now = new Date()
     if (votingConfig.startDate && now < votingConfig.startDate) {
       return NextResponse.json(
-        { error: '投票尚未开始' },
+        { error: messages.vote.votingNotStarted },
         { status: 403 }
       )
     }
     if (votingConfig.endDate && now > votingConfig.endDate) {
       return NextResponse.json(
-        { error: '投票已结束' },
+        { error: messages.vote.votingClosed },
         { status: 403 }
       )
     }
@@ -136,7 +143,7 @@ export async function POST(request: Request) {
       const session = await auth()
       if (!session || !session.user) {
         return NextResponse.json(
-          { error: '请先登录后再投票' },
+          { error: messages.vote.unauthorized },
           { status: 401 }
         )
       }
@@ -151,7 +158,7 @@ export async function POST(request: Request) {
     if (await isRateLimited(ip)) {
       console.log(`IP ${ip} 请求频率过高，已限流`)
       return NextResponse.json(
-        { error: '投票过于频繁，请等待1分钟后再试' },
+        { error: messages.vote.rateLimited },
         { status: 429 }
       )
     }
@@ -189,8 +196,11 @@ export async function POST(request: Request) {
       // 检查是否超过每日限制（使用配置的值）
       if (todayVotes >= votingConfig.maxVotesPerUser) {
         console.log('投票失败: 超过每日限制')
+        const limitMsg = locale === 'zh'
+          ? `今日投票次数已达上限(${todayVotes}/${votingConfig.maxVotesPerUser})，请明天再来投票`
+          : `Daily vote limit reached (${todayVotes}/${votingConfig.maxVotesPerUser}), please come back tomorrow`
         return NextResponse.json(
-          { error: `今日投票次数已达上限(${todayVotes}/${votingConfig.maxVotesPerUser})，请明天再来投票` },
+          { error: limitMsg },
           { status: 429 }
         )
       }
@@ -207,7 +217,7 @@ export async function POST(request: Request) {
         if (alreadyVoted) {
           console.log('投票失败: 已为该作品投票')
           return NextResponse.json(
-            { error: '您今日已为该作品投票，不能重复投票' },
+            { error: messages.vote.alreadyVoted },
             { status: 400 }
           )
         }
@@ -222,7 +232,7 @@ export async function POST(request: Request) {
       if (!work) {
         console.log('投票失败: 作品不存在')
         return NextResponse.json(
-          { error: '作品不存在' },
+          { error: messages.vote.workNotFound },
           { status: 404 }
         )
       }
@@ -247,9 +257,10 @@ export async function POST(request: Request) {
       console.log('投票成功, 更新后票数:', updatedWork.votes)
       
       // 返回成功响应
-      return NextResponse.json({ 
+      const successMsg = locale === 'zh' ? '投票成功' : 'Vote successful'
+      return NextResponse.json({
         success: true,
-        message: '投票成功',
+        message: successMsg,
         remainingVotes: votingConfig.maxVotesPerUser - (todayVotes + 1),
         currentVotes: todayVotes + 1,
         maxVotes: votingConfig.maxVotesPerUser,
@@ -263,7 +274,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error('投票失败:', error)
     return NextResponse.json(
-      { error: '投票失败，请稍后重试' },
+      { error: messages.vote.failed },
       { status: 500 }
     )
   }

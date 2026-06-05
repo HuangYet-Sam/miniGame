@@ -60,7 +60,7 @@ export default function Navigation({ activeSection, onNavigate, showVoting = tru
   return (
     <>
       {/* Desktop Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-[100] bg-pure-white/95 backdrop-blur-md shadow-sm transition-all duration-300">
+      <nav aria-label={t("nav.mainNavigation")} className="fixed top-0 left-0 right-0 z-[100] bg-pure-white/95 backdrop-blur-md shadow-sm transition-all duration-300">
         <div className="container mx-auto px-2 sm:px-4 md:px-6 max-w-7xl">
           <div className="flex items-center justify-between h-14 sm:h-16 md:h-18 gap-2 sm:gap-4">
             {/* Logo */}
@@ -96,6 +96,8 @@ export default function Navigation({ activeSection, onNavigate, showVoting = tru
                 return (
                   <button
                     key={item.id}
+                    aria-label={item.label}
+                    aria-current={activeSection === item.id ? 'page' : undefined}
                     onClick={() => handleNavigation(item.id)}
                     className={`flex items-center space-x-2 px-3 sm:px-4 lg:px-6 py-2 lg:py-3 rounded-xl transition-all duration-300 relative overflow-hidden group touch-target-larger ${
                       activeSection === item.id
@@ -114,9 +116,10 @@ export default function Navigation({ activeSection, onNavigate, showVoting = tru
                   </button>
                 )
               })}
-              
+
               {/* Language Switch Button */}
               <button
+                aria-label={t("nav.switchLanguage")}
                 onClick={toggleLanguage}
                 className="flex items-center space-x-2 px-3 sm:px-4 lg:px-6 py-2 lg:py-3 rounded-xl transition-all duration-300 relative overflow-hidden group text-soft-gray-700 hover:text-academy-blue-600 hover:bg-soft-gray-50 touch-target-larger"
               >

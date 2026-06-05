@@ -413,10 +413,10 @@ export default function WorksPage() {
   const handleDeleteWork = async (workId: number) => {
     // 找到要删除的作品以获取其状态
     const workToDelete = works.find(work => work.id === workId);
-    
+
     try {
-      // fetchWithLocale 会自动处理响应状态，如果失败会抛出错误
-      await fetchWithLocale<any>(`/api/admin/works/${workId}`, {
+      // 使用正确的 API 端点 - /api/works/[id] 支持 DELETE 操作
+      await fetchWithLocale<any>(`/api/works/${workId}`, {
         method: 'DELETE',
       });
 

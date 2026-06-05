@@ -342,8 +342,9 @@ const WorkCard: React.FC<WorkCardProps> = ({
         {showVoteBtn && votingEnabled && (
           <div className="absolute bottom-2 left-1/2 -translate-x-1/2">
             <div className="flex flex-col items-center space-y-1">
-              <Button 
-                size="sm" 
+              <Button
+                size="sm"
+                aria-label={t('workCard.voteFor', { title: work.title })}
                 className="bg-gradient-to-r from-academy-blue-600 to-academy-blue-700 text-white text-xs px-3 py-1 rounded-full shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={(e) => {
                   e.preventDefault()
@@ -430,11 +431,20 @@ const WorkCard: React.FC<WorkCardProps> = ({
           </div>
           <div className="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
             {work.videoUrl && (
-              <div 
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label={`${t('workCard.watchVideo')}: ${work.title}`}
                 onClick={(e) => {
                   e.preventDefault()
                   e.stopPropagation()
                   handleVideoView()
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    handleVideoView()
+                  }
                 }}
                 className="
                   group-hover:text-academy-blue-600 flex items-center group transition-colors duration-300 cursor-pointer
@@ -449,11 +459,20 @@ const WorkCard: React.FC<WorkCardProps> = ({
               </div>
             )}
             {showDemoBtn && hasPlayableLinks && (
-              <div 
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label={`${t('workCard.tryPlay')}: ${work.title}`}
                 onClick={(e) => {
                   e.preventDefault()
                   e.stopPropagation()
                   handlePlayClick()
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    handlePlayClick()
+                  }
                 }}
                 className="
                   group-hover:text-academy-blue-600 flex items-center group transition-colors duration-300 cursor-pointer

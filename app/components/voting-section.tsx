@@ -130,8 +130,8 @@ export default function VotingSection() {
       if (debouncedSearchQuery) searchParams.set('search', debouncedSearchQuery);
       searchParams.set('locale', locale); // 传递当前语言
       
-      // 获取所有作品，不分页
-      searchParams.set('limit', '1000'); // 设置一个足够大的数字
+      // 获取用于排名计算的作品（优化性能：限制在合理范围内）
+      searchParams.set('limit', '100'); // 减少到100条以优化性能
       searchParams.set('offset', '0');
       searchParams.set('isActive', '1');
       searchParams.set('status', 'approved');
