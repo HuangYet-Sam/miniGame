@@ -69,7 +69,7 @@
 - 翻译优化：`lib/i18n/locales/zh.ts`, `lib/i18n/locales/en.ts`
   - 新增4个错误翻译键：uploadDirectoryPermission, uploadDiskSpaceFull, uploadFileHandleLimit, uploadNetworkError
 
-**Git Commit**: 待提交
+**Git Commit**: `096ca231`
 
 ---
 
