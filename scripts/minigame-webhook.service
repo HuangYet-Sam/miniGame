@@ -1,0 +1,20 @@
+[Unit]
+Description=MiniGame GitHub Webhook Server
+After=network.target
+
+[Service]
+Type=simple
+User=hsxy
+WorkingDirectory=/home/hsxy/miniGame
+ExecStart=/usr/bin/node /home/hsxy/miniGame/scripts/webhook-server.js
+Restart=always
+RestartSec=10
+Environment=NODE_ENV=production
+Environment=WEBHOOK_SECRET=minigame-webhook-secret
+
+# 日志
+StandardOutput=append:/var/log/minigame-webhook.log
+StandardError=append:/var/log/minigame-webhook-error.log
+
+[Install]
+WantedBy=multi-user.target
