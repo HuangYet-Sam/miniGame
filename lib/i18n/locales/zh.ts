@@ -286,7 +286,12 @@ export const zhTranslations = {
     refreshing: "刷新中...",
     dataUpdated: "数据更新成功",
     fetchError: "获取数据失败",
-    allWorksDisplayed: "所有作品展示完毕"
+    allWorksDisplayed: "所有作品展示完毕",
+    viewMore: "查看更多作品",
+    viewLess: "收起作品列表",
+    moreItems: "个作品",
+    totalWorks: "总作品数",
+    scrollToLoadMore: "向下滚动加载更多..."
   },
 
   // 赛事介绍UI标签

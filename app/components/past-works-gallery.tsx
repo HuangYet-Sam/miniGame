@@ -23,6 +23,7 @@ export default function PastWorksGallery() {
   const [total, setTotal] = useState(0)
   const [availableYears, setAvailableYears] = useState<string[]>([])
   const [yearsLoading, setYearsLoading] = useState(true)
+  const [isExpanded, setIsExpanded] = useState(false)
   
     const { fetchWithLocale, t, locale } = useLanguage()
 
@@ -165,19 +166,7 @@ export default function PastWorksGallery() {
   
 
 
-    const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    const { scrollTop, scrollHeight, clientHeight } = e.currentTarget
-    if (scrollHeight - scrollTop <= clientHeight * 1.5) {
-      loadMore()
-    }
-  }
-
-    const loadMore = () => {
-    if (loading || !hasMore) return
-    setDisplayCount(prev => prev + 6)
-  }
-
-    const handleVoteSuccess = (workId: string) => {
+  const handleVoteSuccess = (workId: string) => {
     // 更新对应作品的投票数
     setWorks(prev => prev.map(work => 
       work.id === parseInt(workId) 
@@ -308,46 +297,86 @@ export default function PastWorksGallery() {
         </div>
       </div>
 
-      {/* Works Grid with Scroll */}
-      <div 
-        className="overflow-y-auto max-h-[calc(100vh-300px)] scroll-smooth [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-soft-gray-100 [&::-webkit-scrollbar-thumb]:bg-academy-blue-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-academy-blue-300"
-        onScroll={handleScroll}
-      >
+      {/* Works Grid - Collapsible Display */}
+      <div className="space-y-6">
         {loading && works.length === 0 ? (
           <div className="flex justify-center items-center py-12">
             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-academy-blue-600"></div>
           </div>
         ) : works.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 p-4">
-            {works.map((work) => (
-              <div key={work.id}>
-                <WorkCard 
-                  work={work} 
-                  onVoteSuccess={handleVoteSuccess}
-                />
-              </div>
-            ))}
-          </div>
+          <>
+            {/* Default Display (First 6 items) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 p-4">
+              {works.slice(0, 6).map((work) => (
+                <div key={work.id}>
+                  <WorkCard
+                    work={work}
+                    onVoteSuccess={handleVoteSuccess}
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* Expandable Section */}
+            {works.length > 6 && (
+              <>
+                {!isExpanded && (
+                  <div className="text-center py-2">
+                    <Button
+                      onClick={() => {
+                        setIsExpanded(true)
+                        setDisplayCount(works.length)
+                      }}
+                      variant="outline"
+                      className="px-6 py-2 rounded-full border-academy-blue-200 text-academy-blue-600 hover:bg-academy-blue-50 transition-all duration-200"
+                    >
+                      {t('pastWorks.viewMore')} ({works.length - 6} {t('pastWorks.moreItems')})
+                      <ChevronDown className="w-4 h-4 ml-2" />
+                    </Button>
+                  </div>
+                )}
+
+                {isExpanded && (
+                  <div className="animate-slide-down">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 p-4">
+                      {works.slice(6).map((work) => (
+                        <div key={work.id}>
+                          <WorkCard
+                            work={work}
+                            onVoteSuccess={handleVoteSuccess}
+                          />
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="text-center py-2">
+                      <Button
+                        onClick={() => {
+                          setIsExpanded(false)
+                          setDisplayCount(6)
+                        }}
+                        variant="outline"
+                        className="px-6 py-2 rounded-full border-academy-blue-200 text-academy-blue-600 hover:bg-academy-blue-50 transition-all duration-200"
+                      >
+                        {t('pastWorks.viewLess')}
+                        <ChevronDown className="w-4 h-4 ml-2 rotate-180" />
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Total count display */}
+            <div className="text-center text-sm text-soft-gray-500 py-2">
+              {t('pastWorks.totalWorks')}: {total}
+            </div>
+          </>
         ) : (
           <div className="text-center py-12 text-soft-gray-600">
             {t('pastWorks.noWorksFound')}
           </div>
         )}
-        
-        {}
-        {loading && works.length > 0 ? (
-          <div className="text-center py-4">
-            <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-academy-blue-600 mx-auto"></div>
-          </div>
-        ) : hasMore ? (
-          <div className="text-center py-4 text-soft-gray-600 text-sm">
-            {t('pastWorks.scrollToLoadMore')}
-          </div>
-        ) : works.length > 0 ? (
-          <div className="text-center py-4 text-soft-gray-600 text-sm">
-            {t('pastWorks.allWorksDisplayed')}
-          </div>
-        ) : null}
       </div>
     </div>
   )
