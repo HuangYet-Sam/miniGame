@@ -294,6 +294,7 @@ const WorkCard: React.FC<WorkCardProps> = ({
         <img
           src={imgSrc}
           alt={work.title}
+          loading="lazy"
           className="
             w-full object-cover transition-transform duration-500 group-hover:scale-110
             /* 移动端：适应容器高度 */
