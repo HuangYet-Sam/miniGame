@@ -2,7 +2,7 @@
 
 **项目**: Mini Game PLUS 游戏开发比赛展示平台
 **开发周期**: 2026年6月
-**当前状态**: 代码完成，已推送，待部署
+**当前状态**: ✅ 已部署上线，运行正常
 
 ---
 
@@ -231,7 +231,7 @@
 ---
 
 **最后更新**: 2026-06-05
-**文档版本**: 1.2
+**文档版本**: 1.3
 
 ---
 
@@ -362,6 +362,86 @@ result.judges = result.judges.map(judge => ({
 **Git Commits**:
 - `5b575ebe` - 移除评委头像 base64 数据
 - `799cb1c8` - Docker 构建修复和 API 性能优化
+
+
+## 🚢 生产环境部署 (2026-06-05)
+
+### 部署环境
+
+| 项目 | 配置 |
+|------|------|
+| 服务器 | `http://172.16.17.14` (本机) |
+| 容器运行时 | Docker + docker-compose |
+| 应用端口 | 3000 |
+| 数据库 | MySQL 8.0 (Docker volume 持久化) |
+
+### 部署过程
+
+1. **创建 `.env` 文件** — 从 `.env.production` 生成，供 docker-compose 注入环境变量
+2. **Docker 构建部署** — `docker-compose build app && docker-compose up -d`
+3. **修复 Health Check** — `curl` → `node http`（Alpine 镜像无 curl）
+4. **修复 HOSTNAME 绑定** — 添加 `HOSTNAME=0.0.0.0` 让 Next.js 监听所有接口
+5. **恢复上传文件** — 挂载 `/home/hsxy/minigame-uploads` 到容器内
+
+### 部署验证
+
+| 检查项 | 结果 |
+|--------|------|
+| 容器状态 | ✅ healthy |
+| 健康检查 API `/api/health` | ✅ 200 |
+| 首页 `http://172.16.17.14:3000/` | ✅ 200 |
+| Config API `/api/contest/config` | ✅ 200 (846B) |
+| 数据库连接延迟 | ✅ 2-3ms |
+| 翻译缓存加载 | ✅ 500/500 |
+| 上传文件可访问 | ✅ 110图片 + 88游戏 + 86视频 |
+
+### 部署修复清单
+
+| 问题 | 修复 | Commit |
+|------|------|--------|
+| `DATABASE_URL` 为空 | 创建 `.env` 文件 | - |
+| Health check 失败 (无 curl) | 改用 `node http` | `eb6c0700` |
+| Next.js 绑定容器 IP | 添加 `HOSTNAME=0.0.0.0` | `eb6c0700` |
+| 上传文件未持久化 | 挂载 `/home/hsxy/minigame-uploads` | `f9a87adf` |
+
+---
+
+## 🔒 生产环境安全加固 (2026-06-05)
+
+### 数据安全
+
+| 措施 | 说明 |
+|------|------|
+| 数据库完整备份 | `backups/minigame_db_20260605_160719.sql.gz` (9.2MB) |
+| MySQL 端口隔离 | `0.0.0.0:3306` → `127.0.0.1:3306`（仅本机可访问） |
+| `.env` 权限收紧 | 644 → 600（仅 owner 可读写） |
+| 上传文件持久化 | Docker volume 挂载，容器重建不丢失 |
+| 备份目录保护 | `backups/` 权限 700 |
+
+### Docker 网络隔离
+
+- 应用和数据库运行在独立 bridge 网络 `minigames-net`
+- 数据库仅通过 Docker 内部网络与应用通信
+- 外部无法直接访问 MySQL
+
+### 数据完整性
+
+| 数据表 | 记录数 |
+|--------|--------|
+| User | 238 |
+| Work | 52 |
+| VoteRecord | 176,409 |
+| Author | 120 |
+| PlayRecord | 5,913 |
+| ViewRecord | 10,255 |
+| TranslationCache | 3,923 |
+| 上传文件 (图片/游戏/视频) | 110 / 88 / 86 |
+
+**Git Commits**:
+- `eb6c0700` - 部署：健康检查修复 + HOSTNAME 绑定
+- `bf73ef41` - 安全加固：MySQL 端口隔离 + 文件权限
+- `b6c60dbb` - 上传文件持久化
+- `f9a87adf` - 恢复上传文件挂载到 `/home/hsxy/minigame-uploads`
 
 ---
 
