@@ -136,6 +136,12 @@ const WorkCard: React.FC<WorkCardProps> = ({
   const hasPlayableLinks = work.demoUrl || work.downloadUrl || work.cloudUrl
 
   const handleVote = async () => {
+    // 检查是否需要登录才能投票
+    if (votingSettings?.requireLogin && !isAuthenticated) {
+      setIsLoginDialogOpen(true)
+      return
+    }
+
     setIsVoting(true)
     try {
       // 如果还没有投票状态，先获取投票状态
@@ -150,7 +156,7 @@ const WorkCard: React.FC<WorkCardProps> = ({
         toast.error(t('workCard.voteLimitReached'))
         return
       }
-      
+
       const data = await fetchWithLocale<{ error?: string; success?: boolean }>('/api/vote', {
         method: 'POST',
         headers: {
@@ -158,9 +164,14 @@ const WorkCard: React.FC<WorkCardProps> = ({
         },
         body: JSON.stringify({ workId: work.id }),
       })
-      
+
       // 检查API返回的错误
       if (data.error || data.success === false) {
+        // 如果是未登录错误，显示登录弹窗
+        if (data.error?.includes('登录') || data.error?.includes('unauthorized')) {
+          setIsLoginDialogOpen(true)
+          return
+        }
         toast.error(data.error || t('workCard.voteFailed'))
         return
       }

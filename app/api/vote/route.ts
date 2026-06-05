@@ -243,7 +243,8 @@ export async function POST(request: Request) {
           ip,
           workId,
           userId: userId || undefined,
-          voteDay: todayStr
+          voteDay: todayStr,
+          isGuest: !userId // 如果没有userId，标记为游客投票
         }
       })
       

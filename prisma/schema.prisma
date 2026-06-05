@@ -91,6 +91,7 @@ model VoteRecord {
   userId   Int?
   voteDate DateTime @default(now())
   voteDay  String
+  isGuest  Boolean  @default(false)
   user     User?    @relation(fields: [userId], references: [id])
   work     Work     @relation(fields: [workId], references: [id], onDelete: Cascade)
 
@@ -98,6 +99,7 @@ model VoteRecord {
   @@index([userId], map: "VoteRecord_userId_fkey")
   @@index([ip, voteDay])
   @@index([workId, voteDay])
+  @@index([isGuest, voteDay])
 }
 
 model WorkReview {
