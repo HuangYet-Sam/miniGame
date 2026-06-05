@@ -109,7 +109,7 @@ export async function autoTranslateData<T extends Record<string, any>>(
   }
 
   try {
-    let translatedData = { ...data };
+    const translatedData = { ...data };
 
     // 特殊处理 ContestConfig
     if (modelName === 'ContestConfig' && data.configData) {

@@ -172,7 +172,7 @@ async function resetWorksVotes(workIds: number[], filters: any) {
 
 // 构建查询条件
 function buildWhereClause(workIds: number[], filters: any) {
-  let where: any = {};
+  const where: any = {};
   
   // 如果提供了作品ID列表，优先使用
   if (Array.isArray(workIds) && workIds.length > 0) {

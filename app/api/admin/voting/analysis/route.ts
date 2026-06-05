@@ -573,7 +573,7 @@ async function getUserRetention(dateFilter: any) {
 // 辅助函数：获取投票率最高和最低的作品
 async function getTopAndBottomWorks(dateFilter: any, category?: string | null) {
   // 构建查询条件
-  let workFilter: any = {};
+  const workFilter: any = {};
   if (category) {
     workFilter.category = category;
   }

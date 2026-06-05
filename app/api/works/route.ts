@@ -183,7 +183,7 @@ export async function GET(request: NextRequest) {
     ])
     
     // 获取当前分页作品的投票数排名（仅查询已通过且激活的作品）
-    let voteRankings: Record<number, number> = {};
+    const voteRankings: Record<number, number> = {};
     if (works.length > 0) {
       const allWorks = await prisma.work.findMany({
         where: {
@@ -335,7 +335,7 @@ export async function POST(request: NextRequest) {
     const authors = body.authors || [];
     
     // 确保当前用户在作者列表中
-    let hasCurrentUser = authors.some(
+    const hasCurrentUser = authors.some(
       (author: any) => author.name === user.name
     );
     
