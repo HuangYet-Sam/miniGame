@@ -250,6 +250,7 @@ export const enTranslations = {
     noRankingData: "No ranking data",
     noWorksFound: "No works found matching criteria",
     scrollToLoadMore: "Scroll down to load more...",
+    loadMore: "Load more",
     allWorksDisplayed: "All works displayed",
     newVote: "{{title}} received a new vote!",
     // categories配置已迁移到数据库ContestConfig中
@@ -817,15 +818,20 @@ export const enTranslations = {
     coverPreview: "Cover Preview",
     clickOrDragUploadCover: "Click or drag to upload cover image",
     coverImageFormats: "Recommended size: 1280x720 (16:9), supports JPG, PNG, WEBP, GIF, SVG (max 5MB)",
-    
+    uploadCoverImage: "Upload Cover Image",
+    coverImageRequirements: "Cover image requirements: 1280x720, aspect ratio 16:9",
+
     // Video Upload Card
     promotionalVideo: "Promotional Video",
     promotionalVideoDescription: "Upload promotional video for your work (Recommended duration: 1-3 minutes, max 50MB)",
     clickOrDragUploadVideo: "Click or drag to upload promotional video",
     videoFormats: "Supports MP4, WebM, OGG (max 50MB)",
+    uploadPromoVideo: "Upload Promotional Video",
+    videoRequirements: "Video requirements: 1280x720, aspect ratio 16:9",
     promoVideo: "Promotional Video",
     gamePackageUpload: "Game Package Upload",
     clickOrDragGameFile: "Click or drag to upload game file",
+    uploadGameFile: "Upload Game File",
     gameFileRequirements: "Game file requirements: ZIP, RAR, 7Z and other compressed files (max 500MB)",
     
     // Team Members Card
@@ -847,7 +853,8 @@ export const enTranslations = {
     role: "Role",
     selectRole: "Select Role",
     addTeamMember: "Add Team Member",
-    
+    removeTeamMember: "Remove Team Member",
+
     // Link Resources Card
     linkResources: "Link Resources",
     linkResourcesDescription: "Add work-related link resources",
@@ -864,6 +871,8 @@ export const enTranslations = {
     cloudUrlPlaceholder: "e.g.: https://pan.baidu.com/s/xxx",
     cloudType: "Cloud Storage Type",
     selectCloudType: "Select Cloud Storage Type",
+    cloudTypeDescription: "Select the cloud storage type you are using",
+    cloudTypePlaceholder: "e.g.: Baidu Cloud",
     cloudLink: "Cloud Link",
     
     // Submit Buttons
@@ -880,6 +889,8 @@ export const enTranslations = {
     submitWarningDetail: "If you need to modify the work after submission, please wait for the review to end or be rejected before editing.",
     confirmSubmitQuestion: "Are you sure you want to submit this work for review?",
     confirmSubmit: "Confirm Submission",
+    confirmSubmitCancel: "Cancel",
+    confirmSubmitReview: "Confirm submission for review",
     
     // Role Types
     programmer: "Programmer",
@@ -917,6 +928,7 @@ export const enTranslations = {
       gameFileInvalid: "Invalid game file",
       cloudTypeInvalid: "Invalid cloud storage type",
       submitFailed: "Submission failed",
+      submitReviewFailed: "Submit review failed",
       pleaseUploadImageFile: "Please upload image file",
       pleaseUploadVideoFile: "Please upload video file",
       pleaseUploadGameFile: "Please upload game file",

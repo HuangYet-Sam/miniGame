@@ -770,6 +770,10 @@ export const zhTranslations = {
       gameFileInvalid: "无效的游戏文件",
       cloudTypeInvalid: "无效的云存储类型",
       submitFailed: "提交失败",
+      uploadFailed: "上传失败",
+      gameSizeLimit: "游戏文件大小不能超过500MB",
+      imageSizeLimit: "图片大小不能超过5MB",
+      videoSizeLimit: "视频大小不能超过500MB",
       pleaseUploadImageFile: "请上传图片文件",
       pleaseUploadVideoFile: "请上传视频文件",
       pleaseUploadGameFile: "请上传游戏文件",
@@ -779,7 +783,8 @@ export const zhTranslations = {
       teamMemberRoleRequired: "的参与角色不能为空",
       teamMemberTeamTypeRequired: "的队伍类型不能为空",
       teamMemberCollegeRequired: "的学院不能为空",
-      teamMemberClassRequired: "的班级不能为空"
+      teamMemberClassRequired: "的班级不能为空",
+      teamMemberRequired: "请至少添加一个团队成员"
     },
     editAfterSubmitNote: "提交后的作品无法编辑",
     submitReviewNote: "提交后的作品无法再进行编辑",
