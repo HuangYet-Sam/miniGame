@@ -226,6 +226,7 @@ export const enTranslations = {
     realTimeRanking: "Real-time Ranking",
     connected: "Connected",
     disconnected: "Disconnected",
+    connect: "Connect",
     reconnect: "Reconnect",
     checkingSystemStatus: "Checking system status...",
     calculating: "Calculating...",
@@ -333,6 +334,7 @@ export const enTranslations = {
       final: "Final Phase",
       award: "Award Phase",
       default: "Default Phase",
+      current: "Current",
       upcoming: "Upcoming Phase",
       completed: "Completed Phase",
       cancelled: "Cancelled Phase",
@@ -725,7 +727,6 @@ export const enTranslations = {
     uploading: "Uploading...",
     saving: "Saving...",
     submitting: "Submitting...",
-    loading: "Loading...",
     selectFile: "Select File",
     
     // Page Titles
@@ -747,16 +748,14 @@ export const enTranslations = {
     featureDisabledDescription: "The administrator has temporarily disabled the work submission feature, unable to edit works. Please try again later or contact the administrator.",
     featureDisabledDescriptionNew: "The administrator has temporarily disabled the work submission feature. Please try again later or contact the administrator.",
     backToWorksList: "Back to Works List",
-    
-    // Loading States
-    loadingWorkData: "Loading work data...",
-    loadingUserInfo: "Loading user information...",
-    preparingForm: "Preparing form...",
-    forceContinue: "Force Continue",
-    checkingSystemStatus: "Checking system status...",
-    userInfo: "Loading user information...",
-    checkingSystem: "Checking system status...",
-    
+
+    loading: {
+      workData: "Loading work data...",
+      userInfo: "Loading user information...",
+      form: "Preparing form...",
+      systemStatus: "Checking system status..."
+    },
+
     // Error States
     loginExpired: "Login Session Expired",
     loginExpiredDescription: "Please log in again before creating works",
@@ -764,23 +763,7 @@ export const enTranslations = {
     errorOccurred: "An Error Occurred",
     retry: "Retry",
     refreshPage: "Refresh Page",
-    
-    // Form Validation Errors
-    titleRequired: "Please enter work title",
-    descriptionRequired: "Please enter work description",
-    categoryRequired: "Please select work category",
-    imageRequired: "Please upload work cover image",
-    videoRequired: "Please upload promotional video",
-    teamMemberRequired: "Please add at least one team member",
-    
-    // File Upload Errors
-    uploadImageFileOnly: "Please upload image files only",
-    imageSizeLimit: "Image size cannot exceed 5MB",
-    uploadVideoFileOnly: "Please upload video files only",
-    videoSizeLimit: "Video size cannot exceed 500MB",
-    gameSizeLimit: "Game file size cannot exceed 500MB",
-    uploadFailed: "Upload failed",
-    
+
     // Upload Success Messages
     coverUploadSuccess: "Cover image uploaded successfully",
     videoUploadSuccess: "Video uploaded successfully",
@@ -795,10 +778,12 @@ export const enTranslations = {
     // Submit Failure Messages
     createFailed: "Creation failed",
     updateFailed: "Update failed",
+    submitFailed: "Submission failed",
+    submitReviewFailed: "Submit review failed",
     workIdNotProvided: "Work ID not provided",
     getWorkInfoFailed: "Failed to get work information",
     loadWorkDataFailed: "Failed to load work data",
-    
+
     // Basic Info Card
     basicInfo: "Basic Information",
     basicInfoDescription: "Fill in the basic information of your work",
@@ -944,11 +929,19 @@ export const enTranslations = {
       pleaseUploadGameFile: "Please upload game file",
       coverImageRequired: "Please upload work cover image",
       promoVideoRequired: "Please upload promotional video",
+      imageRequired: "Please upload work cover image",
+      videoRequired: "Please upload promotional video",
+      uploadImageFileOnly: "Please upload image files only",
+      uploadVideoFileOnly: "Please upload video files only",
+      imageSizeLimit: "Image size cannot exceed 5MB",
+      videoSizeLimit: "Video size cannot exceed 500MB",
+      gameSizeLimit: "Game file size cannot exceed 500MB",
       teamMemberNameRequired: "'s name is required",
       teamMemberRoleRequired: "'s role is required",
       teamMemberTeamTypeRequired: "'s team type is required",
       teamMemberCollegeRequired: "'s college is required",
-      teamMemberClassRequired: "'s class is required"
+      teamMemberClassRequired: "'s class is required",
+      teamMemberRequired: "Please add at least one team member"
     },
     
   }

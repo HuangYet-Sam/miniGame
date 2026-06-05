@@ -38,6 +38,7 @@ export const zhTranslations = {
     refresh: '刷新',
     clear: '清空',
     select: '选择',
+    selectFile: '选择文件',
     all: '全部',
     none: '无',
     yes: '是',
@@ -225,6 +226,7 @@ export const zhTranslations = {
     realTimeRanking: "实时排行榜",
     connected: "已连接",
     disconnected: "连接断开",
+    connect: "连接",
     reconnect: "重新连接",
     checkingSystemStatus: "正在检查系统状态...",
     calculating: "计算中...",
@@ -278,6 +280,7 @@ export const zhTranslations = {
     noWorksFound: "未找到符合条件的作品",
     connected: "已连接",
     disconnected: "连接断开",
+    connect: "连接",
     reconnect: "重新连接",
     checkingSystemStatus: "正在检查系统状态...",
     calculating: "计算中...",
@@ -291,7 +294,10 @@ export const zhTranslations = {
     viewLess: "收起作品列表",
     moreItems: "个作品",
     totalWorks: "总作品数",
-    scrollToLoadMore: "向下滚动加载更多..."
+    scrollToLoadMore: "向下滚动加载更多...",
+    days: "天",
+    hours: "小时",
+    unknownAuthor: "未知作者"
   },
 
   // 赛事介绍UI标签
@@ -330,7 +336,9 @@ export const zhTranslations = {
       default: "默认阶段",
       current: "进行中",
       upcoming: "即将开始",
-      completed: "已完成"
+      completed: "已完成",
+      cancelled: "已取消",
+      postponed: "已延期"
     }
   },
 
@@ -339,8 +347,11 @@ export const zhTranslations = {
     backgroundTitle: "比赛背景",
     backgroundDescription: "了解比赛的起源和发展历程",
     objectivesTitle: "比赛目标",
+    objectivesDescription: "比赛目标说明",
     educationalValuesTitle: "教育价值",
-    highlightsTitle: "突出展示"
+    educationalValuesDescription: "教育价值说明",
+    highlightsTitle: "突出展示",
+    highlightsDescription: "突出展示说明"
   },
 
   // 组织机构UI
@@ -738,22 +749,14 @@ export const zhTranslations = {
     featureDisabledDescription: "管理员已暂时关闭作品提交功能，无法编辑作品。请稍后再试或联系管理员。",
     featureDisabledDescriptionNew: "管理员已暂时关闭作品提交功能。请稍后再试或联系管理员。",
     backToWorksList: "返回作品列表",
-    
-    // Loading States
-    loadingWorkData: "加载作品数据...",
-    loadingUserInfo: "加载用户信息...",
-    preparingForm: "准备表单...",
-    forceContinue: "强制继续",
-    checkingSystemStatus: "检查系统状态...",
-    userInfo: "加载用户信息...",
-    checkingSystem: "检查系统状态...",
+
     loading: {
       workData: "加载作品数据...",
       userInfo: "加载用户信息...",
       form: "准备表单...",
       systemStatus: "检查系统状态...",
     },
-    
+
     // Error States
     loginExpired: "登录会话已过期",
     loginExpiredDescription: "请重新登录后再创建作品",
@@ -775,6 +778,7 @@ export const zhTranslations = {
       gameFileInvalid: "无效的游戏文件",
       cloudTypeInvalid: "无效的云存储类型",
       submitFailed: "提交失败",
+      submitReviewFailed: "提交审核失败",
       uploadFailed: "上传失败",
       uploadDirectoryPermission: "服务器目录权限不足，请联系管理员",
       uploadDiskSpaceFull: "服务器存储空间不足，请稍后再试",
@@ -788,6 +792,10 @@ export const zhTranslations = {
       pleaseUploadGameFile: "请上传游戏文件",
       coverImageRequired: "请上传作品封面图片",
       promoVideoRequired: "请上传宣传视频",
+      imageRequired: "请上传作品封面图片",
+      videoRequired: "请上传宣传视频",
+      uploadImageFileOnly: "请只上传图片文件",
+      uploadVideoFileOnly: "请只上传视频文件",
       teamMemberNameRequired: "的姓名不能为空",
       teamMemberRoleRequired: "的参与角色不能为空",
       teamMemberTeamTypeRequired: "的队伍类型不能为空",
@@ -891,6 +899,7 @@ export const zhTranslations = {
     gameFileUpload: "游戏文件上传",
     gameFileUploaded: "游戏文件上传成功",
     clickOrDragUploadGame: "点击或拖动上传游戏文件",
+    clickOrDragGameFile: "点击或拖动上传游戏文件",
     gameFileFormats: "支持ZIP、RAR、7Z和其他压缩文件（最大500MB）",
     cloudUrl: "云存储链接",
     cloudUrlPlaceholder: "e.g.: https://pan.baidu.com/s/xxx",
@@ -903,6 +912,7 @@ export const zhTranslations = {
     saveAsDraft: "保存为草稿",
     submitForReview: "提交审核",
     updateAndSubmit: "更新并提交审核",
+    updateAndSubmitReview: "更新并提交审核",
 
     
     // Confirmation Dialog
@@ -914,6 +924,8 @@ export const zhTranslations = {
     confirmSubmitQuestion: "您确定要提交审核吗？",
     confirmSubmit: "确认提交",
     confirmSubmitCancel: "取消",
+    submitReviewDescription: "说明：提交审核后的作品无法编辑",
+    submitReviewNote: "提交后的作品无法再进行编辑",
     
     // Role Types
     programmer: "编程",
