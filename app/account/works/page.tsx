@@ -1,30 +1,29 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { 
-  PlusCircle, 
-  Gamepad2, 
-  BarChart3, 
-  Clock, 
-  CheckCircle2, 
-  XCircle, 
-  AlertCircle, 
-  Pencil, 
-  Trash2, 
-  Eye, 
-  Play, 
+import {
+  PlusCircle,
+  Gamepad2,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  Pencil,
+  Trash2,
+  Eye,
+  Play,
   Vote,
   Upload,
   ArrowUpRight,
   Sparkles
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/useNextAuth";
-import WorkCard, { Work } from "@/components/works/WorkCard";
+import { Work } from "@/components/works/WorkCard";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useSystemConfig } from '@/hooks/useSystemConfig';
@@ -55,35 +54,6 @@ export default function WorksPage() {
   
   // 使用语言上下文
   const { fetchWithLocale, getApiUrl, t } = useLanguage();
-
-  // 审批状态映射
-  const statusMap: Record<string, { icon: React.ReactNode, color: string, label: string }> = {
-    "pending": { 
-      icon: <Clock className="w-4 h-4" />, 
-      color: "bg-yellow-100 text-yellow-800 border-yellow-200", 
-      label: t('account.works.status.pending') 
-    },
-    "approved": { 
-      icon: <CheckCircle2 className="w-4 h-4" />, 
-      color: "bg-green-100 text-green-800 border-green-200", 
-      label: t('account.works.status.approved') 
-    },
-    "rejected": { 
-      icon: <XCircle className="w-4 h-4" />, 
-      color: "bg-red-100 text-red-800 border-red-200", 
-      label: t('account.works.status.rejected') 
-    },
-    "draft": { 
-      icon: <Pencil className="w-4 h-4" />, 
-      color: "bg-muted text-foreground border-border", 
-      label: t('account.works.status.draft') 
-    },
-    "inactive": { 
-      icon: <AlertCircle className="w-4 h-4" />, 
-      color: "bg-muted text-foreground border-border", 
-      label: t('account.works.status.inactive') 
-    }
-  };
 
   // 获取用户作品
   useEffect(() => {
@@ -555,23 +525,7 @@ const WorkItem: React.FC<WorkItemProps> = ({ work, onEdit, onDelete }) => {
       </Badge>
     );
   };
-  
-  // 获取云盘类型标签
-  const getCloudTypeLabel = (cloudType: string | null | undefined) => {
-    if (!cloudType) return t('account.works.cloudTypes.default');
-    
-    switch (cloudType) {
-      case "baidu":
-        return t('account.works.cloudTypes.baidu');
-      case "aliyun":
-        return t('account.works.cloudTypes.aliyun');
-      case "weiyun":
-        return t('account.works.cloudTypes.weiyun');
-      default:
-        return t('account.works.cloudTypes.default');
-    }
-  };
-  
+
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all duration-300">
       <div className="flex flex-col sm:flex-row">

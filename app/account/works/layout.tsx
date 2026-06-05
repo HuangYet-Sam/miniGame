@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Gamepad, Sparkles } from "lucide-react";
 import { useAuth } from "@/hooks/useNextAuth";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -22,7 +22,6 @@ export default function WorksLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
   const router = useRouter();
   const { user } = useAuth();
   const { t } = useLanguage();

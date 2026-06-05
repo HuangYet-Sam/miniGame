@@ -1,4 +1,3 @@
-import { PrismaClient } from '@prisma/client';
 import { prisma } from './prisma';
 import type { Locale } from './i18n';
 
@@ -273,7 +272,6 @@ class TranslationCacheService {
       this.cleanupExpiredMemoryCache();
 
       // 清理数据库缓存
-      const expiredDate = new Date(Date.now() - CACHE_EXPIRY);
       const result = await prisma.translationCache.deleteMany({
         where: {
           expiresAt: {

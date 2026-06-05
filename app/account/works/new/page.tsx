@@ -1,18 +1,16 @@
 "use client";
 
-import { useState, useRef, useEffect, memo, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useNextAuth";
 import { useSystemConfig } from "@/hooks/useSystemConfig";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { useDebounceCallback } from "@/hooks/useDebounce";
-import { 
-  Card, 
-  CardContent, 
-  CardDescription, 
-  CardFooter, 
-  CardHeader, 
-  CardTitle 
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -162,11 +160,7 @@ export default function NewWork() {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
-  
-  const handleInputChangeStable = useCallback((name: string, value: string) => {
-    setFormData(prev => ({ ...prev, [name]: value }));
-  }, []);
-  
+
   // 处理选择变化
   const handleSelectChange = (name: string, value: string) => {
     setFormData(prev => ({ ...prev, [name]: value }));

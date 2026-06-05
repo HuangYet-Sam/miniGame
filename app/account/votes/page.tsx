@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { ThumbsUp, ArrowLeft, Calendar } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import Image from 'next/image';
 
 interface MyVotesResponse {
   votedWorkIds: number[];
@@ -30,6 +29,7 @@ export default function MyVotesPage() {
 
   useEffect(() => {
     fetchMyVotes();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchMyVotes = async () => {
@@ -45,7 +45,7 @@ export default function MyVotesPage() {
       if (data.votedWorkIds.length > 0) {
         fetchWorksInfo(data.votedWorkIds);
       }
-    } catch (error) {
+    } catch {
       toast.error('获取投票记录失败');
     } finally {
       setLoading(false);
