@@ -107,13 +107,20 @@ export async function POST(request: NextRequest) {
       fileUrl = `/images/works/uploads/${fileName}`;
     }
     
-    // 确保目录存在
+    // 确保目录存在（添加权限检查）
     try {
-      await mkdir(uploadDir, { recursive: true });
+      await mkdir(uploadDir, { recursive: true, mode: 0o755 });
+      console.log(`[Upload] 目录准备完成: ${uploadDir}`);
     } catch (error) {
-      console.error("创建目录失败:", error);
-      // 如果不是因为目录已存在而失败，则抛出错误
-      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
+      console.error("[Upload] 创建目录失败:", error);
+      const errCode = (error as NodeJS.ErrnoException).code;
+      if (errCode === 'EACCES') {
+        return NextResponse.json(
+          { error: "服务器目录权限不足，请联系管理员" },
+          { status: 500 }
+        );
+      }
+      if (errCode !== 'EEXIST') {
         throw error;
       }
     }
@@ -157,22 +164,37 @@ export async function POST(request: NextRequest) {
       errno: (error as NodeJS.ErrnoException).errno,
       path: (error as NodeJS.ErrnoException).path
     });
-    
+
     // 根据错误类型返回更具体的错误信息
     let errorMessage = "文件上传失败，请稍后重试";
+    let statusCode = 500;
+
     if (error instanceof Error) {
-      if (error.message.includes('EACCES') || error.message.includes('permission')) {
-        errorMessage = "服务器权限不足，无法保存文件";
-      } else if (error.message.includes('ENOSPC')) {
-        errorMessage = "服务器存储空间不足";
-      } else if (error.message.includes('EMFILE') || error.message.includes('ENFILE')) {
-        errorMessage = "服务器文件句柄不足";
+      const errorCode = (error as NodeJS.ErrnoException).code;
+      const errorMessageStr = error.message;
+
+      if (errorCode === 'EACCES' || errorMessageStr.includes('permission') || errorMessageStr.includes('EACCES')) {
+        errorMessage = "服务器目录权限不足，请联系管理员";
+        statusCode = 500;
+      } else if (errorCode === 'ENOSPC' || errorMessageStr.includes('ENOSPC')) {
+        errorMessage = "服务器存储空间不足，请稍后再试";
+        statusCode = 507;
+      } else if (errorCode === 'EMFILE' || errorCode === 'ENFILE' ||
+                 errorMessageStr.includes('EMFILE') || errorMessageStr.includes('ENFILE')) {
+        errorMessage = "服务器文件句柄不足，请稍后再试";
+        statusCode = 503;
+      } else if (errorMessageStr.includes('network') || errorMessageStr.includes('ETIMEDOUT')) {
+        errorMessage = "网络连接不稳定，请重试";
+        statusCode = 504;
       }
     }
-    
+
     return NextResponse.json(
-      { error: errorMessage },
-      { status: 500 }
+      {
+        error: errorMessage,
+        errorCode: (error as NodeJS.ErrnoException).code || 'UNKNOWN_ERROR'
+      },
+      { status: statusCode }
     );
   }
 }
