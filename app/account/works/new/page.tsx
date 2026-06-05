@@ -45,6 +45,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useCategories } from "@/hooks/useCategories";
+import { useBlobUrlCleanup } from "@/hooks/useBlobUrlCleanup";
 
 // 团队成员接口
 interface TeamMember {
@@ -124,18 +125,8 @@ export default function NewWork() {
   // 预览视频
   const [previewVideo, setPreviewVideo] = useState<string | null>(null);
 
-
-
-  // 使用 ref 追踪 previewVideo 的最新值，用于组件卸载时释放 blob URL
-  const previewVideoRef = useRef<string | null>(null);
-  useEffect(() => {
-    previewVideoRef.current = previewVideo;
-    return () => {
-      if (previewVideoRef.current && previewVideoRef.current.startsWith('blob:')) {
-        URL.revokeObjectURL(previewVideoRef.current);
-      }
-    };
-  }, [previewVideo]);
+  // 自动清理 blob URL，防止内存泄漏
+  useBlobUrlCleanup(previewVideo);
 
   // 初始化逻辑
   useEffect(() => {

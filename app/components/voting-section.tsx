@@ -181,12 +181,18 @@ export default function VotingSection() {
    }, [getCompleteRankings]);
  
  
-     // 用 ref 追踪 works 长度，避免 useCallback 依赖 works.length 导致回调重建
+     // 用 ref 追踪 works 长度和加载状态，避免 useCallback 依赖导致回调重建
     const worksLengthRef = useRef(works.length);
     worksLengthRef.current = works.length;
 
+    // 使用 ref 存储加载状态的最新值，避免 stale closure
+    const loadingStateRef = useRef({ refreshing, isLoadingMore, loading });
+    loadingStateRef.current = { refreshing, isLoadingMore, loading };
+
     const fetchWorks = useCallback(async (isLoadMore = false, preserveScroll = false) => {
-    if (refreshing || (isLoadMore && isLoadingMore)) return;
+    // 使用 ref 中的最新状态值，避免依赖这些状态导致循环重建
+    const { refreshing: isRefreshing, isLoadingMore: isActuallyLoadingMore } = loadingStateRef.current;
+    if (isRefreshing || (isLoadMore && isActuallyLoadingMore)) return;
     
     // 保存当前滚动位置
     const currentScrollTop = preserveScroll && scrollContainerRef.current ? 
@@ -291,7 +297,7 @@ export default function VotingSection() {
         setRefreshing(false)
       }
     }
-  }, [refreshing, isLoadingMore, loading, selectedCategory, debouncedSearchQuery, displayCount, fetchWithLocale, t, fetchAllWorksForRanking, scrollContainerRef]) // works.length 已通过 worksLengthRef 追踪
+  }, [selectedCategory, debouncedSearchQuery, displayCount, fetchWithLocale, t, fetchAllWorksForRanking, scrollContainerRef]) // refreshing, isLoadingMore, loading 已通过 loadingStateRef 追踪
   
   useEffect(() => {
     setLoading(true);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, Suspense } from "react";
+import { useBlobUrlCleanup } from "@/hooks/useBlobUrlCleanup";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/useNextAuth";
 import { useSystemConfig } from "@/hooks/useSystemConfig";
@@ -113,16 +114,8 @@ function EditWorkForm() {
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [previewVideo, setPreviewVideo] = useState<string | null>(null);
 
-  // 使用 ref 追踪 previewVideo 的最新值，用于组件卸载时 cleanup
-  const previewVideoRef = useRef<string | null>(null);
-  useEffect(() => {
-    previewVideoRef.current = previewVideo;
-    return () => {
-      if (previewVideoRef.current && previewVideoRef.current.startsWith('blob:')) {
-        URL.revokeObjectURL(previewVideoRef.current);
-      }
-    };
-  }, [previewVideo]);
+  // 自动清理 blob URL，防止内存泄漏
+  useBlobUrlCleanup(previewVideo);
 
   useEffect(() => {
     if (!workId) {

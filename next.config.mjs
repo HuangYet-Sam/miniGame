@@ -10,7 +10,12 @@ const nextConfig = {
   // Disabled for local development on Windows to avoid symlink privilege issues.
   output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
   images: {
-    domains: ['minigame.gdhsc.edu.cn'],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'minigame.gdhsc.edu.cn',
+      },
+    ],
     formats: ['image/webp', 'image/avif'],
   },
   poweredByHeader: false,
