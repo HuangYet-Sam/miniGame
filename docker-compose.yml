@@ -2,6 +2,8 @@ version: '3.8'
 
 services:
   app:
+    # 使用环境变量控制：生产环境用镜像，开发环境用本地构建
+    image: ${DOCKER_IMAGE:-}
     build:
       context: .
       dockerfile: Dockerfile
