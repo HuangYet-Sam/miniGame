@@ -32,8 +32,9 @@ export async function GET(request: Request) {
       data: responseConfig
     }, {
       headers: {
-        // 缩短缓存时间，确保配置更新及时生效
-        'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
+        // 性能优化：增加缓存时间至 5 分钟，同时允许后台验证刷新
+        // 配置数据不常变化，可以使用更长的缓存时间
+        'Cache-Control': 'public, max-age=300, stale-while-revalidate=600',
         'ETag': `"${JSON.stringify(responseConfig).length}-${locale}"`,
         'Vary': 'Accept-Language'
       }

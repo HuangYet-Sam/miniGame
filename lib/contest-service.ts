@@ -192,6 +192,29 @@ export class ContestService {
     }
   }
 
+  // 性能优化：过滤掉 base64 图片数据，避免存储过大的数据
+  private static filterBase64Images(configData: unknown, configType: ConfigType): unknown {
+    if (configType === 'judges' && Array.isArray(configData)) {
+      return configData.map((judge: Record<string, unknown>) => ({
+        ...judge,
+        // 将 base64 头像替换为默认头像
+        avatar: (judge.avatar as string)?.startsWith('data:')
+          ? '/images/default-avatar.svg'
+          : judge.avatar || '/images/default-avatar.svg'
+      }));
+    }
+    if (configType === 'heroSlides' && Array.isArray(configData)) {
+      return configData.map((slide: Record<string, unknown>) => ({
+        ...slide,
+        // 将 base64 背景图片替换为默认图片
+        image: (slide.image as string)?.startsWith('data:')
+          ? '/images/default-hero-bg.svg'
+          : slide.image || ''
+      }));
+    }
+    return configData;
+  }
+
   // 保存指定类型的配置
   static async saveConfig(
     configType: ConfigType,
@@ -200,6 +223,9 @@ export class ContestService {
     description?: string
   ): Promise<boolean> {
     try {
+      // 性能优化：过滤掉 base64 图片数据
+      const filteredData = this.filterBase64Images(configData, configType);
+
       // 使用事务确保操作的原子性
       await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
         // 删除所有该类型的活动配置
@@ -214,7 +240,7 @@ export class ContestService {
         await tx.contestConfig.create({
           data: {
             configType,
-            configData: JSON.stringify(configData),
+            configData: JSON.stringify(filteredData),
             isActive: true,
             version: '1.0',
             createdBy,
