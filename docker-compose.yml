@@ -27,9 +27,12 @@ services:
       - minigames-net
     # 持久化上传文件 - 挂载到容器内 public 目录
     volumes:
-      - ./uploads/images/works/uploads:/app/public/images/works/uploads
-      - ./uploads/games/uploads:/app/public/games/uploads
-      - ./uploads/videos/works/uploads:/app/public/videos/works/uploads
+      # 图片: DB路径 /images/works/uploads/ → 宿主机 minigame-uploads/images/uploads/
+      - /home/hsxy/minigame-uploads/images/uploads:/app/public/images/works/uploads
+      # 游戏: DB路径 /games/uploads/ → 宿主机 minigame-uploads/games/
+      - /home/hsxy/minigame-uploads/games:/app/public/games/uploads
+      # 视频: DB路径 /videos/works/uploads/ → 宿主机 minigame-uploads/videos/uploads/
+      - /home/hsxy/minigame-uploads/videos/uploads:/app/public/videos/works/uploads
     healthcheck:
       test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/api/health',r=>{process.exit(r.statusCode===200?0:1)}).on('error',()=>process.exit(1))"]
       interval: 30s
@@ -48,7 +51,6 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
       - ./mysql-init:/docker-entrypoint-initdb.d
-    # 端口仅绑定到 127.0.0.1，不对外暴露
     ports:
       - "127.0.0.1:3306:3306"
     networks:
