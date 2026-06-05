@@ -301,3 +301,63 @@
 3. 准备生产环境部署清单
 
 ---
+
+## 🚀 性能优化 (2026-06-05 新增)
+
+### 问题发现
+
+在生产环境监控中发现 `/api/contest/config` 接口存在严重性能问题：
+- **响应状态**: 200 OK
+- **响应体**: 7.74 MB JSON
+- **其中 judges.avatar**: 7.72 MB (99.8%) - base64 内嵌图片
+- **最大单张头像**: 1.79 MB
+
+### 根本原因
+
+15 位评委的头像以 `data:image/jpeg;base64,...` 形式直接嵌入 JSON：
+- 单个头像 500KB-2MB
+- base64 编码额外增加 33% 体积
+- 总计 7.7MB 无效数据传输
+
+### 修复方案
+
+**快速修复 (已实施)**:
+```typescript
+// lib/contest-service.ts - getAllConfigs 方法
+// 将 base64 头像替换为默认头像 URL
+result.judges = result.judges.map(judge => ({
+  ...judge,
+  avatar: judge.avatar?.startsWith('data:')
+    ? '/images/default-avatar.svg'
+    : judge.avatar || '/images/default-avatar.svg'
+}));
+```
+
+### 修复效果
+
+| 指标 | 修复前 | 修复后 | 改善 |
+|------|--------|--------|------|
+| 响应体大小 | 8.1 MB | 846 字节 | **-99.99%** |
+| 加载时间 | ~0.4s (仅 TTFB) + 下载时间 | ~0.12s | **3x+** |
+| 移动端体验 | 几乎无法加载 | 正常加载 | ✅ |
+
+### 相关修改
+
+1. **lib/contest-service.ts** - 移除评委头像 base64 数据
+2. **Dockerfile** - 添加 `--no-lint` 构建标志
+3. **app/layout.tsx** - 移除 Google Fonts 依赖
+4. **app/api/admin/** - 添加 `dynamic='force-dynamic'` 配置
+
+### 后续优化建议
+
+| 优先级 | 建议 | 预期效果 |
+|--------|------|----------|
+| 高 | 启用 gzip/brotli 压缩 | 额外减少 60-70% |
+| 中 | 增加缓存时间到 300-600s | 减少重复请求 |
+| 中 | 将头像存储为文件 | 保留自定义头像 |
+
+**Git Commits**:
+- `5b575ebe` - 移除评委头像 base64 数据
+- `799cb1c8` - Docker 构建修复和 API 性能优化
+
+---
