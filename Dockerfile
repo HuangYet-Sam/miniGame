@@ -58,8 +58,8 @@ ENV TENCENT_SECRET_ID=${TENCENT_SECRET_ID:-}
 ENV TENCENT_SECRET_KEY=${TENCENT_SECRET_KEY:-}
 ENV NODE_ENV=production
 
-# Build the Next.js application (skip linting for faster builds)
-RUN BUILD_STANDALONE=true pnpm build --no-lint
+# Build the Next.js application
+RUN BUILD_STANDALONE=true pnpm build
 
 
 # Stage 3: Production image

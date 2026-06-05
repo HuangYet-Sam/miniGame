@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import PlayButton from './PlayButton';
@@ -52,9 +53,9 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
       <ViewCounter workId={String(work.id)} />
       <div className="max-w-4xl mx-auto px-3 md:px-4 py-4 md:py-8">
         {/* 返回按钮 */}
-        <a href="/" className="inline-flex items-center text-purple-400 hover:text-purple-300 mb-4 md:mb-6 text-sm md:text-base">
+        <Link href="/" className="inline-flex items-center text-purple-400 hover:text-purple-300 mb-4 md:mb-6 text-sm md:text-base">
           ← 返回首页
-        </a>
+        </Link>
 
         {/* 作品封面 */}
         {work.image && (
