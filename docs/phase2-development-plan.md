@@ -55,7 +55,7 @@
 - 添加到英文翻译的键：cloudTypeDescription, cloudTypePlaceholder, confirmSubmitCancel, confirmSubmitReview, coverImageRequirements, loadMore, removeTeamMember, submitReviewFailed, uploadCoverImage, uploadGameFile, uploadPromoVideo, videoRequirements
 - 添加到中文翻译的键：teamMemberRequired, uploadFailed, gameSizeLimit, imageSizeLimit, videoSizeLimit
 
-**Git Commit**: 待提交
+**Git Commit**: `318beb20`
 
 ---
 
