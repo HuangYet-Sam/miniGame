@@ -37,3 +37,5 @@ public/images/works/uploads/*.ico
 .agents/
 .codebuddy/
 skills-lock.json
+.env.local
+backups/

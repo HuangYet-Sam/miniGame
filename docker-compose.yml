@@ -43,8 +43,10 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
       - ./mysql-init:/docker-entrypoint-initdb.d
+    # 端口仅绑定到 127.0.0.1，不对外暴露
+    # 如需远程管理数据库，请使用 SSH 隧道
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
     networks:
       - minigames-net
 
