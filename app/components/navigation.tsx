@@ -136,16 +136,6 @@ export default function Navigation({ activeSection, onNavigate, showVoting = tru
 
             {/* Mobile Menu Button */}
             <div className="md:hidden flex items-center space-x-1 flex-shrink-0">
-              {/* Mobile Language Switch */}
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-soft-gray-700 hover:bg-soft-gray-50 touch-target-larger w-8 h-8 sm:w-10 sm:h-10"
-                onClick={toggleLanguage}
-              >
-                <Globe className="w-4 h-4 sm:w-5 sm:h-5" />
-              </Button>
-              
               {/* Auth Navigation (Mobile) */}
               <div className="flex-shrink-0">
                 <AuthNav />
