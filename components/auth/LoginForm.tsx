@@ -46,9 +46,9 @@ export default function LoginForm({ adminAccessDenied = false }: LoginFormProps)
         // 普通登录跳转到首页
         router.push('/');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("登录失败:", error);
-      toast.error(error.message || t('account.login.messages.loginFailed'));
+      toast.error(error instanceof Error ? error.message : t('account.login.messages.loginFailed'));
     } finally {
       setIsLoading(false);
     }

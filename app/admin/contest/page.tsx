@@ -1,17 +1,14 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { AboutSection, defaultAboutSection } from '@/lib/interfaces/about-section';
 import { OrganizersSection, defaultOrganizersSection } from '@/lib/interfaces/organizers-section';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Tooltip,
@@ -23,23 +20,15 @@ import {
   Trophy,
   Save,
   RefreshCw,
-  Plus,
-  Trash2,
-  Upload,
-  Calendar,
   Users,
   Loader2,
   Eye,
   Activity,
-  Settings,
   Image,
-  Star,
   Target,
   Clock,
-  Zap,
   Download,
   Upload as UploadIcon,
-  Check,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
@@ -124,27 +113,13 @@ export default function ContestPage() {
   const [refreshing, setRefreshing] = useState(false);
   const { toast } = useToast();
 
-  // 搜索和筛选
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState<string>('all');
-
   // 批量操作
   const [selectedItems, setSelectedItems] = useState<number[]>([]);
-
-  // 历史记录
-  const [history, setHistory] = useState<any[]>([]);
-  const [showHistory, setShowHistory] = useState(false);
-
-  // 预览模式
-  const [previewMode, setPreviewMode] = useState(false);
-  const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
 
   // 自动保存
   const [autoSave, setAutoSave] = useState(true);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
-
-  // 验证错误
-  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+  const [previewMode, setPreviewMode] = useState(false);
 
   // HeroCarousel状态
   const [heroSlides, setHeroSlides] = useState<HeroSlide[]>([]);
@@ -163,17 +138,6 @@ export default function ContestPage() {
   // 关于赛事和组织机构状态
   const [aboutSection, setAboutSection] = useState<AboutSection>(defaultAboutSection);
   const [organizersSection, setOrganizersSection] = useState<OrganizersSection>(defaultOrganizersSection);
-
-  // 数据验证
-  const validateSlide = useCallback((slide: HeroSlide): Record<string, string> => {
-    const errors: Record<string, string> = {};
-    if (!slide.title.trim()) errors.title = '标题不能为空';
-    if (!slide.subtitle.trim()) errors.subtitle = '副标题不能为空';
-    if (!slide.description.trim()) errors.description = '描述不能为空';
-    if (!slide.cta.trim()) errors.cta = '按钮文字不能为空';
-    if (!slide.image.trim()) errors.image = '图片URL不能为空';
-    return errors;
-  }, []);
 
   // 导出配置
   const handleExportConfig = useCallback(() => {
@@ -224,7 +188,7 @@ export default function ContestPage() {
           if (config.aboutSection) setAboutSection(config.aboutSection);
           if (config.organizersSection) setOrganizersSection(config.organizersSection);
           toast({ title: "导入成功", description: "配置已成功导入" });
-        } catch (error) {
+        } catch {
           toast({ title: "导入失败", description: "配置文件格式错误", variant: "destructive" });
         }
       };

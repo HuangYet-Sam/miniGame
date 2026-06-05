@@ -236,7 +236,7 @@ export function WorkDetailModal({
       }
       
       if (work.authors && work.authors.length > 0) {
-        const mappedMembers = work.authors.map((a: any) => ({
+        const mappedMembers = work.authors.map((a: { name?: string; role?: string; teamType?: string; college?: string; className?: string }) => ({
           name: a.name || "",
           role: a.role || "",
           teamType: a.teamType || "",

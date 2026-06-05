@@ -65,7 +65,7 @@ interface WorkCardProps {
 }
 
 // 获取云盘类型标签
-const getCloudTypeLabel = (cloudType: string | null | undefined, t: any) => {
+const getCloudTypeLabel = (cloudType: string | null | undefined, t: (key: string) => string) => {
   if (!cloudType) return t('workCard.cloudDownload');
   
   switch (cloudType) {
@@ -81,7 +81,7 @@ const getCloudTypeLabel = (cloudType: string | null | undefined, t: any) => {
 };
 
 // 获取状态标签
-const getStatusLabel = (status: string, t: any): string => {
+const getStatusLabel = (status: string, t: (key: string) => string): string => {
   const statusMap: Record<string, string> = {
     "pending": t('voting.status.pending') || t('workCard.status.pending'),
     "approved": t('voting.status.approved') || t('workCard.status.approved'),
@@ -102,7 +102,7 @@ const WorkCard: React.FC<WorkCardProps> = ({
   const [isVideoOpen, setIsVideoOpen] = useState(false)
   const [isVoting, setIsVoting] = useState(false)
   const [isLoginDialogOpen, setIsLoginDialogOpen] = useState(false)
-  const { isAuthenticated, login } = useAuth()
+  const { isAuthenticated } = useAuth()
   const [voteCount, setVoteCount] = useState(work.votes)
   const [votingEnabled, setVotingEnabled] = useState(false)
   const [playCount, setPlayCount] = useState(work.plays)
@@ -254,9 +254,9 @@ const WorkCard: React.FC<WorkCardProps> = ({
     try {
       // 获取当前域名和端口
       const baseUrl = window.location.origin;
-      
+
       // 记录观看次数
-      const data = await fetchWithLocale<{ success: boolean; error?: string }>(`${baseUrl}/api/works/view`, {
+      await fetchWithLocale<{ success: boolean; error?: string }>(`${baseUrl}/api/works/view`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -356,7 +356,7 @@ const WorkCard: React.FC<WorkCardProps> = ({
             <div className="flex flex-col items-center space-y-1">
               <Button
                 size="sm"
-                aria-label={t('workCard.voteFor', { title: work.title })}
+                aria-label={t('workCard.vote')}
                 className="bg-gradient-to-r from-academy-blue-600 to-academy-blue-700 text-white text-xs px-3 py-1 rounded-full shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={(e) => {
                   e.preventDefault()

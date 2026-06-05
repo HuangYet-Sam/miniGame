@@ -32,7 +32,7 @@ export default function AuthNav() {
     try {
       await logout();
       // logout方法内部已经有成功提示和页面跳转，这里不需要重复操作
-    } catch (error) {
+    } catch {
       toast.error(t('common.logoutFailed'));
     }
   };

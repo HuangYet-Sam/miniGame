@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { autoTranslateData, autoTranslateBatchData } from './auto-translation-middleware'
+import { autoTranslateData } from './auto-translation-middleware'
 
 /**
  * Prisma Client Extension for automatic translation
@@ -16,45 +16,45 @@ export const translationExtension = Prisma.defineExtension({
       async create({ args, query, model }) {
         // 执行原始查询
         const result = await query(args)
-        
+
         // 异步执行翻译，不阻塞主流程
         if (result) {
-          autoTranslateData(model, result, 'create').catch(error => {
+          autoTranslateData(model, result).catch(error => {
             console.error(`[Translation Extension] 异步翻译 ${model} 数据失败:`, error)
           })
         }
-        
+
         return result
       },
       
       // 拦截 update 操作
       async update({ args, query, model }) {
         const result = await query(args)
-        
+
         if (result) {
-          autoTranslateData(model, result, 'update').catch(error => {
+          autoTranslateData(model, result).catch(error => {
             console.error(`[Translation Extension] 异步翻译 ${model} 数据失败:`, error)
           })
         }
-        
+
         return result
       },
-      
+
       // 拦截 upsert 操作
       async upsert({ args, query, model }) {
         const result = await query(args)
-        
+
         if (result) {
-          autoTranslateData(model, result, 'create').catch(error => {
+          autoTranslateData(model, result).catch(error => {
             console.error(`[Translation Extension] 异步翻译 ${model} 数据失败:`, error)
           })
         }
-        
+
         return result
       },
       
       // 拦截 createMany 操作
-      async createMany({ args, query, model }) {
+      async createMany({ args, query }) {
         const result = await query(args)
         
         // createMany 返回的是 { count: number }，需要重新查询数据才能翻译
@@ -65,7 +65,7 @@ export const translationExtension = Prisma.defineExtension({
       },
       
       // 拦截 updateMany 操作
-      async updateMany({ args, query, model }) {
+      async updateMany({ args, query }) {
         const result = await query(args)
         
         // 同 createMany，不自动触发翻译

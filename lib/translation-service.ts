@@ -127,7 +127,7 @@ export async function translateTexts(
  * @param options 翻译选项（可选）
  * @returns 翻译后的对象数组
  */
-export async function translateObjects<T extends Record<string, any>>(
+export async function translateObjects<T extends Record<string, unknown>>(
   objects: T[],
   fields: (keyof T)[],
   sourceLocale: Locale,

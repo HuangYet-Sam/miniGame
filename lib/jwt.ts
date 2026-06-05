@@ -15,7 +15,7 @@ interface TokenPayload {
   id: string;
   email: string;
   name: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export async function signJwtToken(payload: TokenPayload): Promise<string> {
@@ -45,7 +45,7 @@ export async function signJwtToken(payload: TokenPayload): Promise<string> {
 
 export async function verifyJwtToken(token: string): Promise<TokenPayload> {
   return new Promise((resolve, reject) => {
-    jwt.verify(token, effectiveSecret, (err: Error | null, decoded?: any) => {
+    jwt.verify(token, effectiveSecret, (err: Error | null, decoded?: unknown) => {
       if (err) {
         return reject(err);
       }

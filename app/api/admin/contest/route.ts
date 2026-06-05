@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
 
     if (success) {
       // 自动翻译比赛配置（异步执行，不阻塞响应）
-      autoTranslateData('ContestConfig', { configData }, 'update').catch(error => {
+      autoTranslateData('ContestConfig', { configData }).catch(error => {
         console.error('自动翻译比赛配置失败:', error);
       });
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useNextAuth";
 import { useSystemConfig } from "@/hooks/useSystemConfig";
@@ -96,7 +96,7 @@ export default function NewWork() {
   const [internalReady, setInternalReady] = useState(false);
   
   // 添加本地用户状态，以防useAuth钩子失效
-  const [localUser, setLocalUser] = useState<{name: string, email: string, avatar?: string} | null>(null);
+  const [localUser] = useState<{name: string, email: string, avatar?: string} | null>(null);
   
   // 表单数据
   const [formData, setFormData] = useState({

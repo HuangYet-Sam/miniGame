@@ -126,7 +126,7 @@ export async function PUT(request: NextRequest) {
     });
 
     // 自动翻译网站设置（异步执行，不阻塞响应）
-    autoTranslateData('SiteSettings', data, 'update').catch(error => {
+    autoTranslateData('SiteSettings', data).catch(error => {
       console.error('自动翻译网站设置失败:', error);
     });
 

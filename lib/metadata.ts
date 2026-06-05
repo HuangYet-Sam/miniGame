@@ -9,7 +9,28 @@ const DEFAULT_METADATA = {
 };
 
 // 默认设置值
-const DEFAULT_SETTINGS = {
+interface SiteSettings {
+  siteName: string;
+  siteDescription: string;
+  contactEmail: string;
+  contactPhone: string;
+  logoUrl: string;
+  faviconUrl: string;
+  footerText: string;
+  socialLinks: {
+    weixin: string;
+    weibo: string;
+    bilibili: string;
+  };
+  seoSettings: {
+    metaTitle: string;
+    metaDescription: string;
+    metaKeywords: string;
+  };
+  [key: string]: unknown;
+}
+
+const DEFAULT_SETTINGS: SiteSettings = {
   siteName: 'Mini Game 开发大赛',
   siteDescription: '一个专注于小型游戏开发的比赛平台',
   contactEmail: 'contact@minigame.example.com',
@@ -40,17 +61,17 @@ async function getSiteSettings() {
     });
 
     // 构建设置对象
-    const siteSettings: any = { ...DEFAULT_SETTINGS };
+    const siteSettings: SiteSettings = { ...DEFAULT_SETTINGS };
     
     settings.forEach(setting => {
       const keys = setting.settingKey.split('.');
-      let current = siteSettings;
-      
+      let current: Record<string, unknown> = siteSettings;
+
       for (let i = 0; i < keys.length - 1; i++) {
         if (!current[keys[i]]) {
           current[keys[i]] = {};
         }
-        current = current[keys[i]];
+        current = current[keys[i]] as Record<string, unknown>;
       }
       
       const lastKey = keys[keys.length - 1];

@@ -7,12 +7,12 @@ const clients = new Set<{
 }>()
 
 // 广播消息给所有连接的客户端
-export function broadcast(data: any) {
+export function broadcast(data: unknown) {
   // 在广播前清理可能断开的连接
   cleanupStaleConnections()
-  
+
   const message = `data: ${JSON.stringify(data)}\n\n`
-  console.log(`广播消息给 ${clients.size} 个客户端:`, data.type)
+  console.log(`广播消息给 ${clients.size} 个客户端:`, (data as { type?: string })?.type || 'unknown')
   
   if (clients.size === 0) {
     console.log('没有活跃的客户端连接，消息将不会被发送')
@@ -22,7 +22,7 @@ export function broadcast(data: any) {
   const disconnectedClients = new Set<string>()
   
   // 添加重试机制
-  const broadcastWithRetry = (client: any, retryCount = 0) => {
+  const broadcastWithRetry = (client: { id: string; controller?: ReadableStreamDefaultController }, retryCount = 0) => {
     try {
       // 检查客户端是否仍然有效
       if (!client || !client.controller) {
@@ -32,7 +32,9 @@ export function broadcast(data: any) {
       
       client.controller.enqueue(new TextEncoder().encode(message))
       // 更新最后活动时间
-      client.lastActivity = Date.now()
+      if ('lastActivity' in client) {
+        (client as { lastActivity: number }).lastActivity = Date.now()
+      }
       return true
     } catch (error) {
       console.error(`广播消息到客户端 ${client.id} 失败 (尝试 ${retryCount + 1}/3):`, error)

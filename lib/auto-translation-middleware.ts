@@ -1,7 +1,6 @@
 import { translateText, translateObjects } from './translation-service';
 import type { Locale } from './i18n';
 import { translationCache } from './translation-cache';
-import type { Prisma } from '@prisma/client';
 
 // 需要自动翻译的字段配置
 interface TranslationConfig {
@@ -62,35 +61,29 @@ function getTranslationConfig(modelName: string): TranslationConfig | null {
   return TRANSLATION_CONFIGS.find(config => config.model === modelName) || null;
 }
 
-// 检查字段是否需要翻译
-function shouldTranslateField(modelName: string, fieldName: string): boolean {
-  const config = getTranslationConfig(modelName);
-  return config ? config.fields.includes(fieldName) : false;
-}
-
 // 翻译JSON配置内容
-async function translateJsonConfig(configData: any, sourceLocale: Locale, targetLocale: Locale): Promise<any> {
+async function translateJsonConfig(configData: unknown, sourceLocale: Locale, targetLocale: Locale): Promise<unknown> {
   if (!configData || typeof configData !== 'object') {
     return configData;
   }
 
-  const result = Array.isArray(configData) ? [] : {};
+  const result: Record<string, unknown> = (Array.isArray(configData) ? [] : {}) as Record<string, unknown>;
 
   for (const [key, value] of Object.entries(configData)) {
     if (typeof value === 'string' && value.trim() !== '') {
       // 翻译字符串值
       try {
-        (result as any)[key] = await translateText(value, sourceLocale, targetLocale);
+        result[key] = await translateText(value, sourceLocale, targetLocale);
       } catch (error) {
         console.error(`翻译配置字段 ${key} 失败:`, error);
-        (result as any)[key] = value;
+        result[key] = value;
       }
     } else if (typeof value === 'object' && value !== null) {
       // 递归翻译嵌套对象
-      (result as any)[key] = await translateJsonConfig(value, sourceLocale, targetLocale);
+      result[key] = await translateJsonConfig(value, sourceLocale, targetLocale);
     } else {
       // 保持其他类型的值不变
-      (result as any)[key] = value;
+      result[key] = value;
     }
   }
 
@@ -98,10 +91,9 @@ async function translateJsonConfig(configData: any, sourceLocale: Locale, target
 }
 
 // 自动翻译数据
-export async function autoTranslateData<T extends Record<string, any>>(
+export async function autoTranslateData<T extends Record<string, unknown>>(
   modelName: string,
-  data: T,
-  operation: 'create' | 'update' = 'create'
+  data: T
 ): Promise<T> {
   const config = getTranslationConfig(modelName);
   if (!config) {
@@ -120,7 +112,7 @@ export async function autoTranslateData<T extends Record<string, any>>(
         
         // 为每个目标语言创建翻译版本
         for (const targetLocale of config.targetLocales) {
-          const translatedConfig = await translateJsonConfig(
+          await translateJsonConfig(
             configData, 
             config.sourceLocale, 
             targetLocale
@@ -141,7 +133,6 @@ export async function autoTranslateData<T extends Record<string, any>>(
         
         if (fieldsToTranslate.length > 0) {
           // 预翻译并缓存，但不修改原始数据
-          const textsToTranslate = fieldsToTranslate.map(field => data[field]);
           await translateObjects(
             [data], 
             fieldsToTranslate as (keyof T)[], 
@@ -160,7 +151,7 @@ export async function autoTranslateData<T extends Record<string, any>>(
 }
 
 // 批量自动翻译数据
-export async function autoTranslateBatchData<T extends Record<string, any>>(
+export async function autoTranslateBatchData<T extends Record<string, unknown>>(
   modelName: string,
   dataArray: T[]
 ): Promise<T[]> {
@@ -239,21 +230,21 @@ export function getTranslationStats() {
 }
 
 // Prisma 中间件工厂函数
-export function createTranslationMiddleware(): (params: any, next: (params: any) => Promise<any>) => Promise<any> {
-  return async (params: any, next: (params: any) => Promise<any>) => {
+export function createTranslationMiddleware(): (params: { action: string; model?: string }, next: (params: unknown) => Promise<unknown>) => Promise<unknown> {
+  return async (params: { action: string; model?: string }, next: (params: unknown) => Promise<unknown>) => {
     const result = await next(params);
     
     // 在数据创建或更新后触发自动翻译
     if (['create', 'update', 'upsert'].includes(params.action) && params.model) {
       const modelName = params.model;
-      
+
       if (params.action === 'create' || params.action === 'upsert') {
         // 异步执行翻译，不阻塞主流程
-        autoTranslateData(modelName, result, 'create').catch(error => {
+        autoTranslateData(modelName, result as Record<string, unknown>).catch(error => {
           console.error(`异步翻译 ${modelName} 数据失败:`, error);
         });
       } else if (params.action === 'update') {
-        autoTranslateData(modelName, result, 'update').catch(error => {
+        autoTranslateData(modelName, result as Record<string, unknown>).catch(error => {
           console.error(`异步翻译 ${modelName} 数据失败:`, error);
         });
       }
@@ -313,10 +304,10 @@ function shouldSkipTranslation(key: string, value: string): boolean {
 
 // 运行时翻译响应数据
 export async function translateResponseData(
-  data: any,
+  data: unknown,
   targetLocale: Locale,
   sourceLocale: Locale = 'zh'
-): Promise<any> {
+): Promise<unknown> {
   if (!data || targetLocale === sourceLocale) {
     return data;
   }
@@ -331,7 +322,7 @@ export async function translateResponseData(
 
     // 如果是对象，递归翻译所有字符串字段
     if (typeof data === 'object' && data !== null) {
-      const result: any = {};
+      const result: Record<string, unknown> = {};
       
       for (const [key, value] of Object.entries(data)) {
         if (typeof value === 'string' && value.trim() !== '') {

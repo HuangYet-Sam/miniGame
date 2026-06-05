@@ -35,8 +35,8 @@ export function ResponsiveContainer({
   mobilePadding = true,
   centerContent = true
 }: ResponsiveContainerProps) {
-  const deviceInfo = useDeviceInfo()
-  
+  useDeviceInfo()
+
   return (
     <div className={cn(
       'w-full',

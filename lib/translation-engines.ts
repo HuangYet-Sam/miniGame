@@ -3,6 +3,7 @@
  * 支持多个翻译引擎，实现故障转移和负载均衡
  */
 
+import crypto from 'crypto';
 import type { Locale } from './i18n';
 
 // 翻译引擎类型
@@ -215,7 +216,9 @@ export interface ITranslationEngine {
  * 腾讯云翻译引擎
  */
 export class TencentTranslationEngine implements ITranslationEngine {
-  private client: any;
+  private client: {
+    TextTranslate(params: { Source: string; Target: string; ProjectId: number }): Promise<{ TargetText?: string }>;
+  };
   private requestQueue: Array<{ timestamp: number }> = [];
   private readonly rateLimit = {
     maxRequestsPerSecond: 5,
@@ -227,6 +230,7 @@ export class TencentTranslationEngine implements ITranslationEngine {
       throw new Error('Tencent Cloud credentials not configured');
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const tencentcloud = require('tencentcloud-sdk-nodejs');
     const TmtClient = tencentcloud.tmt.v20180321.Client;
 
@@ -364,13 +368,13 @@ export class GoogleTranslationEngine implements ITranslationEngine {
       
       // Google Translate API 返回格式: [[[翻译文本, 原文本, ...]]]
       if (data && data[0] && Array.isArray(data[0])) {
-        const translatedText = data[0].map((item: any) => item[0]).join('');
+        const translatedText = data[0].map((item: unknown) => Array.isArray(item) ? String(item[0]) : '').join('');
         return translatedText || text;
       }
 
       return text;
-    } catch (error: any) {
-      if (error.name === 'AbortError') {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.name === 'AbortError') {
         throw new TranslationError('Translation timeout', 'google', error);
       }
       throw new TranslationError(
@@ -455,7 +459,6 @@ export class YoudaoTranslationEngine implements ITranslationEngine {
   }
 
   private generateSign(q: string, salt: string): string {
-    const crypto = require('crypto');
     const str = this.appKey + q + salt + this.appSecret;
     return crypto.createHash('md5').update(str).digest('hex');
   }
@@ -519,7 +522,6 @@ export class BaiduTranslationEngine implements ITranslationEngine {
   }
 
   private generateSign(q: string, salt: string): string {
-    const crypto = require('crypto');
     const str = this.appId + q + salt + this.appKey;
     return crypto.createHash('md5').update(str).digest('hex');
   }
@@ -647,8 +649,8 @@ export class DeepLTranslationEngine implements ITranslationEngine {
       }
 
       return text;
-    } catch (error: any) {
-      if (error.name === 'AbortError') {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.name === 'AbortError') {
         throw new TranslationError('Translation timeout', 'deepl', error);
       }
       throw new TranslationError(
@@ -695,8 +697,8 @@ export class MyMemoryTranslationEngine implements ITranslationEngine {
       }
 
       return text;
-    } catch (error: any) {
-      if (error.name === 'AbortError') {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.name === 'AbortError') {
         throw new TranslationError('Translation timeout', 'mymemory', error);
       }
       throw new TranslationError(
@@ -758,8 +760,8 @@ export class LibreTranslationEngine implements ITranslationEngine {
       }
 
       return text;
-    } catch (error: any) {
-      if (error.name === 'AbortError') {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.name === 'AbortError') {
         throw new TranslationError('Translation timeout', 'libre', error);
       }
       throw new TranslationError(
@@ -832,8 +834,8 @@ export class PapagoTranslationEngine implements ITranslationEngine {
       }
 
       return text;
-    } catch (error: any) {
-      if (error.name === 'AbortError') {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.name === 'AbortError') {
         throw new TranslationError('Translation timeout', 'papago', error);
       }
       throw new TranslationError(
@@ -896,8 +898,8 @@ export class ReversoTranslationEngine implements ITranslationEngine {
       }
 
       return text;
-    } catch (error: any) {
-      if (error.name === 'AbortError') {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.name === 'AbortError') {
         throw new TranslationError('Translation timeout', 'reverso', error);
       }
       throw new TranslationError(

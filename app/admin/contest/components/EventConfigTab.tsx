@@ -1,7 +1,6 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -16,10 +15,10 @@ interface EventConfigTabProps {
   judges: Judge[];
   addJudge: () => void;
   removeJudge: (index: number) => void;
-  updateJudge: (index: number, field: keyof Judge, value: any) => void;
+  updateJudge: (index: number, field: keyof Judge, value: unknown) => void;
   addTimelineItem: () => void;
   removeTimelineItem: (index: number) => void;
-  updateTimelineItem: (index: number, field: string, value: any) => void;
+  updateTimelineItem: (index: number, field: string, value: unknown) => void;
 }
 
 export default function EventConfigTab({

@@ -229,7 +229,7 @@ async function translateWithLoadBalance(
   try {
     console.log(`[Translation] Using ${selectedEngine} engine (load-balanced)`);
     return await translateWithEngine(engine, text, from, to, options.timeout);
-  } catch (error) {
+  } catch {
     // 如果首选引擎失败，回退到故障转移策略
     console.warn(`[Translation] Load-balanced engine failed, falling back to failover`);
     return translateWithFailover(text, from, to, options);
@@ -274,7 +274,6 @@ export async function translateText(
   const {
     strategy = 'failover',
     useCache = true,
-    timeout = 10000,
     maxRetries = 3,
   } = options;
 
@@ -365,7 +364,7 @@ export async function translateTexts(
 /**
  * 翻译对象数组中的指定字段
  */
-export async function translateObjects<T extends Record<string, any>>(
+export async function translateObjects<T extends Record<string, unknown>>(
   objects: T[],
   fields: (keyof T)[],
   sourceLocale: Locale,

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { locales, Locale, TranslationKeys } from './index';
+import { locales, Locale } from './index';
 import { parseApiError } from './error-messages';
 
 type LanguageContextType = {
@@ -21,7 +21,7 @@ const LanguageContext = createContext<LanguageContextType>({
   setLocale: () => {},
   t: defaultGetText,
   getApiUrl: (url) => url,
-  fetchWithLocale: async () => Promise.resolve({} as any),
+  fetchWithLocale: async () => Promise.resolve({} as never),
 });
 
 export const useLanguage = () => useContext(LanguageContext);
@@ -46,15 +46,15 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
     }
   }, [locale, mounted]);
 
-  const getNestedValue = (obj: any, path: string): string => {
+  const getNestedValue = (obj: Record<string, unknown>, path: string): string => {
     const keys = path.split('.');
-    let result = obj;
-    
+    let result: unknown = obj;
+
     for (const key of keys) {
-      if (result === undefined || result === null) return path;
-      result = result[key];
+      if (result === undefined || result === null || typeof result !== 'object') return path;
+      result = (result as Record<string, unknown>)[key];
     }
-    
+
     return typeof result === 'string' ? result : path;
   };
 

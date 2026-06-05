@@ -85,7 +85,7 @@ export const errorMessages = {
  * @param error - 错误对象
  * @param locale - 语言环境 ('zh' | 'en')
  */
-export function getFriendlyErrorMessage(error: any, locale: 'zh' | 'en' = 'zh'): string {
+export function getFriendlyErrorMessage(error: unknown, locale: 'zh' | 'en' = 'zh'): string {
   const messages = errorMessages[locale];
 
   // 如果是字符串错误
@@ -174,7 +174,7 @@ export async function parseApiError(response: Response): Promise<string> {
         return data.message;
       }
     }
-  } catch (e) {
+  } catch {
     // JSON解析失败，使用默认状态码消息
   }
 

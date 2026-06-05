@@ -103,12 +103,12 @@ async function getVotingSettings() {
 }
 
 export async function POST(request: Request) {
-  try {
-    // 获取语言环境
-    const url = new URL(request.url)
-    const locale = (url.searchParams.get('locale') || 'zh') as Locale
-    const messages = errorMessages[locale]
+  // 获取语言环境（在 try 外部，以便 catch 块可以访问）
+  const url = new URL(request.url)
+  const locale = (url.searchParams.get('locale') || 'zh') as Locale
+  const messages = errorMessages[locale]
 
+  try {
     // 检查投票功能是否开启
     const votingEnabled = await isFeatureEnabled('voting');
     if (!votingEnabled) {

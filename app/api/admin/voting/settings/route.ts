@@ -142,7 +142,7 @@ export async function PUT(request: NextRequest) {
     });
 
     // 自动翻译投票设置（异步执行，不阻塞响应）
-    autoTranslateData('VotingSettings', body, 'update').catch(error => {
+    autoTranslateData('VotingSettings', body).catch(error => {
       console.error('自动翻译投票设置失败:', error);
     });
 

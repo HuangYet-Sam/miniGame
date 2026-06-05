@@ -6,8 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Plus, Trash2, FileText, Building, Info, Star, Target, Lightbulb, Briefcase } from 'lucide-react';
-import { AboutSection, defaultAboutSection } from '@/lib/interfaces/about-section';
-import { OrganizersSection, defaultOrganizersSection } from '@/lib/interfaces/organizers-section';
+import { AboutSection } from '@/lib/interfaces/about-section';
+import { OrganizersSection } from '@/lib/interfaces/organizers-section';
 
 interface AboutOrganizersTabProps {
   aboutSection: AboutSection;

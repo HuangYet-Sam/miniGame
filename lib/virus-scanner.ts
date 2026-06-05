@@ -61,17 +61,6 @@ export function isSuspiciousFile(fileName: string, mimeType: string): boolean {
  * 检查文件头（magic bytes）是否与声明的类型匹配
  */
 export async function scanFile(buffer: Buffer, fileName: string): Promise<ScanResult> {
-  // 文件头特征检测
-  const magicBytes: Record<string, number[][]> = {
-    'image/jpeg': [[0xFF, 0xD8, 0xFF]],
-    'image/png': [[0x89, 0x50, 0x4E, 0x47]],
-    'image/gif': [[0x47, 0x49, 0x46]],
-    'image/webp': [[0x52, 0x49, 0x46, 0x46]], // RIFF header (followed by WEBP)
-    'image/svg+xml': [], // SVG is text-based, no magic bytes
-    'image/x-icon': [[0x00, 0x00, 0x01, 0x00]],
-    'image/vnd.microsoft.icon': [[0x00, 0x00, 0x01, 0x00]],
-  };
-
   const ext = fileName.toLowerCase().split('.').pop() || '';
   
   // 检查是否为 SVG（文本格式，跳过 magic bytes 检查）

@@ -87,10 +87,10 @@ export async function getSystemConfig(useCache = true): Promise<SystemConfig> {
         try {
           // 尝试解析JSON值
           const parsedValue = JSON.parse(value);
-          (config as any)[setting.settingKey] = parsedValue;
+          (config as unknown as Record<string, unknown>)[setting.settingKey] = parsedValue;
         } catch {
           // 如果解析失败，使用字符串值
-          (config as any)[setting.settingKey] = value;
+          (config as unknown as Record<string, unknown>)[setting.settingKey] = value;
         }
       }
     });

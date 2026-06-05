@@ -12,7 +12,7 @@ interface TimelineSectionProps {
   setEventInfo: React.Dispatch<React.SetStateAction<EventInfo>>;
   addTimelineItem: () => void;
   removeTimelineItem: (index: number) => void;
-  updateTimelineItem: (index: number, field: string, value: any) => void;
+  updateTimelineItem: (index: number, field: string, value: unknown) => void;
 }
 
 export default function TimelineSection({

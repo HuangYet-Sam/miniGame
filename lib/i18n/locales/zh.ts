@@ -1,5 +1,3 @@
-import { workerData } from "worker_threads";
-
 // 中文语言资源 - 仅包含静态UI文本
 export const zhTranslations = {
   // 导航菜单
@@ -925,8 +923,7 @@ export const zhTranslations = {
     confirmSubmit: "确认提交",
     confirmSubmitCancel: "取消",
     submitReviewDescription: "说明：提交审核后的作品无法编辑",
-    submitReviewNote: "提交后的作品无法再进行编辑",
-    
+
     // Role Types
     programmer: "编程",
     artist: "美术",

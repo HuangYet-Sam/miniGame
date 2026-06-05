@@ -115,8 +115,8 @@ export default function TranslatedSiteSettings({ locale, onLocaleChange }: Trans
       });
       
       if (!res.ok) throw new Error('保存网站设置失败');
-      
-      const result = await res.json();
+
+      await res.json();
       setOriginalSettings(editingSettings);
       
       // 触发内容更新事件
@@ -143,13 +143,13 @@ export default function TranslatedSiteSettings({ locale, onLocaleChange }: Trans
     
     const keys = field.split('.');
     const newSettings = { ...editingSettings };
-    let current = newSettings as any;
+    let current = newSettings as Record<string, unknown>;
     
     for (let i = 0; i < keys.length - 1; i++) {
       if (!current[keys[i]]) {
         current[keys[i]] = {};
       }
-      current = current[keys[i]];
+      current = current[keys[i]] as Record<string, unknown>;
     }
     
     current[keys[keys.length - 1]] = value;

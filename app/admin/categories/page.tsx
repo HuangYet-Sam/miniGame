@@ -118,7 +118,7 @@ export default function CategoriesManagementPage() {
     try {
       await fetchCategories(false);
       toast.success('数据已刷新');
-    } catch (error) {
+    } catch {
       toast.error('刷新失败');
     } finally {
       setRefreshing(false);

@@ -15,7 +15,7 @@ interface JudgesSectionProps {
   judges: Judge[];
   addJudge: () => void;
   removeJudge: (index: number) => void;
-  updateJudge: (index: number, field: keyof Judge, value: any) => void;
+  updateJudge: (index: number, field: keyof Judge, value: unknown) => void;
 }
 
 export default function JudgesSection({

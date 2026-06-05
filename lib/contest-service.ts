@@ -154,7 +154,7 @@ export class ContestService {
       });
 
       // Process results into a map for faster lookup
-      const configMap = new Map<string, any>();
+      const configMap = new Map<string, unknown>();
       for (const config of configs) {
         if (!configMap.has(config.configType)) {
           try {
@@ -165,12 +165,12 @@ export class ContestService {
         }
       }
 
-      const result = {
-        heroSlides: configMap.get('heroSlides') || DEFAULT_CONFIG.heroSlides,
-        eventInfo: configMap.get('eventInfo') || DEFAULT_CONFIG.eventInfo,
-        judges: configMap.get('judges') || DEFAULT_CONFIG.judges,
-        aboutSection: configMap.get('aboutSection') || DEFAULT_CONFIG.aboutSection,
-        organizersSection: configMap.get('organizersSection') || DEFAULT_CONFIG.organizersSection
+      const result: ContestConfigData = {
+        heroSlides: (configMap.get('heroSlides') as HeroSlide[] | undefined) || DEFAULT_CONFIG.heroSlides,
+        eventInfo: (configMap.get('eventInfo') as EventInfo | undefined) || DEFAULT_CONFIG.eventInfo,
+        judges: (configMap.get('judges') as Judge[] | undefined) || DEFAULT_CONFIG.judges,
+        aboutSection: (configMap.get('aboutSection') as AboutSectionData | undefined) || DEFAULT_CONFIG.aboutSection,
+        organizersSection: (configMap.get('organizersSection') as OrganizersSectionData | undefined) || DEFAULT_CONFIG.organizersSection
       };
 
       return result;
@@ -183,7 +183,7 @@ export class ContestService {
   // 保存指定类型的配置
   static async saveConfig(
     configType: ConfigType,
-    configData: any,
+    configData: unknown,
     createdBy?: string,
     description?: string
   ): Promise<boolean> {

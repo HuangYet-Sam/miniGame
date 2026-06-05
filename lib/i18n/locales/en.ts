@@ -1,5 +1,3 @@
-import { connect } from "http2";
-
 // English language resources - Static UI text only
 export const enTranslations = {
   // Navigation menu

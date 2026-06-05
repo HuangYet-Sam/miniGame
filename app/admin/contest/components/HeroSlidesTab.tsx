@@ -136,58 +136,6 @@ function ThemeSelector({ value, onChange }: { value: string; onChange: (theme: s
   );
 }
 
-// TimelineStatusBadge (local to this tab)
-function TimelineStatusBadge({ status }: { status: 'current' | 'upcoming' | 'completed' }) {
-  const statusConfig = {
-    current: { label: '⚡ 进行中', color: 'bg-gradient-to-r from-blue-100 to-cyan-100 text-blue-800 border-blue-300 shadow-lg', icon: Activity, glow: 'shadow-blue-400/30' },
-    upcoming: { label: '🔒 待解锁', color: 'bg-gradient-to-r from-purple-100 to-indigo-100 text-purple-800 border-purple-300 shadow-lg', icon: Clock, glow: 'shadow-purple-400/30' },
-    completed: { label: '✅ 已完成', color: 'bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 border-green-300 shadow-lg', icon: Check, glow: 'shadow-green-400/30' }
-  };
-
-  const config = statusConfig[status];
-  const Icon = config.icon;
-
-  return (
-    <Badge className={cn("flex items-center space-x-1.5 px-3 py-1.5 font-semibold tracking-wide", config.color, config.glow)}>
-      <Icon className="h-3.5 w-3.5" />
-      <span>{config.label}</span>
-      {status === 'current' && (
-        <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse"></div>
-      )}
-    </Badge>
-  );
-}
-
-// SlidePreview (local to this tab)
-function SlidePreview({ slide, isActive }: { slide: HeroSlide; isActive: boolean }) {
-  return (
-    <div className={cn(
-      "relative overflow-hidden rounded-lg border-2 transition-all duration-300",
-      isActive ? "border-blue-500 shadow-lg scale-105" : "border-border hover:border-border"
-    )}>
-      <div className="aspect-video bg-gradient-to-r from-gray-100 to-gray-200 flex items-center justify-center">
-        {slide.image ? (
-          <img src={slide.image} alt={slide.title} className="w-full h-full object-cover" />
-        ) : (
-          <div className="text-muted-foreground text-center">
-            <ImageIcon className="h-8 w-8 mx-auto mb-2" />
-            <p className="text-sm">暂无图片</p>
-          </div>
-        )}
-      </div>
-      <div className="p-3 bg-card">
-        <h4 className="font-semibold text-sm truncate">{slide.title}</h4>
-        <p className="text-xs text-muted-foreground truncate">{slide.subtitle}</p>
-      </div>
-      {isActive && (
-        <div className="absolute top-2 right-2">
-          <Badge className="bg-blue-500 text-white">当前</Badge>
-        </div>
-      )}
-    </div>
-  );
-}
-
 interface HeroSlidesTabProps {
   heroSlides: HeroSlide[];
   setHeroSlides: React.Dispatch<React.SetStateAction<HeroSlide[]>>;
@@ -195,7 +143,7 @@ interface HeroSlidesTabProps {
   setSelectedSlide: React.Dispatch<React.SetStateAction<number>>;
   addSlide: () => void;
   removeSlide: (index: number) => void;
-  updateSlide: (index: number, field: keyof HeroSlide, value: any) => void;
+  updateSlide: (index: number, field: keyof HeroSlide, value: unknown) => void;
   duplicateSlide: (index: number) => void;
 }
 

@@ -39,7 +39,7 @@ export const registerSchema = z.object({
 });
 
 // 实际验证用户
-export async function authenticateUser(identifier: string, password: string): Promise<{ success: boolean; message: string; user?: any }> {
+export async function authenticateUser(identifier: string, password: string): Promise<{ success: boolean; message: string; user?: Record<string, unknown> }> {
   try {
     const response = await fetch('/api/auth/login', {
       method: 'POST',
@@ -75,7 +75,7 @@ export async function authenticateUser(identifier: string, password: string): Pr
 }
 
 // 实际注册用户
-export async function registerUser(userData: z.infer<typeof registerSchema>): Promise<{ success: boolean; message: string; user?: any }> {
+export async function registerUser(userData: z.infer<typeof registerSchema>): Promise<{ success: boolean; message: string; user?: Record<string, unknown> }> {
   try {
     const response = await fetch('/api/users', {
       method: 'POST',

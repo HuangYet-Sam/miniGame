@@ -168,9 +168,10 @@ export default function WorksPage() {
         // API成功，更新本地状态
         setWorks(works.filter(work => work.id !== selectedWorkId));
         toast.success(t('account.works.messages.deleteSuccess'));
-      } catch (apiError: any) {
+      } catch (apiError: unknown) {
         console.error('API删除失败:', apiError);
-        toast.error(apiError.message || t('account.works.errors.deleteFailed'));
+        const errorMessage = apiError instanceof Error ? apiError.message : t('account.works.errors.deleteFailed');
+        toast.error(errorMessage);
         
         // 仅在开发环境模拟成功
         if (process.env.NODE_ENV === 'development') {
@@ -508,9 +509,7 @@ const WorkItem: React.FC<WorkItemProps> = ({ work, onEdit, onDelete }) => {
       label: t('account.works.status.inactive') 
     }
   };
-  
-  const statusInfo = statusMap[work.status] || statusMap.pending;
-  
+
   // 检查作品是否可编辑/删除
   const canEditOrDelete = work.status === 'draft' || work.status === 'rejected';
   

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { ContestService } from '@/lib/contest-service';
 import { translateResponseData } from '@/lib/auto-translation-middleware';
 import type { Locale } from '@/lib/i18n';
+import type { ContestConfigData } from '@/lib/contest-service';
 
 // GET - 获取活动配置（公共接口）
 export async function GET(request: Request) {
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
     if (locale !== 'zh') {
       try {
         // 非中文时进行翻译
-        responseConfig = await translateResponseData(config, locale, 'zh');
+        responseConfig = await translateResponseData(config, locale, 'zh') as ContestConfigData;
       } catch (translationError) {
         console.error('翻译失败，返回原始数据:', translationError);
         // 翻译失败时返回原始数据
