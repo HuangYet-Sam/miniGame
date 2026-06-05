@@ -4,6 +4,10 @@ import { prisma } from "@/lib/prisma";
 import { verifyJwtToken } from "@/lib/jwt";
 import { Prisma } from "@prisma/client";
 
+// 强制动态渲染，避免构建时预渲染
+export const dynamic = "force-dynamic";
+export const runtime = 'nodejs';
+
 // 统一的权限验证函数
 async function verifyAdminPermission(request: NextRequest) {
   try {

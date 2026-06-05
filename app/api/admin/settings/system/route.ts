@@ -1,8 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
-import { verifyJwtToken } from "@/lib/jwt";
-import { clearSystemConfigCache } from "@/lib/system-config";
+
+// 强制动态渲染，避免构建时预渲染
+export const dynamic = "force-dynamic";
+export const runtime = 'nodejs';
+
+// 动态导入依赖，避免构建时执行
+async function getDependencies() {
+  const [{ auth }, { prisma }, { verifyJwtToken }, { clearSystemConfigCache }] = await Promise.all([
+    import("@/auth"),
+    import("@/lib/prisma"),
+    import("@/lib/jwt"),
+    import("@/lib/system-config")
+  ]);
+  return { auth, prisma, verifyJwtToken, clearSystemConfigCache };
+}
 
 // 系统配置的默认值
 const DEFAULT_SYSTEM_CONFIG = {
@@ -33,28 +44,30 @@ const DEFAULT_SYSTEM_CONFIG = {
 // 统一的权限验证函数
 async function verifyAdminPermission(request: NextRequest) {
   try {
+    const { auth, prisma, verifyJwtToken } = await getDependencies();
+
     // 首先尝试NextAuth会话验证
     const session = await auth();
     if (session?.user?.role === 'admin') {
       return { success: true, user: session.user };
     }
-    
+
     // 如果NextAuth验证失败，尝试自定义JWT验证
     const sessionToken = request.cookies.get('next-auth.session-token');
     if (sessionToken) {
       const decoded = await verifyJwtToken(sessionToken.value);
-      
+
       // 验证用户是否为管理员
       const user = await prisma.user.findUnique({
         where: { id: parseInt(decoded.id) },
         select: { id: true, email: true, name: true, role: true }
       });
-      
+
       if (user?.role === 'admin') {
         return { success: true, user: user as any };
       }
     }
-    
+
     return { success: false, error: "需要管理员权限" };
   } catch (error) {
     console.error('权限验证失败:', error);
@@ -65,13 +78,15 @@ async function verifyAdminPermission(request: NextRequest) {
 export async function GET(request: NextRequest) {
   try {
     const authResult = await verifyAdminPermission(request);
-    
+
     if (!authResult.success) {
       return NextResponse.json(
         { error: authResult.error },
         { status: 403 }
       );
     }
+
+    const { prisma } = await getDependencies();
 
     // 获取所有系统配置
     const settings = await prisma.systemSettings.findMany({
@@ -82,7 +97,7 @@ export async function GET(request: NextRequest) {
 
     // 将设置转换为对象格式
     const systemConfig = { ...DEFAULT_SYSTEM_CONFIG };
-    
+
     settings.forEach(setting => {
       const value = setting.settingValue;
       if (value !== null) {
@@ -113,7 +128,7 @@ export async function GET(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   try {
     const authResult = await verifyAdminPermission(request);
-    
+
     if (!authResult.success) {
       return NextResponse.json(
         { error: authResult.error },
@@ -122,7 +137,7 @@ export async function PUT(request: NextRequest) {
     }
 
     const body = await request.json();
-    
+
     // 验证配置数据
     if (!body || typeof body !== 'object') {
       return NextResponse.json(
@@ -131,12 +146,14 @@ export async function PUT(request: NextRequest) {
       );
     }
 
+    const { prisma, clearSystemConfigCache } = await getDependencies();
+
     // 使用事务更新配置
     await prisma.$transaction(async (tx) => {
       // 为每个配置项创建或更新记录
       for (const [key, value] of Object.entries(body)) {
         const settingValue = typeof value === 'string' ? value : JSON.stringify(value);
-        
+
         await tx.systemSettings.upsert({
           where: {
             settingKey: key

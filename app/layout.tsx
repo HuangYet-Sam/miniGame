@@ -1,13 +1,15 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Inter } from "next/font/google"
 import "./globals.css"
 import { LanguageProvider } from "@/lib/i18n/language-context"
 import { Toaster } from "@/components/ui/toaster"
 import { Providers } from './components/providers'
 import { generateMetadata as generateDynamicMetadata } from '@/lib/metadata'
 
-const inter = Inter({ subsets: ["latin"] })
+// 使用系统字体栈代替 Google Fonts，避免 Docker 构建时网络问题
+const inter = {
+  className: 'font-sans'
+}
 
 export const viewport: Viewport = {
   themeColor: '#1E3A8A'

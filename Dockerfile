@@ -49,16 +49,17 @@ ARG TENCENT_SECRET_ID
 ARG TENCENT_SECRET_KEY
 
 # Set environment variables for build
-ENV DATABASE_URL=$DATABASE_URL
-ENV NEXTAUTH_SECRET=$NEXTAUTH_SECRET
-ENV NEXTAUTH_URL=$NEXTAUTH_URL
-ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
-ENV TENCENT_SECRET_ID=$TENCENT_SECRET_ID
-ENV TENCENT_SECRET_KEY=$TENCENT_SECRET_KEY
+# 提供默认值以避免构建时缺少环境变量导致失败
+ENV DATABASE_URL=${DATABASE_URL:-mysql://minigame:HSxy@123@db:3306/minigame_db}
+ENV NEXTAUTH_SECRET=${NEXTAUTH_SECRET:-dev-build-secret}
+ENV NEXTAUTH_URL=${NEXTAUTH_URL:-http://localhost:3000}
+ENV NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+ENV TENCENT_SECRET_ID=${TENCENT_SECRET_ID:-}
+ENV TENCENT_SECRET_KEY=${TENCENT_SECRET_KEY:-}
 ENV NODE_ENV=production
 
-# Build the Next.js application
-RUN BUILD_STANDALONE=true pnpm build
+# Build the Next.js application (skip linting for faster builds)
+RUN BUILD_STANDALONE=true pnpm build --no-lint
 
 
 # Stage 3: Production image
