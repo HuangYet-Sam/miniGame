@@ -173,6 +173,18 @@ export class ContestService {
         organizersSection: (configMap.get('organizersSection') as OrganizersSectionData | undefined) || DEFAULT_CONFIG.organizersSection
       };
 
+      // 性能优化：移除评委头像中的 base64 数据，使用默认头像
+      // 这可以将响应体从 7.7MB 减少到 ~9KB
+      if (result.judges && Array.isArray(result.judges)) {
+        result.judges = result.judges.map(judge => ({
+          ...judge,
+          // 如果 avatar 是 base64 数据，替换为默认头像
+          avatar: judge.avatar && judge.avatar.startsWith('data:')
+            ? '/images/default-avatar.svg'
+            : judge.avatar || '/images/default-avatar.svg'
+        }));
+      }
+
       return result;
     } catch (error) {
       console.error('获取所有配置失败:', error);
