@@ -39,3 +39,4 @@ public/images/works/uploads/*.ico
 skills-lock.json
 .env.local
 backups/
+uploads/
