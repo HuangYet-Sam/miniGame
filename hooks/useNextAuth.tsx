@@ -18,11 +18,12 @@ export function useAuth() {
   const loading = status === "loading";
   const user = session?.user as User | null;
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, rememberMe?: boolean) => {
     try {
       const result = await signIn("credentials", {
         email,
         password,
+        rememberMe: rememberMe ? 'true' : 'false',
         redirect: false,
       });
 

@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Progress } from "@/components/ui/progress";
 import { 
   Select, 
   SelectContent, 
@@ -97,7 +98,33 @@ export default function NewWork() {
   
   // 添加本地用户状态，以防useAuth钩子失效
   const [localUser] = useState<{name: string, email: string, avatar?: string} | null>(null);
-  
+
+  // 计算表单完成度
+  const calculateFormProgress = () => {
+    let completed = 0;
+    const total = 5; // 总共5个部分
+
+    // 1. 基本信息完成度检查
+    if (formData.title && formData.description && formData.category) completed += 1;
+
+    // 2. 封面图完成度检查
+    if (formData.image) completed += 1;
+
+    // 3. 视频完成度检查
+    if (formData.videoUrl) completed += 1;
+
+    // 4. 团队成员完成度检查
+    if (teamMembers.length > 0 && teamMembers.every(m => m.name && m.teamType && m.role && m.college && m.className)) completed += 1;
+
+    // 5. 游戏文件完成度检查
+    if (formData.downloadUrl) completed += 1;
+
+    return Math.round((completed / total) * 100);
+  };
+
+  const formProgress = calculateFormProgress();
+  const isFormComplete = formProgress === 100;
+
   // 表单数据
   const [formData, setFormData] = useState({
     title: "",
@@ -627,9 +654,33 @@ export default function NewWork() {
       </div>
 
       <form style={{ minHeight: '800px' }}>
+        {/* 进度指示器 */}
+        <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-100">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium text-blue-900">表单完成度</span>
+              <span className="text-lg font-bold text-academy-blue-600">{formProgress}%</span>
+            </div>
+            {isFormComplete ? (
+              <span className="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full">
+                ✓ 可以提交
+              </span>
+            ) : (
+              <span className="text-xs font-medium text-amber-600 bg-amber-100 px-2 py-1 rounded-full">
+                请完成所有必填项
+              </span>
+            )}
+          </div>
+          <Progress value={formProgress} className="h-2" />
+        </div>
+
         <div className="space-y-6">
           {/* 基本信息卡片 */}
-          <Card>
+          <Card className="relative">
+            <div className="absolute -left-3 top-6 w-6 h-6 rounded-full bg-academy-blue-600 text-white flex items-center justify-center text-sm font-bold shadow-lg">
+              1
+            </div>
+            <CardHeader className="pl-8">
             <CardHeader>
               <CardTitle>{t('works.basicInfo')}</CardTitle>
               <CardDescription>{t('works.basicInfoDescriptionNew')}</CardDescription>
@@ -723,8 +774,11 @@ export default function NewWork() {
           </Card>
           
           {/* 封面图卡片 */}
-          <Card>
-            <CardHeader>
+          <Card className="relative">
+            <div className="absolute -left-3 top-6 w-6 h-6 rounded-full bg-academy-blue-600 text-white flex items-center justify-center text-sm font-bold shadow-lg">
+              2
+            </div>
+            <CardHeader className="pl-8">
               <CardTitle>{t('works.coverImage')} <span className="text-red-500">*</span></CardTitle>
               <CardDescription>{t('works.coverImageDescription')}</CardDescription>
             </CardHeader>
@@ -764,13 +818,16 @@ export default function NewWork() {
                     </div>
                   </div>
                 ) : (
-                  <div 
+                  <div
                     className="flex flex-col items-center justify-center py-10"
                     onClick={triggerFileUpload}
                   >
                     <ImageIcon className="h-16 w-16 text-soft-gray-400 mb-4" />
                     <p className="text-soft-gray-600 mb-2">{t('works.uploadCoverImage')} <span className="text-red-500">*</span></p>
-                    <p className="text-soft-gray-400 text-sm">{t('works.coverImageRequirements')}</p>
+                    <p className="text-soft-gray-400 text-sm mb-1">{t('works.coverImageRequirements')}</p>
+                    <p className="text-xs font-medium text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+                      大小限制: {config?.maxImageSize ? `${(config.maxImageSize / 1024 / 1024).toFixed(0)} MB` : '10 MB'}
+                    </p>
                     
                     <Button 
                       type="button" 
@@ -804,8 +861,11 @@ export default function NewWork() {
           </Card>
           
           {/* 视频上传卡片 */}
-          <Card>
-            <CardHeader>
+          <Card className="relative">
+            <div className="absolute -left-3 top-6 w-6 h-6 rounded-full bg-academy-blue-600 text-white flex items-center justify-center text-sm font-bold shadow-lg">
+              3
+            </div>
+            <CardHeader className="pl-8">
               <CardTitle>{t('works.promoVideo')} <span className="text-red-500">*</span></CardTitle>
               <CardDescription>{t('works.promoVideoDescription')}</CardDescription>
             </CardHeader>
@@ -832,13 +892,16 @@ export default function NewWork() {
                     </Button>
                   </div>
                 ) : (
-                  <div 
+                  <div
                     className="flex flex-col items-center justify-center py-10"
                     onClick={triggerVideoUpload}
                   >
                     <Video className="h-16 w-16 text-soft-gray-400 mb-4" />
                     <p className="text-soft-gray-600 mb-2">{t('works.uploadPromoVideo')} <span className="text-red-500">*</span></p>
-                    <p className="text-soft-gray-400 text-sm">{t('works.videoRequirements')}</p>
+                    <p className="text-soft-gray-400 text-sm mb-1">{t('works.videoRequirements')}</p>
+                    <p className="text-xs font-medium text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+                      大小限制: {config?.maxVideoSize ? `${(config.maxVideoSize / 1024 / 1024).toFixed(0)} MB` : '500 MB'}
+                    </p>
                     
                     <Button 
                       type="button" 
@@ -872,8 +935,11 @@ export default function NewWork() {
           </Card>
           
           {/* 团队成员卡片 */}
-          <Card>
-            <CardHeader>
+          <Card className="relative">
+            <div className="absolute -left-3 top-6 w-6 h-6 rounded-full bg-academy-blue-600 text-white flex items-center justify-center text-sm font-bold shadow-lg">
+              4
+            </div>
+            <CardHeader className="pl-8">
               <CardTitle>{t('works.teamMembers')}</CardTitle>
               <CardDescription>{t('works.teamMembersDescription')}</CardDescription>
             </CardHeader>
@@ -985,8 +1051,11 @@ export default function NewWork() {
           </Card>
           
           {/* 链接资源卡片 */}
-          <Card>
-            <CardHeader>
+          <Card className="relative">
+            <div className="absolute -left-3 top-6 w-6 h-6 rounded-full bg-academy-blue-600 text-white flex items-center justify-center text-sm font-bold shadow-lg">
+              5
+            </div>
+            <CardHeader className="pl-8">
               <CardTitle>{t('works.linkResources')}</CardTitle>
               <CardDescription>{t('works.linkResourcesDescription')}</CardDescription>
             </CardHeader>
@@ -1030,13 +1099,16 @@ export default function NewWork() {
                       </Button>
                     </div>
                   ) : (
-                    <div 
+                    <div
                       className="flex flex-col items-center justify-center py-4"
                       onClick={triggerGameFileUpload}
                     >
                       <Upload className="h-8 w-8 text-soft-gray-400 mb-2" />
                       <p className="text-soft-gray-600 text-sm mb-1">{t('works.uploadGameFile')}</p>
-                      <p className="text-soft-gray-400 text-xs">{t('works.gameFileRequirements')}</p>
+                      <p className="text-soft-gray-400 text-xs mb-1">{t('works.gameFileRequirements')}</p>
+                      <p className="text-xs font-medium text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+                        大小限制: {config?.maxGameFileSize ? `${(config.maxGameFileSize / 1024 / 1024).toFixed(0)} MB` : '500 MB'}
+                      </p>
                       
                       <Button 
                         type="button" 

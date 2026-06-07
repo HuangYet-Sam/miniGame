@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
@@ -18,6 +19,7 @@ interface LoginFormProps {
 export default function LoginForm({ adminAccessDenied = false }: LoginFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { login, user } = useAuth();
@@ -35,7 +37,7 @@ export default function LoginForm({ adminAccessDenied = false }: LoginFormProps)
     setIsLoading(true);
 
     try {
-      await login(email, password);
+      await login(email, password, rememberMe);
       // login方法内部已经有成功提示，这里不需要重复显示
       
       // 登录成功后直接跳转
@@ -92,8 +94,22 @@ export default function LoginForm({ adminAccessDenied = false }: LoginFormProps)
               autoComplete="current-password"
               className="bg-white/20 border-white/10 text-white placeholder:text-gray-300"
             />
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="remember"
+                checked={rememberMe}
+                onCheckedChange={(checked) => setRememberMe(checked === true)}
+                className="border-white/20 data-[state=checked]:bg-academy-blue-600"
+              />
+              <label
+                htmlFor="remember"
+                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-gray-300 cursor-pointer"
+              >
+                记住我（保持登录状态）
+              </label>
+            </div>
           </div>
-          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700" disabled={isLoading}>
+          <Button type="submit" className="w-full bg-academy-blue-600 hover:bg-academy-blue-700" disabled={isLoading}>
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

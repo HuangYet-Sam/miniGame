@@ -34,9 +34,9 @@ export const authConfig = {
       }
     }
   },
-  session: { 
+  session: {
     strategy: "jwt" as const,
-    maxAge: 24 * 60 * 60,
+    maxAge: 30 * 24 * 60 * 60, // 默认 30 天（记住我）
   },
   pages: {
     signIn: "/login",

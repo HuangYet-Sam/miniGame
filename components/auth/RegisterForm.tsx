@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { Loader2, Check, X } from "lucide-react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useLanguage } from "@/lib/i18n/language-context"
@@ -17,8 +18,45 @@ export default function RegisterForm() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
   const { t } = useLanguage();
+
+  // 密码强度计算
+  const passwordStrength = useMemo(() => {
+    let score = 0;
+    if (!password) return { score: 0, label: '', color: '', percent: 0 };
+
+    // 长度检查
+    if (password.length >= 8) score += 1;
+    if (password.length >= 12) score += 1;
+
+    // 包含小写字母
+    if (/[a-z]/.test(password)) score += 1;
+    // 包含大写字母
+    if (/[A-Z]/.test(password)) score += 1;
+    // 包含数字
+    if (/\d/.test(password)) score += 1;
+    // 包含特殊字符
+    if (/[^a-zA-Z0-9]/.test(password)) score += 1;
+
+    const percent = Math.min((score / 5) * 100, 100);
+
+    if (score <= 2) return { score, label: '弱', color: 'bg-red-500', percent };
+    if (score <= 3) return { score, label: '中等', color: 'bg-amber-500', percent };
+    return { score, label: '强', color: 'bg-green-500', percent };
+  }, [password]);
+
+  // 密码规则检查
+  const passwordRules = useMemo(() => ({
+    minLength: password.length >= 8,
+    hasLower: /[a-z]/.test(password),
+    hasUpper: /[A-Z]/.test(password),
+    hasNumber: /\d/.test(password),
+    hasSpecial: /[^a-zA-Z0-9]/.test(password),
+  }), [password]);
+
+  const passedRules = Object.values(passwordRules).filter(Boolean).length;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -122,6 +160,42 @@ export default function RegisterForm() {
               autoComplete="new-password"
               className="bg-white/20 border-white/10 text-white placeholder:text-gray-300"
             />
+            {password && (
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <Progress value={passwordStrength.percent} className="h-2 flex-1" />
+                  <span className={`text-xs font-medium ${
+                    passwordStrength.score <= 2 ? 'text-red-300' :
+                    passwordStrength.score <= 3 ? 'text-amber-300' :
+                    'text-green-300'
+                  }`}>
+                    {passwordStrength.label}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-1 text-xs">
+                  <div className={`flex items-center gap-1 ${passwordRules.minLength ? 'text-green-300' : 'text-gray-400'}`}>
+                    {passwordRules.minLength ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                    至少8个字符
+                  </div>
+                  <div className={`flex items-center gap-1 ${passwordRules.hasLower ? 'text-green-300' : 'text-gray-400'}`}>
+                    {passwordRules.hasLower ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                    包含小写字母
+                  </div>
+                  <div className={`flex items-center gap-1 ${passwordRules.hasUpper ? 'text-green-300' : 'text-gray-400'}`}>
+                    {passwordRules.hasUpper ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                    包含大写字母
+                  </div>
+                  <div className={`flex items-center gap-1 ${passwordRules.hasNumber ? 'text-green-300' : 'text-gray-400'}`}>
+                    {passwordRules.hasNumber ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                    包含数字
+                  </div>
+                  <div className={`flex items-center gap-1 col-span-2 ${passwordRules.hasSpecial ? 'text-green-300' : 'text-gray-400'}`}>
+                    {passwordRules.hasSpecial ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                    包含特殊字符 (!@#$%^&*)
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
           <div className="space-y-2">
             <Label htmlFor="confirmPassword" className="text-white">{t('account.register.form.confirmPassword')}</Label>
