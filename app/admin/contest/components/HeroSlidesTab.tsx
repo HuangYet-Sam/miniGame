@@ -246,13 +246,17 @@ HeroCarousel 轮播配置
                   onClick={() => setSelectedSlide(index)}
                 >
                   <div className="aspect-video rounded-t-xl overflow-hidden">
-                    {slide.image ? (
+                    {slide.backgroundImage ? (
                       <img
-                        src={slide.image}
+                        src={slide.backgroundImage}
                         alt={slide.title}
                         className="w-full h-full object-cover"
+                        style={{
+                          objectPosition: slide.backgroundPosition || 'center',
+                          objectFit: (slide.backgroundSize || 'cover') as 'cover' | 'contain' | 'fill' | 'none' | 'scale-down',
+                        }}
                         onError={(e) => {
-                          (e.target as HTMLImageElement).src = '/images/default-poster.svg';
+                          (e.target as HTMLImageElement).src = '/images/default-hero-bg.jpg';
                         }}
                       />
                     ) : (
@@ -260,7 +264,6 @@ HeroCarousel 轮播配置
                         <ImageIcon className="h-8 w-8 text-muted-foreground" />
                       </div>
                     )}
-                    <div className={cn("h-1 bg-gradient-to-r", slide.theme)} />
                   </div>
 
                   <div className="p-3">
@@ -582,7 +585,7 @@ HeroCarousel 轮播配置
                       主题样式
                     </Label>
                     <ThemeSelector
-                      value={heroSlides[selectedSlide].theme}
+                      value={heroSlides[selectedSlide].theme || 'from-gray-700 via-gray-800 to-gray-900'}
                       onChange={(theme) => updateSlide(selectedSlide, 'theme', theme)}
                     />
                   </div>

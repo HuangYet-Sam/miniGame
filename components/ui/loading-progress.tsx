@@ -117,12 +117,12 @@ export function ModuleLoadingIndicator({
   className?: string;
 }) {
   const moduleNames: { [key: string]: string } = {
-    hero: '首页轮播',
-    contest: '比赛信息',
-    voting: '投票区域',
-    gallery: '作品画廊',
-    about: '关于我们',
-    organizers: '主办方'
+    hero: 'Hero',
+    contest: 'Contest',
+    voting: 'Voting',
+    gallery: 'Gallery',
+    about: 'About',
+    organizers: 'Organizers'
   };
 
   return (

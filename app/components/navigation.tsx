@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { Menu, X, Gamepad2, Home, Trophy, Vote, BarChart3, Sparkles, Globe, Settings } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useLanguage } from "@/lib/i18n/language-context"
@@ -29,6 +29,29 @@ export default function Navigation({ activeSection, onNavigate, showVoting = tru
     const year = new Date().getFullYear().toString();
     setCurrentYear(year);
   }, []);
+
+  // ESC key handler for closing mobile menu
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isMobileMenuOpen) {
+        setIsMobileMenuOpen(false)
+      }
+    }
+    window.addEventListener('keydown', handleEscape)
+    return () => window.removeEventListener('keydown', handleEscape)
+  }, [isMobileMenuOpen])
+
+  // Prevent body scroll when mobile menu is open
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [isMobileMenuOpen])
 
   const toggleLanguage = () => {
     setLocale(locale === 'zh' ? 'en' : 'zh')
@@ -65,9 +88,9 @@ export default function Navigation({ activeSection, onNavigate, showVoting = tru
           <div className="flex items-center justify-between h-14 sm:h-16 md:h-18 gap-2 sm:gap-4">
             {/* Logo */}
             <div className="flex items-center space-x-1 sm:space-x-3 group min-w-0 flex-1 max-w-[60%] sm:max-w-none sm:flex-initial">
-              <div className="relative transition-transform duration-300 group-hover:scale-105 flex-shrink-0">
-                <div className="w-8 h-8 sm:w-12 sm:h-12 bg-gradient-to-br from-academy-blue-600 to-academy-blue-800 rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-academy-blue-600/40">
-                  <Gamepad2 className="w-5 h-5 sm:w-7 sm:h-7 text-pure-white group-hover:animate-pulse" />
+              <div className="relative transition-transform duration-300 ease-out group-hover:scale-105 flex-shrink-0">
+                <div className="w-8 h-8 sm:w-12 sm:h-12 bg-gradient-to-br from-academy-blue-600 to-academy-blue-800 rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-academy-blue-600/40 transition-shadow duration-300">
+                  <Gamepad2 className="w-5 h-5 sm:w-7 sm:h-7 text-pure-white transition-transform duration-300 group-hover:rotate-12" />
                 </div>
                 <div className="absolute -top-1 -right-1 w-2 h-2 sm:w-4 sm:h-4 bg-yellow-400 rounded-full flex items-center justify-center">
                   <Sparkles className="w-1.5 h-1.5 sm:w-2.5 sm:h-2.5 text-yellow-900" />
@@ -159,10 +182,11 @@ export default function Navigation({ activeSection, onNavigate, showVoting = tru
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-40 md:hidden">
           <div
-            className="fixed inset-0 bg-soft-gray-900/50 backdrop-blur-sm"
+            className="fixed inset-0 bg-soft-gray-900/50 backdrop-blur-sm animate-fade-in"
             onClick={() => setIsMobileMenuOpen(false)}
+            aria-hidden="true"
           />
-          <div className="fixed top-14 sm:top-16 left-0 right-0 bg-pure-white border-b border-soft-gray-200 shadow-xl max-h-[calc(100vh-3.5rem)] sm:max-h-[calc(100vh-4rem)] overflow-y-auto scroll-smooth-mobile">
+          <div className="fixed top-14 sm:top-16 left-0 right-0 bg-pure-white border-b border-soft-gray-200 shadow-xl max-h-[calc(100vh-3.5rem)] sm:max-h-[calc(100vh-4rem)] overflow-y-auto scroll-smooth-mobile animate-slide-in-down">
             <div className="container mx-auto px-2 sm:px-4 py-3 sm:py-4">
               <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 {navItems.map((item) => {

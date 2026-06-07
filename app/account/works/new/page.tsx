@@ -99,6 +99,26 @@ export default function NewWork() {
   // 添加本地用户状态，以防useAuth钩子失效
   const [localUser] = useState<{name: string, email: string, avatar?: string} | null>(null);
 
+  // 表单数据
+  const [formData, setFormData] = useState({
+    title: "",
+    description: "",
+    year: new Date().getFullYear().toString(),
+    category: "",
+    image: "",
+    tech: "",
+    demoUrl: "",
+    videoUrl: "",
+    downloadUrl: "",
+    cloudUrl: "",
+    cloudType: "",
+    thirdPartyResources: "",
+    aiResources: "",
+  });
+  
+  // 团队成员
+  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
+
   // 计算表单完成度
   const calculateFormProgress = () => {
     let completed = 0;
@@ -124,26 +144,6 @@ export default function NewWork() {
 
   const formProgress = calculateFormProgress();
   const isFormComplete = formProgress === 100;
-
-  // 表单数据
-  const [formData, setFormData] = useState({
-    title: "",
-    description: "",
-    year: new Date().getFullYear().toString(),
-    category: "",
-    image: "",
-    tech: "",
-    demoUrl: "",
-    videoUrl: "",
-    downloadUrl: "",
-    cloudUrl: "",
-    cloudType: "",
-    thirdPartyResources: "",
-    aiResources: "",
-  });
-  
-  // 团队成员
-  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
 
   // 预览图片
   const [previewImage, setPreviewImage] = useState<string | null>(null);
@@ -681,7 +681,6 @@ export default function NewWork() {
               1
             </div>
             <CardHeader className="pl-8">
-            <CardHeader>
               <CardTitle>{t('works.basicInfo')}</CardTitle>
               <CardDescription>{t('works.basicInfoDescriptionNew')}</CardDescription>
             </CardHeader>
@@ -1107,7 +1106,7 @@ export default function NewWork() {
                       <p className="text-soft-gray-600 text-sm mb-1">{t('works.uploadGameFile')}</p>
                       <p className="text-soft-gray-400 text-xs mb-1">{t('works.gameFileRequirements')}</p>
                       <p className="text-xs font-medium text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
-                        大小限制: {config?.maxGameFileSize ? `${(config.maxGameFileSize / 1024 / 1024).toFixed(0)} MB` : '500 MB'}
+                        大小限制: {config?.maxGameSize ? `${(config.maxGameSize / 1024 / 1024).toFixed(0)} MB` : '500 MB'}
                       </p>
                       
                       <Button 

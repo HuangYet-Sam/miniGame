@@ -312,9 +312,10 @@ export default function ContestPage() {
       title: "新轮播标题",
       subtitle: "新轮播副标题",
       description: "新轮播描述",
-      image: "/images/default-poster.svg",
+      backgroundImage: "/images/default-hero-bg.jpg",
+      backgroundPosition: "center",
+      backgroundSize: "cover",
       cta: "行动按钮",
-      theme: "from-academy-blue-600 via-academy-blue-700 to-academy-blue-900",
       features: [],
       highlights: [],
       sponsors: []

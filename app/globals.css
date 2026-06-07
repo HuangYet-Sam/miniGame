@@ -101,88 +101,9 @@ body {
   .shadow-pixel {
     box-shadow: 0 0 8px rgba(255, 255, 0, 0.5);
   }
-  
+
   .hover\:scale-102:hover {
     transform: scale(1.02);
-  }
-  
-  /* 学院蓝色调色板 */
-  .academy-blue-700 {
-    background-color: #1e3a8a;
-  }
-  
-  .academy-blue-900 {
-    background-color: #1e293b;
-  }
-  
-  .academy-blue-500\/80 {
-    background-color: rgba(59, 130, 246, 0.8);
-  }
-  
-  .academy-blue-400\/60 {
-    background-color: rgba(96, 165, 250, 0.6);
-  }
-  
-  .academy-blue-500\/90 {
-    background-color: rgba(59, 130, 246, 0.9);
-  }
-  
-  .academy-blue-400\/90 {
-    background-color: rgba(96, 165, 250, 0.9);
-  }
-  
-  .academy-blue-500\/20 {
-    background-color: rgba(59, 130, 246, 0.2);
-  }
-  
-  .academy-blue-400\/30 {
-    background-color: rgba(96, 165, 250, 0.3);
-  }
-  
-  .academy-blue-500\/30 {
-    background-color: rgba(59, 130, 246, 0.3);
-  }
-  
-  .academy-blue-200 {
-    color: #dbeafe;
-  }
-  
-  .text-academy-blue-200 {
-    color: #dbeafe;
-  }
-  
-  .text-academy-blue-900 {
-    color: #1e293b;
-  }
-  
-  .border-academy-blue-500\/30 {
-    border-color: rgba(59, 130, 246, 0.3);
-  }
-  
-  .border-academy-blue-400\/30 {
-    border-color: rgba(96, 165, 250, 0.3);
-  }
-  
-  .ring-yellow-300\/30 {
-    --tw-ring-color: rgba(253, 224, 71, 0.3);
-  }
-  
-  .ring-yellow-300\/50 {
-    --tw-ring-color: rgba(253, 224, 71, 0.5);
-  }
-  
-  .text-yellow-300\/80 {
-    color: rgba(253, 224, 71, 0.8);
-  }
-  
-  .bg-yellow-300\/60 {
-    background-color: rgba(253, 224, 71, 0.6);
-  }
-  
-  .from-yellow-300\/20 {
-    --tw-gradient-from: rgba(253, 224, 71, 0.2) var(--tw-gradient-from-position);
-    --tw-gradient-to: rgba(253, 224, 71, 0) var(--tw-gradient-to-position);
-    --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
   }
 }
 
@@ -221,11 +142,6 @@ body {
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
-    --font-title-1: 2.25rem;
-    --font-title-2: 1.5rem;
-    --font-title-3: 1.25rem;
-    --font-body: 1rem;
-    --font-small: 0.875rem;
   }
   .dark {
     --background: 0 0% 3.9%;
@@ -272,13 +188,28 @@ body {
   }
 }
 
-h1 { font-size: var(--font-title-1); }
-h2 { font-size: var(--font-title-2); }
-h3 { font-size: var(--font-title-3); }
-body, p, span, div { font-size: var(--font-body); }
-.small, .text-small { font-size: var(--font-small); }
+/* 使用 Tailwind 响应式字体类 */
+h1 { @apply text-title-1; }
+h2 { @apply text-title-2; }
+h3 { @apply text-title-3; }
+body, p, span, div { @apply text-body; }
+.small { @apply text-xs; }
+.text-small { @apply text-xs; }
 
 /* 媒体查询优化 */
+
+/* 用户偏好：减少动画 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @media (max-width: 640px) {
   /* 移动端特定样式 */
   .container {

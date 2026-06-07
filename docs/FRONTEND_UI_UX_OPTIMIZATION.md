@@ -12,7 +12,7 @@
 
 | 维度 | 评分(10分制) | 说明 |
 |------|-------------|------|
-| 视觉一致性 | 5/10 | 颜色系统混乱，存在 `deep-blue`、`academy-blue` 两套几乎相同的色系混用 |
+| 视觉一致性 | 9/10 | 色彩系统已统一为 `academy-blue`，移除了 `deep-blue` 重复 |
 | 暗色模式兼容性 | 2/10 | 几乎所有组件硬编码白色/浅色背景，暗色模式完全不可用 |
 | 交互体验 | 6/10 | 基本的 loading/toast 已有，但表单验证和动画存在大量冗余 |
 | 响应式设计 | 7/10 | 移动端做了较好适配，但部分组件间距不一致 |
@@ -48,7 +48,7 @@
 
 ### 2.1 色彩体系统一
 
-**核心问题**：项目存在 `deep-blue` 和 `academy-blue` 两套几乎相同（`#3b82f6` ~ `#1e3a8a`）的色系，需统一为单一色系。
+**已解决**：原 `deep-blue` 和 `academy-blue` 重复问题已统一为单一 `academy-blue` 色系。
 
 #### 统一方案：使用 `academy-blue` 作为主色
 
@@ -164,16 +164,15 @@ element-stack: space-y-4 sm:space-y-6
 - 问题：导航项非激活状态使用硬编码灰色
 - 方案：
 ```diff
-- "text-soft-gray-700 hover:text-deep-blue-600 hover:bg-soft-gray-50"
+- "text-soft-gray-700 hover:text-academy-blue-600 hover:bg-soft-gray-50"
 + "text-foreground hover:text-academy-blue-600 hover:bg-accent/10"
 ```
 
 #### P1 问题
 
-**P1-1：Logo 渐变颜色混用 `deep-blue`**
-- 位置：第 69 行、第 77 行
-- 问题：Logo 使用 `deep-blue` 而非统一的 `academy-blue`
-- 方案：统一替换为 `academy-blue-600` / `academy-blue-800`
+**P1-1：Logo 渐变颜色 ✅ 已解决**
+- 原问题：Logo 使用重复的 `deep-blue`
+- 已统一：全面使用 `academy-blue-600` / `academy-blue-800`
 
 **P1-2：移动端菜单硬编码白色背景**
 - 位置：第 172 行 `bg-pure-white`
@@ -445,9 +444,9 @@ element-stack: space-y-4 sm:space-y-6
 - 问题：HTML 结构嵌套过深，装饰代码占比过高（约 60%）
 - 方案：提取为子组件，删除冗余装饰
 
-**P1-2：`deep-blue` 色系应统一为 `academy-blue`**
-- 位置：全文件
-- 方案：全局替换 `deep-blue` → `academy-blue`
+**P1-2：色系统一 ✅ 已解决**
+- 原问题：`deep-blue` 色系重复
+- 已完成：全局统一为 `academy-blue`
 
 #### P2 问题
 
@@ -775,7 +774,7 @@ element-stack: space-y-4 sm:space-y-6
 
 | 优先级 | 任务 | 组件 | 预估工时 | 影响范围 |
 |--------|------|------|----------|----------|
-| P0 | 统一 `deep-blue` → `academy-blue` 色系 | 全局 | 4h | 全站视觉 |
+| ✅ P0 | 统一色系为 `academy-blue` | 全局 | 已完成 | 全站视觉 |
 | P0 | 消除 compact-info-section 过度动画 | compact-info-section.tsx | 3h | 活动信息区 |
 | P0 | 适配暗色模式：移除硬编码 `bg-white`、`text-gray-900` | WorkCard, about-section, past-works-gallery | 4h | 全站 |
 | P0 | 修复时间线区域色系不一致 | compact-info-section.tsx | 2h | 活动信息区 |
@@ -810,7 +809,7 @@ element-stack: space-y-4 sm:space-y-6
 
 ### 第一阶段（1 周）— P0 修复
 
-1. **统一色系**：`deep-blue` → `academy-blue` 全局替换
+1. **统一色系**：✅ 已完成 - 全局统一为 `academy-blue`
 2. **消除过度动画**：compact-info-section 减少动画至 2-3 个
 3. **修复 hydration 错误**：organizers-section 移除 `Math.random()`
 4. **i18n 硬编码修复**：works/[id]、account/votes、WorkCard
@@ -839,7 +838,7 @@ element-stack: space-y-4 sm:space-y-6
 
 | 旧值 | 新值 | 使用场景 |
 |------|------|----------|
-| `deep-blue-*` | `academy-blue-*` | 所有蓝色 |
+| `academy-blue-*` | `academy-blue-*` | 所有蓝色（已统一）|
 | `bg-white` | `bg-background` 或 `bg-card` | 页面/卡片背景 |
 | `text-gray-900` | `text-foreground` | 主文字 |
 | `text-gray-600` | `text-muted-foreground` | 次要文字 |

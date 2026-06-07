@@ -11,14 +11,17 @@ export interface HeroSlide {
   title: string;
   subtitle: string;
   description: string;
-  image: string;
+  image?: string; // 旧版海报图片，已废弃
+  backgroundImage: string; // 全尺寸背景图
+  backgroundPosition?: string; // 背景定位，默认 'center'
+  backgroundSize?: string; // 背景尺寸，默认 'cover'
   cta: string;
   secondaryCta?: string;
-  stats?: Record<string, string>;
-  theme: string;
-  features: string[];
-  highlights: string[];
-  sponsors?: string[];
+  stats?: Record<string, string>; // 已废弃
+  theme?: string; // 已废弃，使用背景图代替
+  features?: string[]; // 已废弃
+  highlights?: string[]; // 已废弃
+  sponsors?: string[]; // 已废弃
 }
 
 export interface EventInfo {

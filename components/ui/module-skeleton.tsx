@@ -1,5 +1,26 @@
 import { Skeleton } from "./skeleton"
 
+// 作品卡片骨架屏
+export function CardSkeleton() {
+  return (
+    <div className="bg-white rounded-lg overflow-hidden shadow-sm">
+      {/* 卡片图片 */}
+      <Skeleton className="w-full h-48" />
+      {/* 卡片内容 */}
+      <div className="p-4 space-y-2">
+        <Skeleton className="h-5 w-3/4" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-1/2" />
+        {/* 按钮区域 */}
+        <div className="flex justify-between items-center pt-2">
+          <Skeleton className="h-8 w-20" />
+          <Skeleton className="h-8 w-16" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // Hero轮播骨架屏
 export function HeroSkeleton() {
   return (
