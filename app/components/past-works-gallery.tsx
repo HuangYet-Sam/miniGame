@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, useCallback, useRef } from "react"
 import { Eye, Heart, Award, ExternalLink, Gamepad2, Trophy, Star, Search, ChevronDown, RefreshCw } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -14,20 +14,26 @@ export default function PastWorksGallery() {
   const [works, setWorks] = useState<Work[]>([])
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
+  const [isLoadingMore, setIsLoadingMore] = useState(false) // 移动端加载更多状态
   const [selectedWork, setSelectedWork] = useState<number | null>(null)
   const [filter, setFilter] = useState("all")
   const [searchQuery, setSearchQuery] = useState("")
-  const [displayCount, setDisplayCount] = useState(6)
+  const [displayCount, setDisplayCount] = useState(100) // 获取更多作品用于分页显示
   const [hasMore, setHasMore] = useState(true)
   const [selectedYear, setSelectedYear] = useState("all")
   const [total, setTotal] = useState(0)
   const [availableYears, setAvailableYears] = useState<string[]>([])
   const [yearsLoading, setYearsLoading] = useState(true)
-  const [isExpanded, setIsExpanded] = useState(false)
-  
-    const { fetchWithLocale, t, locale } = useLanguage()
+  const [currentPage, setCurrentPage] = useState(1) // 桌面端分页状态
+  const itemsPerPage = 6 // 每页显示 6 个作品
 
-    const { getCategoryOptions } = useCategories()
+  // 滚动容器 ref
+  const scrollContainerRef = useRef<HTMLDivElement>(null)
+  const loadMoreTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+
+  const { fetchWithLocale, t, locale } = useLanguage()
+
+  const { getCategoryOptions } = useCategories()
   
   const categories = useMemo(() => {
     const categoryOptions = getCategoryOptions(locale)
@@ -109,38 +115,59 @@ export default function PastWorksGallery() {
     }
   }
 
-    const fetchWorks = async () => {
-    if (refreshing) return;     
-    loading ? null : setRefreshing(true);
+    const fetchWorks = async (isLoadMore = false) => {
+    if (refreshing || (isLoadMore && isLoadingMore)) return;
+    if (isLoadMore) {
+      setIsLoadingMore(true);
+    } else {
+      loading ? null : setRefreshing(true);
+    }
+
     try {
       const searchParams = new URLSearchParams()
       if (filter !== 'all') searchParams.set('category', filter)
       if (selectedYear !== 'all') searchParams.set('year', selectedYear)
       if (searchQuery) searchParams.set('search', searchQuery)
-      searchParams.set('limit', displayCount.toString())
-      searchParams.set('offset', '0')
+
+      // 加载更多时追加，否则重置
+      const currentLimit = isLoadMore ? 10 : displayCount;
+      const currentOffset = isLoadMore ? works.length : 0;
+
+      searchParams.set('limit', currentLimit.toString())
+      searchParams.set('offset', currentOffset.toString())
       searchParams.set('isActive', '0')
       searchParams.set('status', 'approved')
       searchParams.set('_t', Date.now().toString())
-      
+
             const data = await fetchWithLocale<{
         works: Work[],
         total: number,
         hasMore: boolean
       }>(`/api/works?${searchParams.toString()}`, {
-        cache: 'no-cache',         headers: {
+        cache: 'no-cache',
+        headers: {
           'Cache-Control': 'no-cache, no-store, must-revalidate',
           'Pragma': 'no-cache',
           'Expires': '0'
         }
       })
-      
-      setWorks(data.works)
-      setTotal(data.total)
+
+      if (isLoadMore) {
+        // 追加新作品，避免重复
+        setWorks(prevWorks => {
+          const existingIds = new Set(prevWorks.map(w => w.id));
+          const newWorks = data.works.filter(w => !existingIds.has(w.id));
+          return [...prevWorks, ...newWorks];
+        });
+      } else {
+        setWorks(data.works)
+        setTotal(data.total)
+      }
+
       setHasMore(data.hasMore)
-      
+
             if (refreshing) {
-        toast.success(t('pastWorks.dataUpdated'), { 
+        toast.success(t('pastWorks.dataUpdated'), {
           position: 'bottom-right',
           duration: 1500
         });
@@ -149,10 +176,40 @@ export default function PastWorksGallery() {
       console.error('获取作品失败:', error)
       toast.error(t('pastWorks.fetchError'))
     } finally {
-      setLoading(false)
-      setRefreshing(false)
+      if (isLoadMore) {
+        setIsLoadingMore(false);
+      } else {
+        setLoading(false)
+        setRefreshing(false)
+      }
     }
   }
+
+  // 移动端加载更多
+  const loadMore = useCallback(() => {
+    if (loading || !hasMore || isLoadingMore) {
+      return;
+    }
+    fetchWorks(true);
+  }, [loading, hasMore, isLoadingMore]);
+
+  // 滚动处理
+  const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
+    const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
+
+    // 防抖处理加载更多
+    if (loadMoreTimeoutRef.current) {
+      clearTimeout(loadMoreTimeoutRef.current);
+    }
+
+    const scrollThreshold = scrollHeight - scrollTop - clientHeight;
+
+    if (scrollThreshold <= 200 && hasMore && !isLoadingMore && !loading) {
+      loadMoreTimeoutRef.current = setTimeout(() => {
+        loadMore();
+      }, 100);
+    }
+  }, [hasMore, isLoadingMore, loading, loadMore]);
   
   // 初始化时获取可用年份
   useEffect(() => {
@@ -297,7 +354,7 @@ export default function PastWorksGallery() {
         </div>
       </div>
 
-      {/* Works Grid - Collapsible Display */}
+      {/* Works Grid - 移动端滚动，桌面端分页 */}
       <div className="space-y-6">
         {loading && works.length === 0 ? (
           <div className="flex justify-center items-center py-12">
@@ -305,66 +362,161 @@ export default function PastWorksGallery() {
           </div>
         ) : works.length > 0 ? (
           <>
-            {/* Default Display (First 6 items) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 p-4">
-              {works.slice(0, 6).map((work) => (
-                <div key={work.id}>
-                  <WorkCard
-                    work={work}
-                    onVoteSuccess={handleVoteSuccess}
-                  />
+            {/* 作品网格容器 - 移动端滚动，桌面端分页 */}
+            <div
+              ref={scrollContainerRef}
+              className="
+                /* 移动端：使用视口单位限制高度，启用滚动 */
+                max-h-[70dvh] overflow-y-auto scroll-smooth sm:max-h-none sm:overflow-visible
+                /* 滚动条样式 */
+                [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-soft-gray-100
+                [&::-webkit-scrollbar-thumb]:bg-soft-gray-300 [&::-webkit-scrollbar-thumb]:rounded-full
+                hover:[&::-webkit-scrollbar-thumb]:bg-soft-gray-400
+                /* 优化滚动性能 */
+                overscroll-behavior-y-contain
+                /* 间距 */
+                p-4 sm:p-0
+              "
+              onScroll={handleScroll}
+              style={{ scrollBehavior: 'smooth' }}
+            >
+              {/* 作品网格 - 移动端显示全部，桌面端分页 */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                {works.map((work, index) => {
+                  // 移动端：显示全部作品
+                  // 桌面端：只显示当前页的作品
+                  const startIdx = (currentPage - 1) * itemsPerPage
+                  const endIdx = startIdx + itemsPerPage
+                  const showOnDesktop = index >= startIdx && index < endIdx
+
+                  return (
+                    <div
+                      key={work.id}
+                      className={`
+                        /* 移动端：显示全部 */
+                        /* 桌面端分页控制：隐藏不在当前页的作品 */
+                        sm:${showOnDesktop ? 'block' : 'hidden'}
+                      `}
+                    >
+                      <WorkCard
+                        work={work}
+                        onVoteSuccess={handleVoteSuccess}
+                      />
+                    </div>
+                  )
+                })}
+              </div>
+
+              {/* 加载更多状态 - 移动端 */}
+              {isLoadingMore && (
+                <div className="text-center py-4 sm:hidden">
+                  <div className="flex items-center justify-center gap-2 text-soft-gray-600">
+                    <div className="w-4 h-4 border-2 border-soft-gray-300 border-t-academy-blue-600 rounded-full animate-spin"></div>
+                    <span className="text-sm">{t('voting.loadingMore')}</span>
+                  </div>
                 </div>
-              ))}
+              )}
+
+              {/* 加载更多按钮 - 移动端 */}
+              {hasMore && !isLoadingMore && (
+                <div className="text-center py-4 sm:hidden">
+                  <button
+                    onClick={loadMore}
+                    className="bg-academy-blue-600 hover:bg-academy-blue-700 text-white px-6 py-3 rounded-full font-medium transition-all duration-200 flex items-center gap-2 mx-auto min-w-[120px] min-h-[44px]"
+                  >
+                    <span>{t('voting.loadMore')}</span>
+                  </button>
+                </div>
+              )}
+
+              {/* 底部状态提示 - 移动端 */}
+              {!loading && !isLoadingMore && works.length > 0 && !hasMore && (
+                <div className="text-center py-4 text-soft-gray-600 text-sm sm:hidden">
+                  <div className="flex items-center justify-center gap-2">
+                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                    {t('voting.allWorksDisplayed')}
+                  </div>
+                </div>
+              )}
             </div>
 
-            {/* Expandable Section */}
-            {works.length > 6 && (
-              <>
-                {!isExpanded && (
-                  <div className="text-center py-2">
-                    <Button
-                      onClick={() => {
-                        setIsExpanded(true)
-                        setDisplayCount(works.length)
-                      }}
-                      variant="outline"
-                      className="px-6 py-2 rounded-full border-academy-blue-200 text-academy-blue-600 hover:bg-academy-blue-50 transition-all duration-200"
-                    >
-                      {t('pastWorks.viewMore')} ({works.length - 6} {t('pastWorks.moreItems')})
-                      <ChevronDown className="w-4 h-4 ml-2" />
-                    </Button>
-                  </div>
-                )}
+            {/* 桌面端分页导航 - 仅桌面端显示 */}
+            {works.length > itemsPerPage && (
+              <div className="hidden sm:block">
+                <div className="flex items-center justify-center gap-2 py-4 flex-wrap">
+                  {/* 首页按钮 */}
+                  <button
+                    onClick={() => setCurrentPage(1)}
+                    disabled={currentPage === 1}
+                    className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-soft-gray-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-w-[44px]"
+                  >
+                    {t('voting.pagination.firstPage')}
+                  </button>
 
-                {isExpanded && (
-                  <div className="animate-slide-down">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 p-4">
-                      {works.slice(6).map((work) => (
-                        <div key={work.id}>
-                          <WorkCard
-                            work={work}
-                            onVoteSuccess={handleVoteSuccess}
-                          />
-                        </div>
-                      ))}
-                    </div>
+                  {/* 上一页按钮 */}
+                  <button
+                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                    disabled={currentPage === 1}
+                    className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-soft-gray-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-w-[44px]"
+                  >
+                    {t('voting.pagination.prevPage')}
+                  </button>
 
-                    <div className="text-center py-2">
-                      <Button
-                        onClick={() => {
-                          setIsExpanded(false)
-                          setDisplayCount(6)
-                        }}
-                        variant="outline"
-                        className="px-6 py-2 rounded-full border-academy-blue-200 text-academy-blue-600 hover:bg-academy-blue-50 transition-all duration-200"
+                  {/* 页码按钮 */}
+                  {(() => {
+                    const totalPages = Math.ceil(works.length / itemsPerPage)
+                    const pages = []
+                    // 显示最多 5 个页码
+                    let startPage = Math.max(1, currentPage - 2)
+                    const endPage = Math.min(totalPages, startPage + 4)
+
+                    if (endPage - startPage < 4) {
+                      startPage = Math.max(1, endPage - 4)
+                    }
+
+                    for (let i = startPage; i <= endPage; i++) {
+                      pages.push(i)
+                    }
+
+                    return pages.map(page => (
+                      <button
+                        key={page}
+                        onClick={() => setCurrentPage(page)}
+                        className={`px-4 py-2 rounded-lg transition-colors min-w-[44px] ${
+                          currentPage === page
+                            ? 'bg-academy-blue-600 text-white font-bold'
+                            : 'bg-white/10 hover:bg-white/20 text-soft-gray-900'
+                        }`}
                       >
-                        {t('pastWorks.viewLess')}
-                        <ChevronDown className="w-4 h-4 ml-2 rotate-180" />
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </>
+                        {page}
+                      </button>
+                    ))
+                  })()}
+
+                  {/* 下一页按钮 */}
+                  <button
+                    onClick={() => setCurrentPage(p => Math.min(Math.ceil(works.length / itemsPerPage), p + 1))}
+                    disabled={currentPage >= Math.ceil(works.length / itemsPerPage)}
+                    className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-soft-gray-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-w-[44px]"
+                  >
+                    {t('voting.pagination.nextPage')}
+                  </button>
+
+                  {/* 末页按钮 */}
+                  <button
+                    onClick={() => setCurrentPage(Math.ceil(works.length / itemsPerPage))}
+                    disabled={currentPage >= Math.ceil(works.length / itemsPerPage)}
+                    className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-soft-gray-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-w-[44px]"
+                  >
+                    {t('voting.pagination.lastPage')}
+                  </button>
+
+                  {/* 页码信息 */}
+                  <span className="text-soft-gray-600 text-sm px-2">
+                    {t('voting.pagination.page').replace('{{current}}', currentPage.toString()).replace('{{total}}', Math.ceil(works.length / itemsPerPage).toString())}
+                  </span>
+                </div>
+              </div>
             )}
 
             {/* Total count display */}
